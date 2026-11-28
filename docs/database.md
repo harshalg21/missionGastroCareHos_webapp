@@ -269,14 +269,14 @@ model Appointment {
   consultType  ConsultType       @default(IN_PERSON)
   status       AppointmentStatus @default(PENDING)
   symptoms     String?           @db.Text
-  feePaid      Decimal           @db.Decimal(10, 2) @default(800.00)
+  feePaid      Decimal           @db.Decimal(10, 2) @default(0.00)
   source       String            @default("WEBSITE") // "WEBSITE", "WALK_IN", "PHONE", "WHATSAPP"
   createdAt    DateTime          @default(now())
   updatedAt    DateTime          @updatedAt
 
-  paymentTransaction PaymentTransaction?
+  paymentTransactions PaymentTransaction[]
 
-  // Partial unique index created via migration to ensure cancelled slots reopen:
+  // Partial unique index added in SQL migration so cancelled slots reopen:
   // CREATE UNIQUE INDEX "unique_active_slot_booking" ON "appointments" ("doctorId", "opdDate", "slotTime") WHERE "status" != 'CANCELLED';
   @@index([doctorId, opdDate, slotTime])
   @@index([opdDate, status])
@@ -290,8 +290,8 @@ model Appointment {
 model PaymentTransaction {
   id            String      @id @default(uuid())
   transactionId String      @unique // Gateway Transaction ID / UTR / Razorpay ID (e.g. "pay_29Xdh82kd")
-  appointmentId String      @unique
-  appointment   Appointment @relation(fields: [appointmentId], references: [id], onDelete: Cascade)
+  appointmentId String
+  appointment   Appointment @relation(fields: [appointmentId], references: [id], onDelete: Restrict)
   amount        Decimal     @db.Decimal(10, 2)
   currency      String      @default("INR")
   gateway       String      @default("RAZORPAY") // "RAZORPAY", "OFFLINE_CASH", "UPI_COUNTER"
@@ -302,6 +302,9 @@ model PaymentTransaction {
   createdAt     DateTime    @default(now())
   updatedAt     DateTime    @updatedAt
 
+  // Partial unique index added in SQL migration allowing retries after FAILED attempts while preventing double SUCCESS:
+  // CREATE UNIQUE INDEX "unique_successful_payment_per_appointment" ON "payment_transactions" ("appointmentId") WHERE "status" = 'SUCCESS';
+  @@index([appointmentId])
   @@index([transactionId])
   @@index([createdAt])
   @@map("payment_transactions")
@@ -413,7 +416,7 @@ model InboundLeadEvent {
   channel        String   // "WHATSAPP_BOOKING", "EMERGENCY_CALL", "CLINICAL_PORTAL"
   buttonLocation String   // "FLOATING_FAB", "NAVBAR", "DOCTOR_CARD", "CONTACT_PAGE"
   pagePath       String   // e.g. "/doctors", "/media"
-  ipHash         String?  // Anonymized SHA-256 for privacy compliance
+  ipHash         String?  // Pseudonymized HMAC-SHA256 digest (keyed with server secret) for DPDP compliance
   createdAt      DateTime @default(now())
 
   @@index([channel, createdAt])
@@ -458,8 +461,8 @@ model AuditLog {
 
 ### Table 4: `appointments`
 - **Purpose**: Central patient OPD booking queue.
-- **Real-World Clinic Use**: When a patient books online or arrives as a walk-in, their appointment is recorded with an assigned `bookingRef` (e.g. `MGC-849201`) and slot time (`10:00 AM`).
-- **Concurrency Protection**: Enforced by a PostgreSQL Partial Unique Index:
+- **Real-World Clinic Use**: When a patient books online or arrives as a walk-in, their appointment is recorded with an assigned `bookingRef` (e.g. `MGC-849201`) and normalized canonical 24-hour `slotTime` (`"15:00"` — any `"03:00 PM"` UI value MUST be normalized server-side before persistence).
+- **Concurrency Protection**: Enforced by a PostgreSQL Partial Unique Index inside tracked Prisma SQL migrations:
   ```sql
   CREATE UNIQUE INDEX "unique_active_slot_booking" 
   ON "appointments" ("doctorId", "opdDate", "slotTime") 
@@ -504,28 +507,32 @@ model AuditLog {
 
 ## 5. Database Transactions & Atomic Workflows
 
-### Patient Booking + Payment Execution ($transaction)
+### Patient Booking + Payment Execution (`$transaction` & Gateway Recovery)
 ```typescript
-// Atomically confirms appointment and creates financial ledger record
+// Atomically confirms appointment and creates ledger record using verified gateway values
 const [updatedAppointment, transactionRecord] = await prisma.$transaction([
   prisma.appointment.update({
     where: { id: appointmentId },
-    data: { status: 'CONFIRMED' }
+    data: {
+      status: 'CONFIRMED',
+      feePaid: verifiedGatewayAmount // e.g. fetched from Razorpay order/payment response
+    }
   }),
   prisma.paymentTransaction.create({
     data: {
       transactionId: razorpayPaymentId,
       appointmentId: appointmentId,
-      amount: 800.00,
+      amount: verifiedGatewayAmount,
       currency: 'INR',
       gateway: 'RAZORPAY',
-      paymentMethod: 'UPI',
+      paymentMethod: verifiedPaymentMethod, // e.g. "UPI" | "CREDIT_CARD"
       status: 'SUCCESS',
       invoiceNumber: `INV-MGC-${new Date().getFullYear()}-${sequentialNumber}`
     }
   })
 ]);
 ```
+> **Gateway Capture Recovery**: If Razorpay captures payment but this database transaction fails, the `payment.captured` webhook (plus idempotent retry on `transactionId`) reconciles and inserts the ledger record into Supabase PostgreSQL so no paid transaction is lost.
 
 ---
 
@@ -535,11 +542,13 @@ const [updatedAppointment, transactionRecord] = await prisma.$transaction([
 # 1. Generate Prisma Client TypeScript types
 npx prisma generate
 
-# 2. Local Development Schema Push
-npx prisma db push
+# 2. Create custom migration (do not apply yet) & append raw SQL partial unique indexes
+npx prisma migrate dev --name gastrocare_core_schema --create-only
+# (Append unique_active_slot_booking & unique_successful_payment_per_appointment SQL to migration.sql)
+npx prisma migrate dev
 
-# 3. Create & Apply Tracked SQL Migration in Dev
-npx prisma migrate dev --name gastrocare_core_schema
+# 3. Disposable Prototype Sync ONLY (never mix with migrate dev on same DB)
+# npx prisma db push
 
 # 4. Production CI/CD Safe Migration Deploy
 npx prisma migrate deploy

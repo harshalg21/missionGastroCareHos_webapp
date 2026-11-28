@@ -63,7 +63,7 @@ flowchart LR
 - [ ] Replace placeholder GA4 ID (`G-MGCGA4TAG`) in `index.html` with Dr. Mistry's live Google Analytics 4 measurement ID when provided.
 - [ ] Add toast notification feedback on Inquiry / Newsletter submission (`Contact.tsx`, `Footer.tsx` replacing browser `alert()`).
 - [ ] Convert large facility JPEG images in `public/facilities/` to `.webp` for faster mobile LCP.
-- [ ] *(Docs sync)* Incorporate CodeRabbit security/schema recommendations into `docs/api.md` (restore `/api/v1/reviews` docs, remove client-trusted `amount`) and `docs/database.md` (default `feePaid = 0`, keyed HMAC for `ipHash`, allow multiple payment attempts per appointment, preserve ledger records on deletion) before starting Phase 2.
+- [x] Sync CodeRabbit's backend security/schema notes into `docs/api.md` and `docs/database.md` (with **Supabase PostgreSQL** selected as the Phase 2 database).
 
 ---
 

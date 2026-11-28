@@ -135,3 +135,7 @@ __pycache__/
 # Antigravity Skills Catalog & scratch
 .agents/awesome-skills/
 scratch/
+
+# Local UI backup snapshots & developer invoicing
+backups/
+developer_invoicing/

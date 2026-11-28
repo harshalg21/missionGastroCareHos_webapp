@@ -199,7 +199,22 @@ _Document Version: 1.0.0 | Base Path: `/api/v1`_
 
 ---
 
-### 2.6 Careers & Dynamic Job Openings
+### 2.6 Patient Reviews & Verified Testimonials
+
+#### `GET /api/v1/reviews`
+
+- **Description**: Fetches clinic-verified (`isVerified: true`) patient testimonials with optional treatment filter.
+- **Query Params**: `?specialty=ERCP`
+
+#### `POST /api/v1/reviews`
+
+- **Description**: Submits a new patient review (defaults to `isVerified: false` pending clinic moderation).
+- **Rate Limit**: Max 5 submissions per hour per IP.
+- **Request Body**: `{ "patientName": "...", "rating": 5, "specialty": "...", "comment": "..." }`
+
+---
+
+### 2.7 Careers & Dynamic Job Openings
 
 
 #### `GET /api/v1/careers/openings`
@@ -221,12 +236,12 @@ _Document Version: 1.0.0 | Base Path: `/api/v1`_
 
 ---
 
-### 2.7 Payments & Accounting Audit Endpoints
+### 2.8 Payments & Accounting Audit Endpoints
 
 #### `POST /api/v1/payments/create-order`
 
-- **Description**: Creates a Razorpay payment order for OPD booking.
-- **Request Body**: `{ "bookingRef": "MGC-849201", "doctorId": "...", "amount": 800 }`
+- **Description**: Creates a Razorpay payment order for OPD booking. **Server-Side Pricing Enforcement**: The server looks up `doctor.opdFee` directly from Supabase PostgreSQL using `bookingRef` / `doctorId` and never trusts a client-submitted `amount`.
+- **Request Body**: `{ "bookingRef": "MGC-849201" }`
 - **Response**: `{ "orderId": "order_EKf38dm9...", "amount": 80000, "currency": "INR", "keyId": "rzp_live_..." }`
 
 #### `POST /api/v1/payments/verify`
@@ -240,7 +255,7 @@ _Document Version: 1.0.0 | Base Path: `/api/v1`_
 
 ---
 
-### 2.8 Inbound Lead & Website Traffic Analytics Endpoints
+### 2.9 Inbound Lead & Website Traffic Analytics Endpoints
 
 #### `POST /api/v1/analytics/lead-click`
 
