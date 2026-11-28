@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
-import { Calendar, Award, RefreshCw, CheckCircle2, User, Globe, ExternalLink } from 'lucide-react';
+import { Award, RefreshCw, CheckCircle2, User, Globe, ExternalLink } from 'lucide-react';
 
 export interface Doctor {
   id: string;
@@ -92,12 +91,6 @@ export default function DoctorCard({ doctor }: { doctor: Doctor }) {
               </div>
             </div>
 
-            {/* OPD Days Bar */}
-            <div className="flex items-center gap-1.5 text-xs text-[#1D5E54] bg-[#E1F2EE] border border-[#BDE3DB] px-3 py-2 rounded-xl font-bold">
-              <Calendar className="w-3.5 h-3.5 text-[#2E7D72] shrink-0" />
-              <span className="line-clamp-1">{doctor.opdDays}</span>
-            </div>
-
           </div>
 
           {/* Flip Prompt Footer */}
@@ -162,9 +155,9 @@ export default function DoctorCard({ doctor }: { doctor: Doctor }) {
 
           </div>
 
-          {/* Action CTA on Back */}
-          <div className="pt-3 border-t border-white/20 space-y-2">
-            {(doctor.website || doctor.name.includes("Jitendra Mistry")) && (
+          {/* Action CTA / Credentials on Back */}
+          <div className="pt-3 border-t border-white/20">
+            {(doctor.website || doctor.name.includes("Jitendra Mistry")) ? (
               <a
                 href={doctor.website || "http://drjitendramistry.com/index.html"}
                 target="_blank"
@@ -176,15 +169,11 @@ export default function DoctorCard({ doctor }: { doctor: Doctor }) {
                 <span>Dr. Mistry&apos;s Official Clinical Portal</span>
                 <ExternalLink className="w-3 h-3 text-emerald-300 group-hover:text-[#164E43]" />
               </a>
+            ) : (
+              <div className="text-center py-1 text-[11px] text-emerald-100/90 font-semibold tracking-wide">
+                <span>Verified Senior Medical Faculty • Mission Gastrocare</span>
+              </div>
             )}
-            <Link
-              to={`/book-appointment?doctor=${encodeURIComponent(doctor.name)}`}
-              onClick={(e) => e.stopPropagation()}
-              className="flex items-center justify-center gap-2 w-full py-2.5 rounded-xl font-bold text-xs bg-white text-[#164E43] hover:bg-emerald-50 transition-colors shadow-md active:scale-95"
-            >
-              <Calendar className="w-4 h-4 text-[#164E43]" />
-              <span>Book OPD Consultation</span>
-            </Link>
           </div>
 
         </div>

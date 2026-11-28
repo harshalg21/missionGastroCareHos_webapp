@@ -42,10 +42,9 @@ Avoid generic workspace scans (grep, ls, find) or reading whole files. Use these
 | See transitive dependencies | `codelens_impact` | Automatically runs BFS to map the blast radius |
 | Check directory structure | `codelens_files` | Returns category-grouped file list |
 
-### RULE 3 — Read only what CodeLens points to (Source Code Files)
-When CodeLens tools return a `file:line` range, read only that specific range using targeted file reading tools (with StartLine and EndLine).
-Do NOT read whole source files, and never read source files that are not listed in the graph response.
-*Exemption*: Architecture specifications, PRD, and design references in `docs/` are non-AST markdown files exempt from CodeLens symbol queries; consult `docs/` directly as mandated by RULE 8.
+### RULE 3 — Read only what CodeLens points to
+When CodeLens tools return a `file:line` range, read only that specific range using the `view_file` tool (with StartLine and EndLine).
+Do NOT read whole files, and never read files that are not listed in the graph response.
 
 ### RULE 4 — Check before creating
 Before writing a new function, class, or file, run `codelens_search` to ensure you are not creating a duplicate. Duplication is the #1 source of code rot.

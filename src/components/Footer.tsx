@@ -8,12 +8,13 @@ import {
   Instagram,
   Facebook,
   Linkedin,
+  Youtube,
   Send
 } from 'lucide-react';
 
 export default function Footer() {
   return (
-    <footer className="bg-[#1E293B] text-[#CBD5E1] text-sm">
+    <footer id="site-footer" className="bg-[#1E293B] text-[#CBD5E1] text-sm font-mayo print:hidden">
       {/* Top Accreditation & Emergency Banner */}
       <div className="bg-[#E1F2EE] border-b border-[#BDE3DB] py-8 px-4 sm:px-6 lg:px-8">
         <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6">
@@ -85,6 +86,15 @@ export default function Footer() {
             >
               <Linkedin className="w-4 h-4" />
             </a>
+            <a
+              href="https://www.youtube.com/@drjitendramistry"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="w-9 h-9 rounded-lg bg-[#334155] border border-[#475569] flex items-center justify-center text-[#E2E8F0] hover:text-[#EF4444] hover:border-[#EF4444] transition-colors"
+              aria-label="Dr. Jitendra Mistry YouTube Channel"
+            >
+              <Youtube className="w-4 h-4" />
+            </a>
           </div>
         </div>
 
@@ -119,10 +129,7 @@ export default function Footer() {
               <Link to="/patient-rights" className="hover:text-[#5EEAD4] transition-colors">Patient Charter &amp; Rights</Link>
             </li>
             <li>
-              <Link to="/privacy-policy" className="hover:text-[#5EEAD4] transition-colors">Privacy Policy</Link>
-            </li>
-            <li>
-              <Link to="/terms-and-conditions" className="hover:text-[#5EEAD4] transition-colors">Terms &amp; Conditions</Link>
+              <Link to="/sitemap" className="hover:text-[#5EEAD4] transition-colors text-[#5EEAD4]">Hospital Site Map</Link>
             </li>
             <li>
               <Link to="/admin" className="hover:text-[#5EEAD4] transition-colors text-emerald-400 font-semibold flex items-center gap-1">
@@ -187,7 +194,7 @@ export default function Footer() {
 
           <div className="flex items-center gap-2.5 text-xs">
             <Clock className="w-4 h-4 text-[#5EEAD4] shrink-0" />
-            <span>OPD: 10:00 AM - 8:00 PM (24x7 Emergency)</span>
+            <span>OPD: 3:00 PM - 6:00 PM (24x7 Emergency)</span>
           </div>
 
           {/* Newsletter Signup */}
@@ -212,45 +219,94 @@ export default function Footer() {
 
       </div>
 
-      {/* Bottom Legal & Harshal & Team Signature Branding Bar */}
-      <div className="bg-[#0F172A] border-t border-[#334155] py-6 px-4 sm:px-6 lg:px-8 text-xs text-[#94A3B8]">
-        <div className="max-w-7xl mx-auto flex flex-col lg:flex-row items-center justify-between gap-4">
+      {/* Merged Mayo Clinic-Inspired Legal Compliance & Signature Footer Area */}
+      <div className="bg-gradient-to-b from-[#0F172A] via-[#09101F] to-[#050811] border-t border-[#334155]/60 font-mayo text-[#94A3B8] antialiased">
+        {/* Tier 1: Mayo Clinic-Style Compliance & Patient Legal Rights */}
+        <div className="py-3.5 px-4 sm:px-6 lg:px-8 text-[11px] sm:text-[11.5px] lg:text-xs">
+          <div className="max-w-7xl mx-auto flex flex-wrap lg:flex-nowrap items-center justify-center gap-x-2 sm:gap-x-3 lg:gap-x-3.5 xl:gap-x-4 gap-y-1.5 text-center font-normal tracking-wide">
+            <Link to="/terms-and-conditions" className="hover:text-white hover:underline underline-offset-4 decoration-[#94A3B8]/60 transition-colors whitespace-nowrap shrink-0">
+              Terms &amp; Conditions
+            </Link>
+            <span className="text-[#334155] hidden sm:inline" aria-hidden="true">•</span>
+            <Link to="/privacy-policy" className="hover:text-white hover:underline underline-offset-4 decoration-[#94A3B8]/60 transition-colors whitespace-nowrap shrink-0">
+              Privacy Policy
+            </Link>
+            <span className="text-[#334155] hidden sm:inline" aria-hidden="true">•</span>
+            <Link to="/patient-rights#privacy-practices" className="hover:text-white hover:underline underline-offset-4 decoration-[#94A3B8]/60 transition-colors whitespace-nowrap shrink-0">
+              Privacy Practices
+            </Link>
+            <span className="text-[#334155] hidden sm:inline" aria-hidden="true">•</span>
+            <Link to="/patient-rights#nondiscrimination" className="hover:text-white hover:underline underline-offset-4 decoration-[#94A3B8]/60 transition-colors whitespace-nowrap shrink-0">
+              Nondiscrimination Notice
+            </Link>
+            <span className="text-[#334155] hidden sm:inline" aria-hidden="true">•</span>
+            <Link to="/accessibility" className="hover:text-white hover:underline underline-offset-4 decoration-[#94A3B8]/60 transition-colors whitespace-nowrap shrink-0">
+              Accessibility Statement
+            </Link>
+            <span className="text-[#334155] hidden sm:inline" aria-hidden="true">•</span>
+            <Link to="/patient-rights#advertising-policy" className="hover:text-white hover:underline underline-offset-4 decoration-[#94A3B8]/60 transition-colors whitespace-nowrap shrink-0">
+              Advertising Policy
+            </Link>
+            <span className="text-[#334155] hidden sm:inline" aria-hidden="true">•</span>
+            <Link to="/sitemap" className="hover:text-white hover:underline underline-offset-4 decoration-[#94A3B8]/60 transition-colors whitespace-nowrap shrink-0">
+              Site Map
+            </Link>
+            <span className="text-[#334155] hidden sm:inline" aria-hidden="true">•</span>
+            <button
+              type="button"
+              onClick={() => window.dispatchEvent(new CustomEvent('open_cookie_preferences'))}
+              className="hover:text-white hover:underline underline-offset-4 decoration-[#94A3B8]/60 transition-colors cursor-pointer whitespace-nowrap shrink-0"
+            >
+              Manage Cookies
+            </button>
+          </div>
+        </div>
 
-          {/* Left: Copyright */}
-          <p className="shrink-0 font-medium text-center lg:text-left">
-            © {new Date().getFullYear()} Mission Gastrocare, Vadodara. All rights reserved.
-          </p>
+        {/* Faded Horizon Gradient Line of Separation */}
+        <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="h-px w-full bg-gradient-to-r from-transparent via-[#334155]/60 to-transparent" />
+        </div>
 
-          {/* Center: Harshal & Team Signature Branding Badge (Placed directly inside existing footer!) */}
-          <div className="flex items-center gap-2.5 group/signature cursor-default px-4 py-1.5 rounded-full bg-[#1E293B]/80 border border-[#334155] hover:border-[#5EEAD4] hover:bg-[#0B2E28] hover:shadow-[0_0_20px_rgba(94,234,212,0.3)] transition-all duration-300">
-            <span className="relative flex h-2.5 w-2.5 items-center justify-center">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-[#5EEAD4]"></span>
-            </span>
-            <p className="text-slate-300 font-semibold text-xs tracking-wide transition-colors group-hover/signature:text-white flex items-center gap-1.5">
-              <span>Crafted with</span>
-              <span className="inline-block group-hover/signature:scale-125 group-hover/signature:rotate-12 transition-transform duration-300">💛</span>
-              <span>Love &amp;</span>
-              <span className="inline-block group-hover/signature:scale-125 group-hover/signature:-rotate-12 transition-transform duration-300">🔥</span>
-              <span>Passion by</span>
-              <span className="font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-amber-300 via-emerald-300 to-teal-200 group-hover/signature:from-amber-200 group-hover/signature:via-emerald-200 group-hover/signature:to-white text-xs tracking-wider group-hover/signature:drop-shadow-[0_0_10px_rgba(94,234,212,0.6)] transition-all">
-                Harshal &amp; Team
-              </span>
-              <span className="inline-block group-hover/signature:scale-125 transition-transform duration-300">✨</span>
+        {/* Tier 2: Legal Copyright & Harshal & Team Signature Branding */}
+        <div className="py-4 px-4 sm:px-6 lg:px-8 text-xs">
+          <div className="max-w-7xl mx-auto flex flex-col lg:flex-row items-center justify-between gap-4">
+
+            {/* Left: Copyright */}
+            <p className="shrink-0 font-normal text-center lg:text-left text-[#94A3B8] text-[11.5px] sm:text-xs">
+              © {new Date().getFullYear()} Mission Gastrocare, Vadodara. All rights reserved.
             </p>
-          </div>
 
-          {/* Right: Quick Links */}
-          <div className="flex items-center gap-3 text-[#94A3B8] text-xs font-semibold shrink-0">
-            <span>NABH Accredited</span>
-            <span>•</span>
-            <Link to="/patient-rights" className="hover:text-[#5EEAD4] transition-colors">Patient Charter</Link>
-            <span>•</span>
-            <Link to="/careers" className="hover:text-[#5EEAD4] transition-colors">Careers</Link>
-            <span>•</span>
-            <Link to="/contact" className="hover:text-[#5EEAD4] transition-colors">Contact</Link>
-          </div>
+            {/* Center: Harshal & Team Signature Branding Badge */}
+            <div className="flex items-center gap-2.5 group/signature cursor-default px-4 py-1.5 rounded-full bg-[#1E293B]/60 border border-[#334155]/80 hover:border-[#5EEAD4] hover:bg-[#0B2E28] hover:shadow-[0_0_20px_rgba(94,234,212,0.3)] transition-all duration-300 backdrop-blur-sm">
+              <span className="relative flex h-2.5 w-2.5 items-center justify-center">
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                <span className="relative inline-flex rounded-full h-2 w-2 bg-[#5EEAD4]"></span>
+              </span>
+              <p className="text-slate-300 font-semibold text-xs tracking-wide transition-colors group-hover/signature:text-white flex items-center gap-1.5">
+                <span>Crafted with</span>
+                <span className="inline-block group-hover/signature:scale-125 group-hover/signature:rotate-12 transition-transform duration-300">💛</span>
+                <span>Love &amp;</span>
+                <span className="inline-block group-hover/signature:scale-125 group-hover/signature:-rotate-12 transition-transform duration-300">🔥</span>
+                <span>Passion by</span>
+                <span className="font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-amber-300 via-emerald-300 to-teal-200 group-hover/signature:from-amber-200 group-hover/signature:via-emerald-200 group-hover/signature:to-white text-xs tracking-wider group-hover/signature:drop-shadow-[0_0_10px_rgba(94,234,212,0.6)] transition-all">
+                  Harshal &amp; Team
+                </span>
+                <span className="inline-block group-hover/signature:scale-125 transition-transform duration-300">✨</span>
+              </p>
+            </div>
 
+            {/* Right: Quick Links */}
+            <div className="flex items-center gap-3 text-[#94A3B8] text-[11.5px] sm:text-xs font-normal shrink-0">
+              <span>NABH Accredited</span>
+              <span className="text-[#334155]">•</span>
+              <Link to="/patient-rights" className="hover:text-[#5EEAD4] transition-colors">Patient Charter</Link>
+              <span className="text-[#334155]">•</span>
+              <Link to="/careers" className="hover:text-[#5EEAD4] transition-colors">Careers</Link>
+              <span className="text-[#334155]">•</span>
+              <Link to="/contact" className="hover:text-[#5EEAD4] transition-colors">Contact</Link>
+            </div>
+
+          </div>
         </div>
       </div>
     </footer>

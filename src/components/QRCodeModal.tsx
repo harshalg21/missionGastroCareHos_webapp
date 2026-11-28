@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { X, Smartphone, Share2, Check, Sparkles } from 'lucide-react';
+import { X, Smartphone, Share2, Check } from 'lucide-react';
 import QrcodeIcon from './icons/qrcode-icon';
 
 interface QRCodeModalProps {
@@ -31,10 +31,14 @@ export default function QRCodeModal({ variant = 'default' }: QRCodeModalProps) {
     };
   }, [isOpen]);
 
-  const handleCopy = () => {
-    navigator.clipboard.writeText(websiteUrl);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2500);
+  const handleCopy = async () => {
+    try {
+      await navigator.clipboard.writeText(websiteUrl);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2500);
+    } catch {
+      // Clipboard write denied or unavailable
+    }
   };
 
   return (
@@ -50,7 +54,6 @@ export default function QRCodeModal({ variant = 'default' }: QRCodeModalProps) {
         >
           <QrcodeIcon size={14} color="#FDE047" className="group-hover:scale-110 transition-transform" />
           <span className="tracking-wide">QR Portal</span>
-          <Sparkles className="w-3 h-3 text-amber-300 opacity-80" />
         </button>
       ) : (
         <button
@@ -81,7 +84,8 @@ export default function QRCodeModal({ variant = 'default' }: QRCodeModalProps) {
             
             <button
               onClick={() => setIsOpen(false)}
-              className="absolute top-4 right-4 p-1.5 rounded-full bg-slate-100 text-slate-500 hover:bg-slate-200 transition-colors cursor-pointer"
+              autoFocus
+              className="absolute top-4 right-4 p-1.5 rounded-full bg-slate-100 text-slate-500 hover:bg-slate-200 transition-colors cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#1D5E54]"
               aria-label="Close QR Modal"
             >
               <X className="w-4 h-4" />

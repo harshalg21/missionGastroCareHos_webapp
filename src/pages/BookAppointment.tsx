@@ -1,20 +1,34 @@
 import React, { Suspense } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useSearchParams, useLocation } from 'react-router-dom';
 import AppointmentForm from '@/components/AppointmentForm';
 import { Calendar, ShieldCheck } from 'lucide-react';
 
 function AppointmentContent() {
   const [searchParams] = useSearchParams();
-  const doctor = searchParams.get('doctor') || undefined;
-  return <AppointmentForm initialDoctor={doctor} />;
+  const location = useLocation();
+  const state = (location.state as { name?: string; phone?: string; date?: string; doctor?: string } | null) || {};
+
+  const doctor = searchParams.get('doctor') || state.doctor || undefined;
+  const name = state.name || undefined;
+  const phone = state.phone || undefined;
+  const date = searchParams.get('date') || state.date || undefined;
+
+  return (
+    <AppointmentForm
+      initialDoctor={doctor}
+      initialName={name}
+      initialPhone={phone}
+      initialDate={date}
+    />
+  );
 }
 
 export default function BookAppointment() {
   return (
-    <div className="space-y-12 py-12 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 bg-transparent text-[#1E293B]">
+    <div className="space-y-12 py-12 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 bg-transparent text-[#1E293B] print:py-0 print:px-0 print:space-y-0">
       
       {/* Header Banner */}
-      <div className="text-center max-w-2xl mx-auto space-y-3">
+      <div className="text-center max-w-2xl mx-auto space-y-3 print:hidden">
         <span className="text-[#1D5E54] font-extrabold text-xs uppercase tracking-wider bg-[#E1F2EE] px-3 py-1 rounded-full border border-[#BDE3DB] inline-flex items-center gap-1.5">
           <Calendar className="w-3.5 h-3.5 text-[#1D5E54]" />
           Online Doctor Appointment Scheduling
@@ -33,7 +47,7 @@ export default function BookAppointment() {
       </Suspense>
 
       {/* Emergency Call-out Box */}
-      <div className="bg-white border border-[#A9C3C9] p-6 rounded-2xl flex flex-col sm:flex-row items-center justify-between gap-4 text-xs shadow-md text-[#1E293B]">
+      <div className="bg-white border border-[#A9C3C9] p-6 rounded-2xl flex flex-col sm:flex-row items-center justify-between gap-4 text-xs shadow-md text-[#1E293B] print:hidden">
         <div className="flex items-center gap-3">
           <ShieldCheck className="w-8 h-8 text-rose-600 shrink-0" />
           <div>

@@ -11,7 +11,7 @@ const doctors: Doctor[] = [
     qualifications: "MD, DM (Gastroenterology), Fellow Endoscopy",
     experience: "18+ Years",
     specialties: ["Therapeutic ERCP", "Advanced Endoscopy", "Inflammatory Bowel Disease (IBD)", "Liver Care"],
-    opdDays: "Mon - Sat (10 AM - 2 PM)",
+    opdDays: "Mon - Fri (3:00 PM - 6:00 PM)",
     bio: "Pioneer in therapeutic ERCP and diagnostic gastroenterology in Vadodara with over 15,000 successful endoscopic procedures.",
     photoUrl: "/doctors/Dr_Jitendra_Mistry.jpg",
     website: "http://drjitendramistry.com/index.html"
@@ -23,7 +23,7 @@ const doctors: Doctor[] = [
     qualifications: "MS, DNB (GI Surgery), FIAGES",
     experience: "15+ Years",
     specialties: ["Laparoscopic GI Surgery", "Bariatric Surgery", "Colorectal Surgery", "Hernia"],
-    opdDays: "Mon - Sat (11 AM - 5 PM)",
+    opdDays: "Mon - Fri (3:00 PM - 6:00 PM)",
     bio: "Expert laparoscopic and bariatric surgeon specializing in minimally invasive gastrointestinal and metabolic surgeries.",
     photoUrl: "/doctors/dr-saurabh.png"
   },
@@ -34,7 +34,7 @@ const doctors: Doctor[] = [
     qualifications: "MD, DNB (Gastroenterology)",
     experience: "12+ Years",
     specialties: ["Functional Bowel Disorders", "GERD & Acidity", "Female GI Health", "Colonoscopy"],
-    opdDays: "Mon - Fri (10 AM - 4 PM)",
+    opdDays: "Mon - Fri (3:00 PM - 6:00 PM)",
     bio: "Specialist in functional digestive disorders, GERD management, ulcerative colitis, and preventive GI health.",
     photoUrl: "/doctors/dr-deepali.jpg"
   },
@@ -45,7 +45,7 @@ const doctors: Doctor[] = [
     qualifications: "MS, MCh (HPB Surgery)",
     experience: "10+ Years",
     specialties: ["Liver Resection", "Gallbladder Cancer", "Pancreatic Disorders", "Bile Duct Repair"],
-    opdDays: "Tue, Thu, Sat (2 PM - 6 PM)",
+    opdDays: "Mon - Fri (3:00 PM - 6:00 PM)",
     bio: "Dedicated Hepato-Pancreato-Biliary surgeon focusing on complex liver surgeries and pancreatic neoplasm management.",
     photoUrl: "/doctors/dr-himani.jpg"
   },
@@ -56,7 +56,7 @@ const doctors: Doctor[] = [
     qualifications: "MD (Anesthesiology), IDCCM",
     experience: "14+ Years",
     specialties: ["GI Intensive Care", "Sedation in Endoscopy", "Post-Op Recovery", "Pain Management"],
-    opdDays: "Mon - Sat (24x7 ICU)",
+    opdDays: "24x7 ICU & Anesthesia Coverage",
     bio: "Heading the GI ICU and Anaesthesia department, ensuring utmost patient safety during complex surgeries and endoscopic procedures.",
     photoUrl: "/doctors/dr-parul-mistry.jpg"
   }

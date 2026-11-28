@@ -1,17 +1,19 @@
 # 🔌 REST API Specification & Contract — Mission Gastrocare
 
 **Institute of Gastroenterology & GI Surgery, Vadodara**  
-*Document Version: 1.0.0 | Base Path: `/api/v1`*
+_Document Version: 1.0.0 | Base Path: `/api/v1`_
 
 ---
 
 ## 1. Global Standards & Envelope Formats
 
 ### 1.1 Base URL
+
 - **Local**: `http://localhost:5000/api/v1`
 - **Production**: `https://gastrocare-api.onrender.com/api/v1`
 
 ### 1.2 Standard Success Response Envelope
+
 ```json
 {
   "success": true,
@@ -22,6 +24,7 @@
 ```
 
 ### 1.3 Standard Error Response Envelope
+
 ```json
 {
   "success": false,
@@ -41,6 +44,7 @@
 ### 2.1 Authentication Endpoints
 
 #### `POST /api/v1/auth/login`
+
 - **Description**: Doctor / Admin Portal login.
 - **Request Body**:
   ```json
@@ -53,9 +57,11 @@
 - **Response**: Sets `HttpOnly` secure cookie `mgc_jwt` and returns user profile.
 
 #### `POST /api/v1/auth/logout`
+
 - **Description**: Clears session cookie and invalidates token.
 
 #### `GET /api/v1/auth/me`
+
 - **Description**: Checks current logged-in doctor session.
 
 ---
@@ -63,6 +69,7 @@
 ### 2.2 OPD Appointment Endpoints
 
 #### `POST /api/v1/appointments/book`
+
 - **Description**: Creates a new patient OPD appointment slot.
 - **Rate Limit**: Max 10 submissions per hour per IP.
 - **Request Body**:
@@ -78,7 +85,7 @@
     "age": 48,
     "gender": "Male",
     "symptoms": "Acid reflux, upper abdominal burning for 2 weeks",
-    "honeypot": "" 
+    "honeypot": ""
   }
   ```
 - **Security Check**: If `honeypot` is filled, the request is silently dropped as bot spam.
@@ -98,6 +105,7 @@
   ```
 
 #### `GET /api/v1/appointments/available-slots`
+
 - **Description**: Returns open time slots for a doctor on a specific date.
 - **Query Params**: `?doctorId=...&date=2026-11-15`
 - **Response**:
@@ -113,6 +121,7 @@
   ```
 
 #### `GET /api/v1/admin/appointments` (Auth Required)
+
 - **Description**: Fetches queue of appointments for Doctor Admin Portal.
 - **Allowed Roles**: `SUPER_ADMIN`, `DOCTOR`, `RECEPTIONIST`.
 - **Authorization Scope**:
@@ -125,6 +134,7 @@
 ### 2.3 AI Clinical Triage Endpoints
 
 #### `POST /api/v1/ai/triage`
+
 - **Description**: Clinical symptom urgency classification via Gemini 1.5 Flash.
 - **Rate Limit**: Max 5 requests per 10 minutes per IP.
 - **Request Body**:
@@ -159,10 +169,12 @@
 ### 2.4 Health Advisories & Blog Endpoints
 
 #### `GET /api/v1/articles`
+
 - **Description**: Retrieves published articles with category filter and search.
 - **Query Params**: `?category=Gastroenterology&search=gerd`
 
 #### `POST /api/v1/admin/articles` (Auth Required)
+
 - **Description**: Creates and publishes a new health advisory or press release.
 - **Request Body**:
   ```json
@@ -180,14 +192,61 @@
 ### 2.5 Campus & Surgical Gallery Endpoints
 
 #### `GET /api/v1/gallery`
+
 - **Description**: Fetches gallery images with category filter and live keyword search.
 - **Query Params**: `?category=Surgery&search=enteroscopy`
 - **Response**: Array of images with `isSensitive` flags for the Medical Discretion Blur Shield.
 
 ---
 
-### 2.6 Reviews & Careers
+### 2.6 Careers & Dynamic Job Openings
 
-- `GET /api/v1/reviews`: Retrieves verified patient Google reviews.
-- `POST /api/v1/careers/apply`: Accepts job applications with resume attachment upload.
 
+#### `GET /api/v1/careers/openings`
+
+- **Description**: Retrieves active hospital job openings dynamically for `/careers`.
+- **Response**: Array of active vacancies (title, department, experience, jobType, description).
+
+#### `POST /api/v1/admin/careers/openings` (Auth Required)
+
+- **Description**: Hospital admin/HR creates and publishes a new job vacancy without developer involvement.
+
+#### `PATCH /api/v1/admin/careers/openings/:id` (Auth Required)
+
+- **Description**: Closes or modifies an existing vacancy (`isActive: false`).
+
+#### `POST /api/v1/careers/apply`
+
+- **Description**: Accepts job applications with resume attachment upload (multipart/form-data, max 5MB).
+
+---
+
+### 2.7 Payments & Accounting Audit Endpoints
+
+#### `POST /api/v1/payments/create-order`
+
+- **Description**: Creates a Razorpay payment order for OPD booking.
+- **Request Body**: `{ "bookingRef": "MGC-849201", "doctorId": "...", "amount": 800 }`
+- **Response**: `{ "orderId": "order_EKf38dm9...", "amount": 80000, "currency": "INR", "keyId": "rzp_live_..." }`
+
+#### `POST /api/v1/payments/verify`
+
+- **Description**: Cryptographically verifies payment signature (HMAC SHA-256) and generates `PaymentTransaction` with `transactionId`.
+- **Response**: Returns confirmation ticket and PDF link.
+
+#### `GET /api/v1/admin/accounting/export` (Auth Required)
+
+- **Description**: Streams a comprehensive CSV export of all transactions (Patient Name, Doctor, Date, Amount, Transaction ID, Invoice Number) for hospital CA tax audits and GST filing.
+
+---
+
+### 2.8 Inbound Lead & Website Traffic Analytics Endpoints
+
+#### `POST /api/v1/analytics/lead-click`
+
+- **Description**: Lightweight tracking ping when user clicks WhatsApp booking or emergency telephone links.
+- **Request Body**: `{ "channel": "WHATSAPP_BOOKING", "buttonLocation": "FLOATING_FAB", "pagePath": "/doctors" }`
+
+#### `GET /api/v1/admin/analytics/overview` (Auth Required)
+
+- **Description**: Supplies executive dashboard metrics (Today's Visitors, WhatsApp clicks, Emergency Calls, Top Treatments) directly to the Admin Portal UI.

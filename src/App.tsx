@@ -6,6 +6,7 @@ import Footer from '@/components/Footer';
 import EmergencyBanner from '@/components/EmergencyBanner';
 import CookieBanner from '@/components/CookieBanner';
 import AIChatWidget from '@/components/AIChatWidget';
+import FloatingSocialDrawer from '@/components/FloatingSocialDrawer';
 
 // Eagerly loaded core entry route
 import Home from '@/pages/Home';
@@ -25,6 +26,8 @@ const AdminPortal = lazy(() => import('@/pages/AdminPortal'));
 const PatientRights = lazy(() => import('@/pages/PatientRights'));
 const PrivacyPolicy = lazy(() => import('@/pages/PrivacyPolicy'));
 const TermsAndConditions = lazy(() => import('@/pages/TermsAndConditions'));
+const SiteMap = lazy(() => import('@/pages/SiteMap'));
+const Accessibility = lazy(() => import('@/pages/Accessibility'));
 const NotFound = lazy(() => import('@/pages/NotFound'));
 
 function RouteLoadingFallback() {
@@ -98,13 +101,14 @@ function ScrollToTop() {
 }
 
 export default function App() {
+  const { pathname } = useLocation();
   return (
     <div className="min-h-screen flex flex-col bg-[#BFD4D9] text-[#1E293B] antialiased">
       <ScrollToTop />
       <EmergencyBanner />
       <Navbar />
       <main className="flex-grow">
-        <RouteErrorBoundary>
+        <RouteErrorBoundary key={pathname}>
           <Suspense fallback={<RouteLoadingFallback />}>
             <Routes>
               <Route path="/" element={<Home />} />
@@ -122,12 +126,15 @@ export default function App() {
               <Route path="/patient-rights" element={<PatientRights />} />
               <Route path="/privacy-policy" element={<PrivacyPolicy />} />
               <Route path="/terms-and-conditions" element={<TermsAndConditions />} />
+              <Route path="/sitemap" element={<SiteMap />} />
+              <Route path="/accessibility" element={<Accessibility />} />
               <Route path="*" element={<NotFound />} />
             </Routes>
           </Suspense>
         </RouteErrorBoundary>
       </main>
       <Footer />
+      <FloatingSocialDrawer />
       <CookieBanner />
       <AIChatWidget />
       <Agentation />

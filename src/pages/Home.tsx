@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import HeroSlider from '@/components/HeroSlider';
+import TaglineReveal from '@/components/TaglineReveal';
 import ServiceCard from '@/components/ServiceCard';
 import DoctorCard, { Doctor } from '@/components/DoctorCard';
 import FacilityCard from '@/components/FacilityCard';
@@ -78,7 +79,7 @@ const doctors: Doctor[] = [
     qualifications: "MD, DM (Gastroenterology), Fellow Endoscopy",
     experience: "18+ Years",
     specialties: ["Therapeutic ERCP", "Advanced Endoscopy", "Inflammatory Bowel Disease (IBD)", "Liver Care"],
-    opdDays: "Mon - Sat (10 AM - 2 PM)",
+    opdDays: "Mon - Fri (3:00 PM - 6:00 PM)",
     bio: "Pioneer in therapeutic ERCP and diagnostic gastroenterology in Vadodara with over 15,000 successful endoscopic procedures.",
     photoUrl: "/doctors/Dr_Jitendra_Mistry.jpg",
     website: "http://drjitendramistry.com/index.html"
@@ -90,7 +91,7 @@ const doctors: Doctor[] = [
     qualifications: "MS, DNB (GI Surgery), FIAGES",
     experience: "15+ Years",
     specialties: ["Laparoscopic GI Surgery", "Bariatric Surgery", "Colorectal Surgery", "Hernia"],
-    opdDays: "Mon - Sat (11 AM - 5 PM)",
+    opdDays: "Mon - Fri (3:00 PM - 6:00 PM)",
     bio: "Expert laparoscopic and bariatric surgeon specializing in minimally invasive gastrointestinal and metabolic surgeries.",
     photoUrl: "/doctors/dr-saurabh.png"
   },
@@ -101,7 +102,7 @@ const doctors: Doctor[] = [
     qualifications: "MD, DNB (Gastroenterology)",
     experience: "12+ Years",
     specialties: ["Functional Bowel Disorders", "GERD & Acidity", "Female GI Health", "Colonoscopy"],
-    opdDays: "Mon - Fri (10 AM - 4 PM)",
+    opdDays: "Mon - Fri (3:00 PM - 6:00 PM)",
     bio: "Specialist in functional digestive disorders, GERD management, ulcerative colitis, and preventive GI health.",
     photoUrl: "/doctors/dr-deepali.jpg"
   }
@@ -148,19 +149,28 @@ const homeFacilities = [
 
 export default function Home() {
   return (
-    <div className="space-y-16 pb-16 bg-transparent text-[#1E293B]">
+    <div className="pb-16 bg-transparent text-[#1E293B]">
       
-      {/* Hero Carousel Section */}
+      {/* Hero Section */}
       <HeroSlider />
 
-      {/* 6 Core Homepage Specialties Section */}
+      {/* Seamless Integrated Tagline Reveal Section */}
+      <div className="mt-4 sm:mt-6 mb-16 relative z-20">
+        <TaglineReveal />
+      </div>
+
+      <div className="space-y-16">
+        {/* 6 Core Homepage Specialties Section */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
         <div className="flex flex-col md:flex-row items-start md:items-end justify-between gap-4 border-b border-[#A9C3C9] pb-6">
           <div>
-            <span className="text-[#1D5E54] font-extrabold text-xs uppercase tracking-wider block mb-1">
-              Super-Specialty Excellence
-            </span>
-            <h2 className="text-3xl font-extrabold text-[#0F172A]">Comprehensive Gastrointestinal Services</h2>
+            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.16em] text-[#1D5E54] mb-1">
+              <span className="w-5 h-[1.5px] bg-[#1D5E54] shrink-0" />
+              <span>Super-Specialty Excellence</span>
+            </div>
+            <h2 className="text-3xl sm:text-4xl font-extrabold text-[#0F172A] tracking-tight">
+              Comprehensive <span className="font-serif italic font-normal text-[#164E43]">Gastrointestinal</span> Services<span className="text-[#2E7D72]">.</span>
+            </h2>
             <p className="text-xs text-[#475569] mt-1 max-w-2xl font-medium">
               From advanced therapeutic ERCP to laparoscopic cancer resections, Mission Gastrocare provides state-of-the-art digestive healthcare in Vadodara.
             </p>
@@ -185,10 +195,13 @@ export default function Home() {
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
         <div className="flex flex-col md:flex-row items-start md:items-end justify-between gap-4 border-b border-[#A9C3C9] pb-6">
           <div>
-            <span className="text-[#1D5E54] font-extrabold text-xs uppercase tracking-wider block mb-1">
-              Renowned Medical Faculty
-            </span>
-            <h2 className="text-3xl font-extrabold text-[#0F172A]">Meet Our Specialist Doctors</h2>
+            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.16em] text-[#1D5E54] mb-1">
+              <span className="w-5 h-[1.5px] bg-[#1D5E54] shrink-0" />
+              <span>Renowned Medical Faculty</span>
+            </div>
+            <h2 className="text-3xl sm:text-4xl font-extrabold text-[#0F172A] tracking-tight">
+              Meet Our <span className="font-serif italic font-normal text-[#164E43]">Specialist</span> Doctors<span className="text-[#2E7D72]">.</span>
+            </h2>
             <p className="text-xs text-[#475569] mt-1 max-w-2xl font-medium">
               Leading gastroenterologists, HPB surgeons, and critical care specialists committed to clinical precision and patient safety.
             </p>
@@ -213,10 +226,13 @@ export default function Home() {
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
         <div className="flex flex-col md:flex-row items-start md:items-end justify-between gap-4 border-b border-[#A9C3C9] pb-6">
           <div>
-            <span className="text-[#1D5E54] font-extrabold text-xs uppercase tracking-wider block mb-1">
-              State-of-the-Art Infrastructure
-            </span>
-            <h2 className="text-3xl font-extrabold text-[#0F172A]">Built for High-Complexity GI Procedures</h2>
+            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.16em] text-[#1D5E54] mb-1">
+              <span className="w-5 h-[1.5px] bg-[#1D5E54] shrink-0" />
+              <span>State-of-the-Art Infrastructure</span>
+            </div>
+            <h2 className="text-3xl sm:text-4xl font-extrabold text-[#0F172A] tracking-tight">
+              Built for <span className="font-serif italic font-normal text-[#164E43]">High-Complexity</span> GI Procedures<span className="text-[#2E7D72]">.</span>
+            </h2>
             <p className="text-xs text-[#475569] mt-1 max-w-2xl font-medium">
               Equipped with modular laminar airflow operation theatres, high-definition Olympus endoscopy towers, and dedicated GI intensive care units.
             </p>
@@ -257,6 +273,7 @@ export default function Home() {
         <PatientFAQ />
       </section>
 
+      </div>
     </div>
   );
 }

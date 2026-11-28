@@ -65,8 +65,18 @@ export default function ReviewSystem() {
   const [newDoctor, setNewDoctor] = useState("Dr. Jitendra Mistry");
   const [newProcedure, setNewProcedure] = useState("Medical Gastroenterology");
   const [newRating, setNewRating] = useState(5);
+  const [hoverRating, setHoverRating] = useState<number | null>(null);
   const [newComment, setNewComment] = useState("");
   const [submitSuccess, setSubmitSuccess] = useState(false);
+  
+  // Interactive star rating state for review cards
+  const [userCardRatings, setUserCardRatings] = useState<Record<string, number>>({});
+  const [hoverCardStar, setHoverCardStar] = useState<{ id: string; star: number } | null>(null);
+
+  const handleRateCard = (id: string, star: number) => {
+    setUserCardRatings(prev => ({ ...prev, [id]: star }));
+    setReviews(prev => prev.map(r => r.id === id ? { ...r, rating: star } : r));
+  };
 
   const filterOptions = ["All", "Therapeutic ERCP", "Laparoscopic Cholecystectomy", "GERD & Endoscopy", "HPB Surgery"];
 
@@ -114,8 +124,8 @@ export default function ReviewSystem() {
             <Star className="w-4 h-4 text-amber-500 fill-current" />
             <span>Verified Patient Experience &amp; Google Reviews</span>
           </div>
-          <h2 className="text-2xl font-extrabold text-[#0F172A] group-hover/review-sec:text-white transition-colors">
-            Patient Ratings &amp; Feedback System
+          <h2 className="text-2xl sm:text-3xl font-extrabold text-[#0F172A] group-hover/review-sec:text-white transition-colors tracking-tight">
+            Patient Ratings &amp; <span className="font-serif italic font-normal text-[#164E43] group-hover/review-sec:text-[#5EEAD4]">Clinical Feedback</span> System<span className="text-[#2E7D72] group-hover/review-sec:text-[#5EEAD4]">.</span>
           </h2>
           <p className="text-xs text-[#475569] group-hover/review-sec:text-[#A7F3D0] mt-1 font-medium transition-colors">
             Real reviews from patients treated at Mission Gastrocare Vadodara.
@@ -214,8 +224,41 @@ export default function ReviewSystem() {
                   </div>
                 </div>
 
-                <div className="flex text-amber-500 gap-0.5">
-                  {[...Array(rev.rating)].map((_, i) => <Star key={i} className="w-3.5 h-3.5 fill-current" />)}
+                <div 
+                  className="flex flex-col items-end gap-1"
+                  onMouseLeave={() => setHoverCardStar(null)}
+                >
+                  <div className="flex text-amber-400 gap-0.5 items-center" title="Click stars to rate or endorse this review">
+                    {[1, 2, 3, 4, 5].map((star) => {
+                      const activeRating = userCardRatings[rev.id] || rev.rating;
+                      const isHovered = hoverCardStar?.id === rev.id && hoverCardStar.star >= star;
+                      const isFilled = isHovered || (hoverCardStar?.id !== rev.id && activeRating >= star);
+
+                      return (
+                        <button
+                          key={star}
+                          type="button"
+                          onClick={() => handleRateCard(rev.id, star)}
+                          onMouseEnter={() => setHoverCardStar({ id: rev.id, star })}
+                          aria-label={`Rate ${star} stars`}
+                          className="p-0.5 hover:scale-125 transition-transform cursor-pointer focus:outline-none"
+                        >
+                          <Star 
+                            className={`w-3.5 h-3.5 transition-colors ${
+                              isFilled 
+                                ? 'text-amber-400 fill-amber-400 drop-shadow-[0_0_4px_rgba(251,191,36,0.5)]' 
+                                : 'text-slate-300 fill-slate-100 group-hover/review-sec:text-slate-600 group-hover/review-sec:fill-slate-800'
+                            }`} 
+                          />
+                        </button>
+                      );
+                    })}
+                  </div>
+                  {userCardRatings[rev.id] && (
+                    <span className="text-[10px] font-bold text-emerald-600 group-hover/review-sec:text-emerald-300 animate-in fade-in">
+                      You rated: {userCardRatings[rev.id]}★
+                    </span>
+                  )}
                 </div>
               </div>
 
@@ -300,15 +343,45 @@ export default function ReviewSystem() {
 
                   <div>
                     <label className="block text-[#334155] font-bold mb-1">Star Rating</label>
-                    <select
-                      value={newRating}
-                      onChange={(e) => setNewRating(Number(e.target.value))}
-                      className="w-full bg-[#FAFBFB] border border-[#A9C3C9] rounded-xl p-3 text-[#1E293B] focus:outline-none focus:border-[#2E7D72]"
+                    <div 
+                      className="flex items-center gap-1.5 p-2 bg-[#FAFBFB] border border-[#A9C3C9] rounded-xl"
+                      onMouseLeave={() => setHoverRating(null)}
                     >
-                      <option value={5}>5 Stars (Excellent)</option>
-                      <option value={4}>4 Stars (Good)</option>
-                      <option value={3}>3 Stars (Average)</option>
-                    </select>
+                      {[1, 2, 3, 4, 5].map((star) => {
+                        const isFilled = (hoverRating !== null ? hoverRating >= star : newRating >= star);
+                        return (
+                          <button
+                            key={star}
+                            type="button"
+                            onClick={() => setNewRating(star)}
+                            onMouseEnter={() => setHoverRating(star)}
+                            aria-label={`Rate ${star} star${star > 1 ? 's' : ''}`}
+                            className="p-1 hover:scale-125 active:scale-95 transition-transform cursor-pointer focus:outline-none"
+                          >
+                            <Star
+                              className={`w-5 h-5 transition-all ${
+                                isFilled
+                                  ? 'text-amber-400 fill-amber-400 drop-shadow-[0_0_6px_rgba(251,191,36,0.6)]'
+                                  : 'text-slate-300 fill-slate-100'
+                              }`}
+                            />
+                          </button>
+                        );
+                      })}
+                      <span className="ml-2 text-[11px] font-bold text-[#1D5E54]">
+                        {hoverRating !== null ? (
+                          hoverRating === 5 ? "5 Stars (Excellent)" :
+                          hoverRating === 4 ? "4 Stars (Very Good)" :
+                          hoverRating === 3 ? "3 Stars (Good)" :
+                          hoverRating === 2 ? "2 Stars (Fair)" : "1 Star (Needs Improvement)"
+                        ) : (
+                          newRating === 5 ? "5 Stars (Excellent)" :
+                          newRating === 4 ? "4 Stars (Very Good)" :
+                          newRating === 3 ? "3 Stars (Good)" :
+                          newRating === 2 ? "2 Stars (Fair)" : "1 Star (Needs Improvement)"
+                        )}
+                      </span>
+                    </div>
                   </div>
                 </div>
 

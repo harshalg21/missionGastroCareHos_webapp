@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OPD Appointment Confirmation & Payment Receipt — Mission Gastrocare</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+    
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      color: #1e293b;
+      background-color: #f1f5f9;
+      padding: 30px 15px;
+      line-height: 1.5;
+    }
+
+    .ticket-container {
+      max-width: 750px;
+      margin: 0 auto;
+      background: #ffffff;
+      border-radius: 16px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.06);
+      border: 1px solid #e2e8f0;
+      overflow: hidden;
+    }
+
+    /* Hospital Branding Header */
+    .hospital-header {
+      background: linear-gradient(135deg, #0b2e28 0%, #1d5e54 100%);
+      color: #ffffff;
+      padding: 28px 32px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .hospital-title h1 {
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+      margin-bottom: 4px;
+    }
+
+    .hospital-title p {
+      font-size: 12px;
+      color: #bde3db;
+      font-weight: 500;
+    }
+
+    .badge-opd {
+      background: rgba(255, 255, 255, 0.15);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      padding: 6px 14px;
+      border-radius: 9999px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .content-body {
+      padding: 32px;
+    }
+
+    /* Queue & Booking Ref Strip */
+    .ref-strip {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background-color: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 16px 20px;
+      margin-bottom: 24px;
+    }
+
+    .ref-strip .token-number {
+      font-size: 28px;
+      font-weight: 800;
+      color: #1d5e54;
+      line-height: 1;
+    }
+
+    .ref-strip .token-label {
+      font-size: 11px;
+      color: #64748b;
+      font-weight: 600;
+      text-transform: uppercase;
+      margin-bottom: 2px;
+    }
+
+    .ref-meta {
+      text-align: right;
+    }
+
+    .ref-meta .booking-ref {
+      font-size: 16px;
+      font-weight: 700;
+      color: #0f172a;
+    }
+
+    .ref-meta .booking-date {
+      font-size: 11px;
+      color: #64748b;
+    }
+
+    /* 2-Column Info Grid */
+    .grid-two {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      margin-bottom: 24px;
+    }
+
+    .info-card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 18px;
+    }
+
+    .info-card h3 {
+      font-size: 11px;
+      font-weight: 800;
+      color: #1d5e54;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid #f1f5f9;
+      padding-bottom: 6px;
+    }
+
+    .info-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      margin-bottom: 8px;
+    }
+
+    .info-row:last-child {
+      margin-bottom: 0;
+    }
+
+    .info-label {
+      color: #64748b;
+    }
+
+    .info-value {
+      color: #0f172a;
+      font-weight: 600;
+      text-align: right;
+    }
+
+    /* Financial Receipt Table */
+    .receipt-section {
+      margin-bottom: 24px;
+    }
+
+    .receipt-section h3 {
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: #0f172a;
+      margin-bottom: 10px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+
+    th, td {
+      padding: 12px 14px;
+      text-align: left;
+      border: 1px solid #e2e8f0;
+    }
+
+    th {
+      background-color: #f8fafc;
+      color: #475569;
+      font-weight: 700;
+      font-size: 11px;
+      text-transform: uppercase;
+    }
+
+    .total-row {
+      background-color: #e1f2ee !important;
+      font-weight: 800;
+      color: #1d5e54;
+      font-size: 13px;
+    }
+
+    .payment-status-tag {
+      display: inline-block;
+      background-color: #dcfce7;
+      color: #15803d;
+      border: 1px solid #86efac;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 10px;
+      text-transform: uppercase;
+    }
+
+    /* Clinical Guidelines Strip */
+    .guidelines-box {
+      background-color: #eff6ff;
+      border-left: 4px solid #3b82f6;
+      border-radius: 8px;
+      padding: 14px 18px;
+      font-size: 11px;
+      color: #1e40af;
+      margin-bottom: 24px;
+    }
+
+    .guidelines-box ul {
+      margin-left: 18px;
+      margin-top: 6px;
+    }
+
+    .guidelines-box li {
+      margin-bottom: 4px;
+    }
+
+    /* Footer / Location / Hotline */
+    .ticket-footer {
+      border-top: 1px solid #e2e8f0;
+      padding-top: 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      color: #64748b;
+    }
+
+    .footer-emergency strong {
+      color: #dc2626;
+      font-weight: 700;
+    }
+
+    .print-actions {
+      text-align: center;
+      margin-top: 20px;
+    }
+
+    .print-btn {
+      background-color: #1d5e54;
+      color: #ffffff;
+      border: none;
+      padding: 10px 24px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 12px;
+      cursor: pointer;
+      box-shadow: 0 4px 10px rgba(29, 94, 84, 0.2);
+    }
+
+    @media print {
+      body {
+        background: #ffffff;
+        padding: 0;
+      }
+      .ticket-container {
+        box-shadow: none;
+        border: none;
+        max-width: 100%;
+      }
+      .print-actions {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="ticket-container">
+    
+    <!-- Hospital Header -->
+    <div class="hospital-header">
+      <div class="hospital-title">
+        <h1>MISSION GASTROCARE</h1>
+        <p>Institute of Gastroenterology, GI &amp; HPB Super-Specialty Surgery</p>
+      </div>
+      <div class="badge-opd">
+        OPD Consultation Ticket
+      </div>
+    </div>
+
+    <div class="content-body">
+
+      <!-- Token & Booking Identification Strip -->
+      <div class="ref-strip">
+        <div>
+          <div class="token-label">OPD Queue Token</div>
+          <div class="token-number">#{{tokenNumber}}</div>
+        </div>
+        <div class="ref-meta">
+          <div class="booking-ref">{{bookingRef}}</div>
+          <div class="booking-date">Date Issued: {{issuedDate}}</div>
+        </div>
+      </div>
+
+      <!-- 2-Column Clinical Details Grid -->
+      <div class="grid-two">
+        
+        <!-- Patient Details -->
+        <div class="info-card">
+          <h3>Patient Information</h3>
+          <div class="info-row">
+            <span class="info-label">Full Name:</span>
+            <span class="info-value">{{patientName}}</span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">Mobile Phone:</span>
+            <span class="info-value">{{patientPhone}}</span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">Age / Gender:</span>
+            <span class="info-value">{{patientAge}} Yrs / {{patientGender}}</span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">Consultation Mode:</span>
+            <span class="info-value">{{consultType}}</span>
+          </div>
+        </div>
+
+        <!-- Doctor & Slot Details -->
+        <div class="info-card">
+          <h3>Consultation Schedule</h3>
+          <div class="info-row">
+            <span class="info-label">Consultant Doctor:</span>
+            <span class="info-value">{{doctorName}}</span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">Specialization:</span>
+            <span class="info-value">{{doctorSpecialty}}</span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">Appointment Date:</span>
+            <span class="info-value" style="color: #1d5e54;">{{opdDate}}</span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">Slot Time:</span>
+            <span class="info-value" style="color: #1d5e54;">{{slotTime}}</span>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Financial Receipt Table -->
+      <div class="receipt-section">
+        <h3>Payment Receipt &amp; Tax Invoice</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>Description</th>
+              <th>Mode / Gateway</th>
+              <th>Transaction ID / UTR</th>
+              <th>Status</th>
+              <th style="text-align: right;">Amount (INR)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>
+                <strong>Specialist OPD Consultation</strong><br>
+                <span style="font-size: 11px; color: #64748b;">Consultant: {{doctorName}}</span>
+              </td>
+              <td>{{paymentMethod}}</td>
+              <td><code>{{transactionId}}</code></td>
+              <td><span class="payment-status-tag">{{paymentStatus}}</span></td>
+              <td style="text-align: right; font-weight: 600;">₹{{consultFee}}</td>
+            </tr>
+            <tr class="total-row">
+              <td colspan="4">Total Consultation Fee Paid (All Inclusive):</td>
+              <td style="text-align: right;">₹{{consultFee}}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Instructions & Hospital Guidelines -->
+      <div class="guidelines-box">
+        <strong>Important Visit Guidelines for Patient:</strong>
+        <ul>
+          <li>Please arrive at least <strong>15 minutes prior</strong> to your scheduled slot ({{slotTime}}) for vitals checkup.</li>
+          <li>Bring all previous medical records, endoscopy CD/reports, ultrasound scans, and current medication prescriptions.</li>
+          <li>For Upper GI Endoscopy or Ultrasound appointments, maintain <strong>6 hours of overnight fasting</strong>.</li>
+        </ul>
+      </div>
+
+      <!-- Footer & Location Info -->
+      <div class="ticket-footer">
+        <div>
+          <strong>Hospital Campus:</strong> Doctor House, 19 Windward Business Park, Jetalpur Road, Vadodara, Gujarat 390020<br>
+          <span>Hospital Desk: 0265 2353355 | GPS: maps.google.com/?q=Mission+Gastrocare</span>
+        </div>
+        <div class="footer-emergency" style="text-align: right;">
+          24x7 Emergency GI Trauma Hotline:<br>
+          <strong>+91 99253 29142</strong>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+
+  <div class="print-actions">
+    <button class="print-btn" onclick="window.print()">🖨️ Print / Download Ticket (PDF)</button>
+  </div>
+
+</body>
+</html>

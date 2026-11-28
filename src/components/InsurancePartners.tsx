@@ -25,8 +25,8 @@ export default function InsurancePartners() {
             <ShieldCheck className="w-4 h-4 text-[#1D5E54]" />
             <span>Cashless Mediclaim &amp; Insurance Desk</span>
           </div>
-          <h2 className="text-2xl font-extrabold text-[#0F172A] group-hover/ins-sec:text-white transition-colors">
-            Empanelled Insurance &amp; TPA Partners
+          <h2 className="text-2xl sm:text-3xl font-extrabold text-[#0F172A] group-hover/ins-sec:text-white transition-colors tracking-tight">
+            Empanelled <span className="font-serif italic font-normal text-[#164E43] group-hover/ins-sec:text-[#5EEAD4]">Insurance</span> &amp; TPA Partners<span className="text-[#2E7D72] group-hover/ins-sec:text-[#5EEAD4]">.</span>
           </h2>
           <p className="text-xs text-[#475569] group-hover/ins-sec:text-[#A7F3D0] mt-1 font-medium transition-colors">
             Hassle-free 100% cashless pre-authorization for surgical admissions and ERCP procedures.

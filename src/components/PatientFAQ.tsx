@@ -26,7 +26,7 @@ const faqList: FAQItem[] = [
   {
     category: "OPD & Appointments",
     question: "What are the OPD consultation timings and registration steps?",
-    answer: "OPD operates Monday through Saturday from 10:00 AM to 8:00 PM. You can book a confirmed OPD slot online via our website booking tool or call (+91) 99253 29142."
+    answer: "OPD operates Monday through Friday from 3:00 PM to 6:00 PM. You can book a confirmed OPD slot online via our website booking tool or call (+91) 99253 29142."
   },
   {
     category: "Emergency & ICU",
@@ -36,7 +36,7 @@ const faqList: FAQItem[] = [
 ];
 
 export default function PatientFAQ() {
-  const [openIndex, setOpenIndex] = useState<number | null>(0);
+  const [openIndex, setOpenIndex] = useState<number | null>(null);
 
   const toggleFAQ = (index: number) => {
     setOpenIndex(openIndex === index ? null : index);
@@ -51,8 +51,8 @@ export default function PatientFAQ() {
           <HelpCircle className="w-4 h-4 text-[#1D5E54]" />
           <span>Patient Guidance &amp; Information</span>
         </div>
-        <h2 className="text-2xl font-extrabold text-[#0F172A] group-hover/faq-sec:text-white transition-colors">
-          Frequently Asked Patient Questions
+        <h2 className="text-2xl sm:text-3xl font-extrabold text-[#0F172A] group-hover/faq-sec:text-white transition-colors tracking-tight">
+          Frequently Asked <span className="font-serif italic font-normal text-[#164E43] group-hover/faq-sec:text-[#5EEAD4]">Patient Questions</span><span className="text-[#2E7D72] group-hover/faq-sec:text-[#5EEAD4]">.</span>
         </h2>
         <p className="text-xs text-[#475569] group-hover/faq-sec:text-[#A7F3D0] mt-1 font-medium transition-colors">
           Clear answers regarding procedures, fasting guidelines, OPD visits, and insurance claims.

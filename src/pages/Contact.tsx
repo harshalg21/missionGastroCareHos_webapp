@@ -95,8 +95,8 @@ export default function Contact() {
             </div>
             <div className="space-y-1.5 text-xs text-[#334155] font-semibold">
               <p className="flex justify-between border-b border-slate-100 pb-1.5">
-                <span>Monday - Saturday:</span>
-                <span className="text-[#1D5E54]">10:00 AM - 2:00 PM &amp; 5:00 PM - 8:00 PM</span>
+                <span>Monday - Friday:</span>
+                <span className="text-[#1D5E54]">3:00 PM - 6:00 PM</span>
               </p>
               <p className="flex justify-between">
                 <span>Sunday &amp; ER:</span>

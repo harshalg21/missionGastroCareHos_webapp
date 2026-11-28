@@ -1,7 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import ServiceCard from '@/components/ServiceCard';
-import { Activity, Stethoscope, Award, ShieldCheck, Microscope, PhoneCall, HeartPulse, Sparkles } from 'lucide-react';
+import { Activity, Stethoscope, Award, ShieldCheck, Microscope, PhoneCall, HeartPulse } from 'lucide-react';
 
 const allServices = [
   {
@@ -50,7 +50,7 @@ const allServices = [
     category: "Endoscopic Procedure",
     description: "Endoscopic Retrograde Cholangiopancreatography for non-surgical extraction of bile duct stones, jaundice relief, biliary stenting, and pancreatic duct interventions.",
     procedures: ["Bile Duct Stone Extraction", "Biliary Metal & Plastic Stenting", "Pancreatic Sphincterotomy", "Stricture Dilatation"],
-    icon: <Sparkles className="w-6 h-6 text-[#1D5E54]" />
+    icon: <HeartPulse className="w-6 h-6 text-[#1D5E54]" />
   },
   {
     id: "general-gi",

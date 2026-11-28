@@ -1,40 +1,23 @@
-import React, { useState, useEffect, useRef } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import React, { useState, useRef } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { 
   Calendar, 
   Stethoscope, 
-  ChevronRight, 
-  ChevronLeft, 
   Award, 
   Phone,
   CheckCircle2,
-  Sparkles,
   ShieldCheck,
   Star
 } from 'lucide-react';
 
-const slides = [
-  {
-    title: "Best Gastroenterologist & GI Surgery Hospital in Vadodara",
-    subtitle: "Advanced Laparoscopic, Hepato-Pancreato-Biliary (HPB) & Bariatric Surgery by Leading Specialists.",
-    badge: "NABH Accredited Center of Clinical Excellence",
-    highlights: ["20,000+ Successful GI Procedures", "24x7 Emergency & ICU Care", "Modular Endoscopy & OT Suites"]
-  },
-  {
-    title: "World-Class HPB, Liver & GI Oncology Care in Gujarat",
-    subtitle: "Comprehensive GI Tumor Board & Multidisciplinary Surgical Cancer Treatments under Dr. Jitendra Mistry & Team.",
-    badge: "Multidisciplinary Tumor Board Protocol",
-    highlights: ["Minimally Invasive Laparoscopy", "Liver & Pancreatic Specialists", "Therapeutic ERCP & Endoscopy"]
-  },
-  {
-    title: "24x7 Acute Abdomen, Trauma & ERCP Emergency Care",
-    subtitle: "Immediate response for severe stomach pain, GI bleeding, gallstones, and acute intestinal emergencies.",
-    badge: "24x7 Immediate Emergency Response",
-    highlights: ["Direct Specialist Consultation", "Zero Waiting in Emergency", "In-House Radiology & Pathology"]
-  }
-];
+const heroContent = {
+  title: "Advanced Laparoscopic GI Surgery & Endoscopy",
+  subtitle: "Precision surgical treatments for complex digestive disorders, gallstones, liver, and hernia. Directed by Dr. Jitendra Mistry & Senior Surgical Faculty in Vadodara.",
+  badge: "NABH Accredited Center of Clinical Excellence",
+  highlights: ["15,000+ Successful Procedures", "92% Same-Day Discharge", "Zero Emergency Wait Time"]
+};
 
-function CursorGradientHeading({ title }: { title: string }) {
+function CursorGradientHeading() {
   const containerRef = useRef<HTMLDivElement>(null);
   const [gradientPos, setGradientPos] = useState({ x: 50, y: 50, isHovered: false });
 
@@ -55,38 +38,91 @@ function CursorGradientHeading({ title }: { title: string }) {
       ref={containerRef}
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
-      className="relative cursor-pointer select-none py-1"
+      className="relative cursor-pointer select-none py-1 overflow-visible"
     >
-      {/* Pure Text Gradient Blend Following the Cursor - No external dots or circles */}
+      {/* Pure Text Gradient Blend Following the Cursor with Modern Editorial Hybrid Font Pairing */}
       <h1
-        className="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight leading-[1.18] transition-all duration-300 ease-out"
+        className="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight leading-[1.26] pb-2.5 sm:pb-3 overflow-visible transition-all duration-300 ease-out"
         style={{
           backgroundImage: gradientPos.isHovered
-            ? `radial-gradient(circle 220px at ${gradientPos.x}% ${gradientPos.y}%, #3A9D8F 0%, #2E7D72 35%, #1D5E54 65%, #0F172A 100%)`
+            ? `radial-gradient(circle 260px at ${gradientPos.x}% ${gradientPos.y}%, #3A9D8F 0%, #2E7D72 35%, #1D5E54 65%, #0F172A 100%)`
             : 'none',
           WebkitBackgroundClip: gradientPos.isHovered ? 'text' : undefined,
           WebkitTextFillColor: gradientPos.isHovered ? 'transparent' : '#0F172A',
           color: gradientPos.isHovered ? 'transparent' : '#0F172A',
         }}
       >
-        {title}
+        <span>Advanced </span>
+        <span
+          className={`font-serif italic font-normal tracking-normal transition-colors duration-300 inline-block ${
+            gradientPos.isHovered ? 'text-inherit' : 'text-[#164E43]'
+          }`}
+        >
+          laparoscopic
+        </span>
+        <span> GI Surgery &amp; Endoscopy</span>
+        <span
+          className={`font-sans font-black transition-colors duration-300 inline-block ${
+            gradientPos.isHovered ? 'text-inherit' : 'text-[#2E7D72]'
+          }`}
+        >
+          .
+        </span>
       </h1>
     </div>
   );
 }
 
+function getLocalTodayIso(): string {
+  const now = new Date();
+  const year = now.getFullYear();
+  const month = String(now.getMonth() + 1).padStart(2, '0');
+  const day = String(now.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
+
 export default function HeroSlider() {
-  const [currentSlide, setCurrentSlide] = useState(0);
   const [heroMousePos, setHeroMousePos] = useState({ x: 50, y: 50, isHovered: false });
+  const [patientName, setPatientName] = useState('');
+  const [phoneVal, setPhoneVal] = useState('');
+  const [phoneErrorMsg, setPhoneErrorMsg] = useState<string | null>(null);
+  const [consultDate, setConsultDate] = useState(getLocalTodayIso);
   const heroRef = useRef<HTMLElement>(null);
   const navigate = useNavigate();
 
-  useEffect(() => {
-    const timer = setInterval(() => {
-      setCurrentSlide((prev) => (prev + 1) % slides.length);
-    }, 6000);
-    return () => clearInterval(timer);
-  }, []);
+  const handlePhoneKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (!/[0-9]/.test(e.key) && !['Backspace', 'Delete', 'ArrowLeft', 'ArrowRight', 'Tab', 'Enter', 'Home', 'End'].includes(e.key)) {
+      e.preventDefault();
+      setPhoneErrorMsg('Numbers only (0-9)*');
+      setTimeout(() => setPhoneErrorMsg(null), 2500);
+    }
+  };
+
+  const handlePhoneBlur = () => {
+    if (phoneVal && phoneVal.length < 10) {
+      setPhoneErrorMsg('Enter a valid 10-digit number*');
+    } else {
+      setPhoneErrorMsg(null);
+    }
+  };
+
+  const handleHeroFormSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (phoneVal.length !== 10) {
+      setPhoneErrorMsg('Enter a valid 10-digit number*');
+      return;
+    }
+
+    navigate('/book-appointment', {
+      state: {
+        name: patientName,
+        phone: phoneVal,
+        date: consultDate,
+        doctor: 'Dr. Jitendra Mistry'
+      }
+    });
+  };
 
   const handleHeroMouseMove = (e: React.MouseEvent<HTMLElement>) => {
     if (!heroRef.current) return;
@@ -100,15 +136,12 @@ export default function HeroSlider() {
     setHeroMousePos({ x: 50, y: 50, isHovered: false });
   };
 
-  const nextSlide = () => setCurrentSlide((prev) => (prev + 1) % slides.length);
-  const prevSlide = () => setCurrentSlide((prev) => (prev - 1 + slides.length) % slides.length);
-
   return (
     <section 
       ref={heroRef}
       onMouseMove={handleHeroMouseMove}
       onMouseLeave={handleHeroMouseLeave}
-      className="relative bg-gradient-to-br from-[#BFD4D9] via-[#CADBE0] to-[#B4C6CC] text-[#1E293B] overflow-hidden py-14 lg:py-20 border-b border-[#A9C3C9] group/hero"
+      className="relative bg-gradient-to-b from-[#CADBE0] via-[#BFD4D9] to-[#BFD4D9] text-[#1E293B] overflow-hidden pt-12 lg:pt-16 pb-8 lg:pb-10 group/hero"
     >
       
       {/* Dynamic Ambient Glowing Orbs */}
@@ -131,79 +164,28 @@ export default function HeroSlider() {
           {/* Left Column: Hero Text Content */}
           <div className="lg:col-span-7 space-y-6">
             
-            {/* Accreditation Badge */}
-            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/90 backdrop-blur-md border border-[#BDE3DB] text-[#1D5E54] text-xs font-extrabold uppercase tracking-wider shadow-sm transition-all hover:scale-105">
-              <Award className="w-4 h-4 text-[#1D5E54]" />
-              <span>{slides[currentSlide].badge}</span>
+            {/* Editorial Kicker / Eyebrow with Em-Dash Rule */}
+            <div className="flex items-center gap-2.5 text-xs font-bold uppercase tracking-[0.18em] text-[#164E43]">
+              <span className="w-6 h-[2px] bg-[#1D5E54] shrink-0" />
+              <span>Center of Clinical Excellence &amp; GI Surgery</span>
             </div>
 
             {/* Pure Text Gradient Blend Following the Cursor */}
-            <CursorGradientHeading title={slides[currentSlide].title} />
+            <CursorGradientHeading />
 
             {/* Subtitle */}
-            <p className="text-base sm:text-lg text-[#334155] leading-relaxed font-medium">
-              {slides[currentSlide].subtitle}
+            <p className="text-base sm:text-lg text-[#334155] leading-relaxed font-medium max-w-xl">
+              {heroContent.subtitle}
             </p>
 
             {/* Bullet Highlights */}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
-              {slides[currentSlide].highlights.map((item, idx) => (
+              {heroContent.highlights.map((item, idx) => (
                 <div key={idx} className="flex items-center gap-2 text-xs font-semibold text-[#1E293B] bg-white/90 backdrop-blur-md border border-[#A9C3C9] px-3.5 py-2.5 rounded-2xl shadow-sm hover:border-[#2E7D72] hover:-translate-y-1 transition-all">
                   <CheckCircle2 className="w-4 h-4 text-[#2E7D72] shrink-0" />
                   <span>{item}</span>
                 </div>
               ))}
-            </div>
-
-            {/* Hero CTAs */}
-            <div className="flex flex-wrap items-center gap-4 pt-4">
-              <Link
-                to="/book-appointment"
-                className="flex items-center gap-2 px-6 py-3.5 rounded-2xl font-bold text-white pastel-emerald-gradient hover:opacity-95 transition-all shadow-md active:scale-95 text-sm hover:-translate-y-0.5"
-              >
-                <Calendar className="w-5 h-5 stroke-[2.5]" />
-                <span>Book Doctor Appointment</span>
-              </Link>
-
-              <a
-                href="tel:+919925329142"
-                className="flex items-center gap-2 px-5 py-3.5 rounded-2xl font-bold text-[#334155] bg-white/90 backdrop-blur-md border border-[#A9C3C9] hover:bg-white hover:text-[#0F172A] transition-all text-sm shadow-sm hover:-translate-y-0.5"
-              >
-                <Phone className="w-4 h-4 text-rose-600" />
-                <span>Call Emergency (+91 99253 29142)</span>
-              </a>
-            </div>
-
-            {/* Slider Navigation Controls */}
-            <div className="flex items-center gap-3 pt-4">
-              <button
-                onClick={prevSlide}
-                className="p-2.5 rounded-xl bg-white/90 backdrop-blur-md border border-[#A9C3C9] hover:border-[#2E7D72] text-[#334155] hover:text-[#1D5E54] transition-all shadow-sm active:scale-90"
-                aria-label="Previous Slide"
-              >
-                <ChevronLeft className="w-5 h-5" />
-              </button>
-              
-              <div className="flex items-center gap-1.5">
-                {slides.map((_, i) => (
-                  <button
-                    key={i}
-                    onClick={() => setCurrentSlide(i)}
-                    className={`h-2.5 rounded-full transition-all duration-300 ${
-                      currentSlide === i ? 'w-8 bg-[#2E7D72]' : 'w-2.5 bg-slate-400/60'
-                    }`}
-                    aria-label={`Go to slide ${i + 1}`}
-                  />
-                ))}
-              </div>
-
-              <button
-                onClick={nextSlide}
-                className="p-2.5 rounded-xl bg-white/90 backdrop-blur-md border border-[#A9C3C9] hover:border-[#2E7D72] text-[#334155] hover:text-[#1D5E54] transition-all shadow-sm active:scale-90"
-                aria-label="Next Slide"
-              >
-                <ChevronRight className="w-5 h-5" />
-              </button>
             </div>
 
           </div>
@@ -217,22 +199,32 @@ export default function HeroSlider() {
                   <Stethoscope className="w-5 h-5 text-[#2E7D72]" />
                   <span>Quick Consultation Booking</span>
                 </div>
-                <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#1D5E54] bg-[#E1F2EE] px-2.5 py-1 rounded-full border border-[#BDE3DB] flex items-center gap-1">
-                  <Sparkles className="w-3 h-3 text-[#1D5E54]" />
-                  Instant Slots
-                </span>
               </div>
 
-              <form onSubmit={(e) => { e.preventDefault(); navigate('/book-appointment'); }} className="space-y-3.5">
+              <form onSubmit={handleHeroFormSubmit} className="space-y-3.5">
                 <div>
-                  <label className="block text-xs font-semibold text-[#334155] mb-1">Select Doctor / Specialty</label>
-                  <select className="w-full bg-[#FAFBFB] border border-[#A9C3C9] rounded-xl px-3.5 py-2.5 text-xs text-[#1E293B] focus:outline-none focus:border-[#2E7D72] font-medium transition-colors">
-                    <option value="">Dr. Jitendra Mistry (Gastroenterology)</option>
-                    <option value="">Dr. Saurabh Dey (GI &amp; Laparoscopic Surgery)</option>
-                    <option value="">Dr. Deepali Mistry (Consultant Gastroenterologist)</option>
-                    <option value="">Dr. Himani Patel (HPB &amp; Liver Specialist)</option>
-                    <option value="">Dr. Parul Mistry (Critical Care &amp; Anesthesia)</option>
-                  </select>
+                  <label className="block text-xs font-semibold text-[#334155] mb-1">Consulting Specialist</label>
+                  <div className="w-full bg-[#FAFBFB] border border-[#BDE3DB] rounded-xl px-3.5 py-2.5 flex items-center justify-between gap-2 shadow-xs">
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <div className="w-7 h-7 rounded-lg medical-emerald-gradient flex items-center justify-center text-white shrink-0 shadow-xs">
+                        <Stethoscope className="w-3.5 h-3.5 text-white" />
+                      </div>
+                      <div className="min-w-0">
+                        <div className="text-xs font-bold text-[#164E43] leading-tight truncate">
+                          Dr. Jitendra Mistry
+                        </div>
+                        <div className="text-[10px] text-[#475569] font-medium truncate">
+                          Senior Gastroenterologist &amp; GI Endoscopist
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  {/* Note: Other specialists retained for future multi-doctor rosters:
+                  Dr. Saurabh Dey (GI & Laparoscopic Surgery)
+                  Dr. Deepali Mistry (Consultant Gastroenterologist)
+                  Dr. Himani Patel (HPB & Liver Specialist)
+                  Dr. Parul Mistry (Critical Care & Anesthesia)
+                  */}
                 </div>
 
                 <div className="grid grid-cols-2 gap-3">
@@ -242,17 +234,48 @@ export default function HeroSlider() {
                       type="text"
                       placeholder="Full Name"
                       required
+                      value={patientName}
+                      onChange={(e) => setPatientName(e.target.value)}
                       className="w-full bg-[#FAFBFB] border border-[#A9C3C9] rounded-xl px-3.5 py-2.5 text-xs text-[#1E293B] placeholder-[#94A3B8] focus:outline-none focus:border-[#2E7D72] font-medium"
                     />
                   </div>
                   <div>
                     <label className="block text-xs font-semibold text-[#334155] mb-1">Mobile Phone</label>
-                    <input
-                      type="tel"
-                      placeholder="+91 98765 43210"
-                      required
-                      className="w-full bg-[#FAFBFB] border border-[#A9C3C9] rounded-xl px-3.5 py-2.5 text-xs text-[#1E293B] placeholder-[#94A3B8] focus:outline-none focus:border-[#2E7D72] font-medium"
-                    />
+                    <div className="relative">
+                      <input
+                        type="tel"
+                        inputMode="numeric"
+                        pattern="[0-9]{10}"
+                        maxLength={10}
+                        placeholder="98765 43210"
+                        required
+                        value={phoneVal}
+                        onChange={(e) => {
+                          const cleaned = e.target.value.replace(/\D/g, '').slice(0, 10);
+                          setPhoneVal(cleaned);
+                          if (cleaned.length === 10) setPhoneErrorMsg(null);
+                        }}
+                        onBlur={handlePhoneBlur}
+                        onKeyDown={handlePhoneKeyDown}
+                        className={`w-full bg-[#FAFBFB] rounded-xl px-3.5 py-2.5 text-xs text-[#1E293B] placeholder-[#94A3B8] font-medium transition-all ${
+                          phoneErrorMsg 
+                            ? 'border border-red-500 focus:border-red-500 focus:ring-1 focus:ring-red-400/30 pr-8' 
+                            : 'border border-[#A9C3C9] focus:outline-none focus:border-[#2E7D72] focus:ring-1 focus:ring-[#2E7D72]'
+                        }`}
+                      />
+                      {phoneErrorMsg && (
+                        <div className="absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none">
+                          <span className="w-4 h-4 rounded-full bg-red-500 text-white flex items-center justify-center text-[11px] font-bold">
+                            ×
+                          </span>
+                        </div>
+                      )}
+                    </div>
+                    {phoneErrorMsg && (
+                      <p className="text-[10px] text-red-500 font-medium mt-1 animate-in fade-in duration-200">
+                        {phoneErrorMsg}
+                      </p>
+                    )}
                   </div>
                 </div>
 
@@ -261,7 +284,9 @@ export default function HeroSlider() {
                   <input
                     type="date"
                     required
-                    defaultValue={new Date().toISOString().split('T')[0]}
+                    min={getLocalTodayIso()}
+                    value={consultDate}
+                    onChange={(e) => setConsultDate(e.target.value)}
                     className="w-full bg-[#FAFBFB] border border-[#A9C3C9] rounded-xl px-3.5 py-2.5 text-xs text-[#1E293B] focus:outline-none focus:border-[#2E7D72] font-medium"
                   />
                 </div>
@@ -327,3 +352,5 @@ export default function HeroSlider() {
     </section>
   );
 }
+
+export { HeroSlider, HeroSlider as Heroslider };

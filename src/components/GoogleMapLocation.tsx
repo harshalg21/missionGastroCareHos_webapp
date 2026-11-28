@@ -14,8 +14,8 @@ export default function GoogleMapLocation() {
             <MapPin className="w-4 h-4 text-[#1D5E54]" />
             <span>Hospital Location &amp; Directions</span>
           </div>
-          <h2 className="text-2xl font-extrabold text-[#0F172A] group-hover/map-sec:text-white transition-colors">
-            Visit Mission Gastrocare Vadodara
+          <h2 className="text-2xl sm:text-3xl font-extrabold text-[#0F172A] group-hover/map-sec:text-white transition-colors tracking-tight">
+            Visit <span className="font-serif italic font-normal text-[#164E43] group-hover/map-sec:text-[#5EEAD4]">Mission Gastrocare</span> Vadodara<span className="text-[#2E7D72] group-hover/map-sec:text-[#5EEAD4]">.</span>
           </h2>
           <p className="text-xs text-[#475569] group-hover/map-sec:text-[#A7F3D0] mt-1 font-medium transition-colors">
             Located in central Vadodara on Jetalpur Road with dedicated emergency ambulance bay &amp; parking.
@@ -57,7 +57,7 @@ export default function GoogleMapLocation() {
                 <Clock className="w-4 h-4 text-[#2E7D72] group-hover/map-sec:text-[#5EEAD4]" />
                 <span>OPD Timings</span>
               </div>
-              <p className="text-[11px] text-[#475569] group-hover/map-sec:text-[#E2E8F0] font-medium transition-colors">Mon - Sat: 10 AM - 8 PM</p>
+              <p className="text-[11px] text-[#475569] group-hover/map-sec:text-[#E2E8F0] font-medium transition-colors">Mon - Fri: 3 PM - 6 PM</p>
               <p className="text-[10px] text-[#1D5E54] group-hover/map-sec:text-[#5EEAD4] font-bold transition-colors">Sunday: On-Call Emergency</p>
             </div>
 

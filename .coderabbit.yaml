@@ -12,6 +12,7 @@ reviews:
       - "draft"
   path_filters:
     - "!**/.agents/**"
+    - "!**/backups/**"
     - "!**/dist/**"
     - "!**/node_modules/**"
     - "!**/scratch/**"
