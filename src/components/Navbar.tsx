@@ -1,20 +1,76 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { 
-  Activity, 
   Menu, 
   X, 
   ChevronDown, 
   Calendar, 
-  Bot, 
-  Stethoscope,
-  Home,
-  UserCheck,
-  Building2,
-  Video,
-  Briefcase,
-  Mail
+  Stethoscope
 } from 'lucide-react';
+
+// Bespoke Custom Non-Lucide SVG Icons for Navbar Navigation
+const NavHomeIcon = () => (
+  <svg className="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M3 10.5L12 3l9 7.5" />
+    <path d="M5 9.5V20a1 1 0 0 0 1 1h4v-5.5a1.5 1.5 0 0 1 1.5-1.5h1a1.5 1.5 0 0 1 1.5 1.5V21h4a1 1 0 0 0 1-1V9.5" />
+  </svg>
+);
+
+const NavDoctorsIcon = () => (
+  <svg className="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+    <circle cx="12" cy="7" r="4" />
+    <path d="M5.5 21a6.5 6.5 0 0 1 13 0" />
+    <path d="M12 14v4M10 16h4" />
+  </svg>
+);
+
+const NavFacilitiesIcon = () => (
+  <svg className="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+    <rect x="4" y="3" width="16" height="18" rx="2" />
+    <path d="M9 21v-4h6v4M12 7v4M10 9h4" />
+  </svg>
+);
+
+const NavMediaIcon = () => (
+  <svg className="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+    <rect x="3" y="4" width="18" height="16" rx="3" />
+    <circle cx="8.5" cy="9.5" r="1.5" fill="currentColor" stroke="none" />
+    <path d="m21 15-4.5-4.5a1.5 1.5 0 0 0-2.1 0L7 18" />
+  </svg>
+);
+
+const NavCareersIcon = () => (
+  <svg className="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+    <rect x="3" y="7" width="18" height="13" rx="2.5" />
+    <path d="M8.5 7V5a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v2" />
+    <path d="M3 12.5h18" />
+  </svg>
+);
+
+const NavContactIcon = () => (
+  <svg className="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+    <rect x="2.5" y="5" width="19" height="14" rx="2.5" />
+    <path d="m3.5 7 7.5 5.5a1.8 1.8 0 0 0 2 0L20.5 7" />
+  </svg>
+);
+
+const mediaMenuList = [
+  {
+    title: "Hospital Campus Gallery",
+    href: "/media?tab=campus-gallery",
+    desc: "OT Suites, ICU, Endoscopy & Surgical Infrastructure Photos"
+  },
+  {
+    title: "Doctor's Health Advisories & Blog",
+    href: "/media?tab=health-articles",
+    desc: "Digestive health guides & GI tips by Dr. Jitendra Mistry"
+  },
+  {
+    title: "Press Coverage & News",
+    href: "/media?tab=press-coverage",
+    desc: "Surgical milestones, media features & community camps"
+  }
+];
 
 const servicesList = [
   { title: "GI Surgery & Laparoscopic", href: "/services#gi-surgery", desc: "Advanced minimally invasive gastrointestinal surgeries" },
@@ -29,6 +85,7 @@ export default function Navbar() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [servicesOpen, setServicesOpen] = useState(false);
+  const [mediaOpen, setMediaOpen] = useState(false);
   const [ripples, setRipples] = useState<{ id: number; x: number; y: number }[]>([]);
   const location = useLocation();
   const pathname = location.pathname;
@@ -88,7 +145,7 @@ export default function Navbar() {
                   : 'text-slate-200 hover:text-white hover:bg-white/10'
               }`}
             >
-              <Home className="w-3.5 h-3.5 shrink-0" />
+              <NavHomeIcon />
               <span>Home</span>
             </Link>
 
@@ -177,7 +234,7 @@ export default function Navbar() {
                   : 'text-slate-200 hover:text-white hover:bg-white/10'
               }`}
             >
-              <UserCheck className="w-3.5 h-3.5 shrink-0" />
+              <NavDoctorsIcon />
               <span>Doctors</span>
             </Link>
 
@@ -189,21 +246,65 @@ export default function Navbar() {
                   : 'text-slate-200 hover:text-white hover:bg-white/10'
               }`}
             >
-              <Building2 className="w-3.5 h-3.5 shrink-0" />
+              <NavFacilitiesIcon />
               <span>Facilities</span>
             </Link>
 
-            <Link 
-              to="/media" 
-              className={`px-2.5 xl:px-3.5 py-1.5 rounded-full text-xs xl:text-sm font-bold whitespace-nowrap transition-all flex items-center gap-1.5 ${
-                pathname === '/media' 
-                  ? 'text-white bg-white/20 border border-white/25 shadow-inner' 
-                  : 'text-slate-200 hover:text-white hover:bg-white/10'
-              }`}
+            {/* Mega Menu Dropdown for Media */}
+            <div 
+              className="relative shrink-0"
+              onMouseEnter={() => setMediaOpen(true)}
+              onMouseLeave={() => setMediaOpen(false)}
+              onFocus={() => setMediaOpen(true)}
+              onBlur={(e) => {
+                if (!e.currentTarget.contains(e.relatedTarget as Node)) {
+                  setMediaOpen(false);
+                }
+              }}
             >
-              <Video className="w-3.5 h-3.5 shrink-0" />
-              <span>Media</span>
-            </Link>
+              <Link 
+                to="/media"
+                aria-haspopup="true"
+                aria-expanded={mediaOpen}
+                onKeyDown={(e) => {
+                  if (e.key === 'Escape') setMediaOpen(false);
+                }}
+                className={`px-2.5 xl:px-3.5 py-1.5 rounded-full text-xs xl:text-sm font-bold whitespace-nowrap transition-all flex items-center gap-1.5 ${
+                  pathname?.startsWith('/media') 
+                    ? 'text-white bg-white/20 border border-white/25 shadow-inner' 
+                    : 'text-slate-200 hover:text-white hover:bg-white/10'
+                }`}
+              >
+                <NavMediaIcon />
+                <span>Media</span>
+                <ChevronDown className={`w-3.5 h-3.5 transition-transform duration-200 shrink-0 ${mediaOpen ? 'rotate-180 text-teal-300' : 'text-slate-300'}`} />
+              </Link>
+
+              {mediaOpen && (
+                <div className="absolute top-full left-0 mt-2 w-80 bg-[#0B151D]/95 backdrop-blur-2xl border border-white/15 rounded-2xl shadow-2xl p-3 grid grid-cols-1 gap-1 z-50 animate-in fade-in slide-in-from-top-2 duration-200">
+                  <div className="px-3 py-1.5 text-xs font-bold text-teal-300 uppercase tracking-wider border-b border-white/10 mb-1 flex items-center justify-between">
+                    <span>Media &amp; Health Hub</span>
+                    <NavMediaIcon />
+                  </div>
+                  {mediaMenuList.map((item, idx) => (
+                    <Link
+                      key={idx}
+                      to={item.href}
+                      className="p-2.5 rounded-xl hover:bg-white/10 transition-colors group flex flex-col"
+                      onClick={() => setMediaOpen(false)}
+                    >
+                      <span className="text-sm font-semibold text-white group-hover:text-teal-300 flex items-center gap-2">
+                        <span className="w-1.5 h-1.5 rounded-full bg-teal-400"></span>
+                        {item.title}
+                      </span>
+                      <span className="text-xs text-slate-300 mt-0.5 line-clamp-1 font-medium">
+                        {item.desc}
+                      </span>
+                    </Link>
+                  ))}
+                </div>
+              )}
+            </div>
 
             <Link 
               to="/careers" 
@@ -213,7 +314,7 @@ export default function Navbar() {
                   : 'text-slate-200 hover:text-white hover:bg-white/10'
               }`}
             >
-              <Briefcase className="w-3.5 h-3.5 shrink-0" />
+              <NavCareersIcon />
               <span>Careers</span>
             </Link>
 
@@ -225,7 +326,7 @@ export default function Navbar() {
                   : 'text-slate-200 hover:text-white hover:bg-white/10'
               }`}
             >
-              <Mail className="w-3.5 h-3.5 shrink-0" />
+              <NavContactIcon />
               <span>Contact</span>
             </Link>
           </nav>

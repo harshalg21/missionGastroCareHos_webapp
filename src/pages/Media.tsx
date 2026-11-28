@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { 
   Newspaper, Heart, Award, Image, Sparkles, ExternalLink, 
   Calendar, Search, BookOpen, User, ArrowRight, Share2, 
@@ -333,6 +333,7 @@ export const SCRAPED_GALLERY_IMAGES: CategorizedGalleryImage[] = [
 ];
 
 export default function Media() {
+  const [searchParams] = useSearchParams();
   const [activeTab, setActiveTab] = useState<'health-articles' | 'press-coverage' | 'campus-gallery'>('health-articles');
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<string>('All');
@@ -342,6 +343,21 @@ export default function Media() {
   const [gallerySearchQuery, setGallerySearchQuery] = useState<string>('');
   const [selectedGalleryCategory, setSelectedGalleryCategory] = useState<string>('All');
   const [selectedGalleryImage, setSelectedGalleryImage] = useState<CategorizedGalleryImage | null>(null);
+
+  // Sync URL ?tab=... and ?filter=... deep links from Navbar dropdown & FacilityCards
+  useEffect(() => {
+    const tabParam = searchParams.get('tab');
+    const filterParam = searchParams.get('filter');
+    if (tabParam === 'health-articles' || tabParam === 'press-coverage' || tabParam === 'campus-gallery') {
+      setActiveTab(tabParam);
+    }
+    if (filterParam !== null) {
+      setGallerySearchQuery(filterParam);
+      setSelectedGalleryCategory('All');
+    } else if (tabParam === 'campus-gallery') {
+      setGallerySearchQuery('');
+    }
+  }, [searchParams]);
 
   // Medical Discretion Shield State (Blurs raw surgical & organ photos by default)
   const [blurSensitivePhotos, setBlurSensitivePhotos] = useState<boolean>(true);

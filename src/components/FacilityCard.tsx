@@ -21,7 +21,7 @@ export default function FacilityCard({
   features,
   icon,
   imageUrl,
-  href = "/facilities"
+  href = "/media?tab=campus-gallery"
 }: FacilityCardProps) {
   
   const bgImage = imageUrl || `/facilities/${id}.jpg`;
@@ -89,10 +89,10 @@ export default function FacilityCard({
       {/* Card Footer Action Link */}
       <div className="relative z-10 p-7 pt-0">
         <Link
-          to={`${href}#${id}`}
+          to={href}
           className="w-full py-3 px-4 rounded-xl bg-white/10 hover:bg-[#3A9D8F] border border-white/20 text-white font-extrabold text-xs flex items-center justify-between transition-all duration-300 group-hover:bg-[#4DE2D1] group-hover:text-[#0F172A] shadow-sm active:scale-95"
         >
-          <span>Explore Facility Infrastructure</span>
+          <span>View in Campus Gallery</span>
           <ArrowUpRight className="w-4 h-4 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
         </Link>
       </div>

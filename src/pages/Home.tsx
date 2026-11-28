@@ -116,7 +116,8 @@ const homeFacilities = [
     description: "HEPA laminar airflow Operation Theatres equipped for advanced laparoscopic & open HPB procedures.",
     features: ["HEPA Laminar Airflow", "4K Laparoscopic Towers", "Sterile Infection Control"],
     icon: <Building2 className="w-6 h-6 stroke-[2.5]" />,
-    imageUrl: "/facilities/modular-ot.jpg"
+    imageUrl: "/facilities/modular-ot.jpg",
+    href: "/media?tab=campus-gallery&filter=ot"
   },
   {
     id: "endoscopy-suite",
@@ -125,7 +126,8 @@ const homeFacilities = [
     description: "High-Definition Olympus endoscopy & ERCP suites with video recording and sterilization.",
     features: ["Olympus NBI High-Def Scopes", "C-Arm Fluoroscopy ERCP", "Therapeutic Interventions"],
     icon: <Microscope className="w-6 h-6 stroke-[2.5]" />,
-    imageUrl: "/facilities/endoscopy-suite.png"
+    imageUrl: "/facilities/endoscopy-suite.png",
+    href: "/media?tab=campus-gallery&filter=endoscopy"
   },
   {
     id: "icu",
@@ -134,7 +136,8 @@ const homeFacilities = [
     description: "Dedicated high-dependency unit for post-operative monitoring and acute pancreatitis care.",
     features: ["Mechanical Ventilator Support", "24x7 Intensivist Supervision", "Post-Surgical ICU Recovery"],
     icon: <Activity className="w-6 h-6 stroke-[2.5]" />,
-    imageUrl: "/facilities/icu.jpg"
+    imageUrl: "/facilities/icu.jpg",
+    href: "/media?tab=campus-gallery&filter=icu"
   },
   {
     id: "radiology-lab",
@@ -143,7 +146,8 @@ const homeFacilities = [
     description: "In-house pathology lab, CT scanning, digital radiology, ultrasound, and 24x7 emergency pharmacy.",
     features: ["Multi-Slice CT Scanner", "Color Doppler Ultrasound", "24x7 Emergency Pharmacy"],
     icon: <ShieldCheck className="w-6 h-6 stroke-[2.5]" />,
-    imageUrl: "/facilities/ct-scan.jpg"
+    imageUrl: "/facilities/ct-scan.jpg",
+    href: "/media?tab=campus-gallery&filter=ct%20scan"
   }
 ];
 

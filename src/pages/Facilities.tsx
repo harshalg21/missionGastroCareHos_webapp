@@ -25,7 +25,8 @@ const facilitiesList = [
       "Dedicated Anaesthesia Workstations & Invasive Monitoring"
     ],
     icon: <Building2 className="w-6 h-6 stroke-[2.5]" />,
-    imageUrl: "/facilities/modular-ot.jpg"
+    imageUrl: "/facilities/modular-ot.jpg",
+    href: "/media?tab=campus-gallery&filter=ot"
   },
   {
     id: "endoscopy-suite",
@@ -38,7 +39,8 @@ const facilitiesList = [
       "Automated Endoscope Reprocessing & Disinfection"
     ],
     icon: <Microscope className="w-6 h-6 stroke-[2.5]" />,
-    imageUrl: "/facilities/endoscopy-suite.png"
+    imageUrl: "/facilities/endoscopy-suite.png",
+    href: "/media?tab=campus-gallery&filter=endoscopy"
   },
   {
     id: "icu",
@@ -51,7 +53,8 @@ const facilitiesList = [
       "1:1 Nurse-to-Patient Ratio for Critical GI Cases"
     ],
     icon: <Activity className="w-6 h-6 stroke-[2.5]" />,
-    imageUrl: "/facilities/icu.jpg"
+    imageUrl: "/facilities/icu.jpg",
+    href: "/media?tab=campus-gallery&filter=icu"
   },
   {
     id: "radiology-lab",
@@ -64,7 +67,8 @@ const facilitiesList = [
       "24x7 Emergency In-House Pharmacy"
     ],
     icon: <ShieldCheck className="w-6 h-6 stroke-[2.5]" />,
-    imageUrl: "/facilities/ct-scan.jpg"
+    imageUrl: "/facilities/ct-scan.jpg",
+    href: "/media?tab=campus-gallery&filter=ct%20scan"
   },
   {
     id: "tumor-board",
@@ -77,7 +81,8 @@ const facilitiesList = [
       "Comprehensive Care under One Roof"
     ],
     icon: <Users className="w-6 h-6 stroke-[2.5]" />,
-    imageUrl: "/facilities/tumor-board.jpg"
+    imageUrl: "/facilities/tumor-board.jpg",
+    href: "/media?tab=campus-gallery&filter=conference"
   },
   {
     id: "opd-clinic",
@@ -90,7 +95,8 @@ const facilitiesList = [
       "Spacious Patient & Family Waiting Lounges"
     ],
     icon: <Stethoscope className="w-6 h-6 stroke-[2.5]" />,
-    imageUrl: "/facilities/opd-clinic.jpg"
+    imageUrl: "/facilities/opd-clinic.jpg",
+    href: "/media?tab=campus-gallery&filter=opd"
   }
 ];
 
