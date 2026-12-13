@@ -116,20 +116,20 @@ export default function Navbar() {
         : 'bg-[#0E1B24]/85 backdrop-blur-md border-b border-white/10'
     }`}>
       <div className="max-w-[1560px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-12">
-        <div className="flex items-center justify-between h-20 gap-4 xl:gap-8">
+        <div className="flex items-center justify-between h-20 gap-2 sm:gap-4 xl:gap-8">
           
           {/* Logo & Brand Name (Official emblem cropped cleanly from MGC_Logo.png) */}
-          <Link to="/" className="flex items-center gap-3 group shrink-0">
+          <Link to="/" className="flex items-center gap-2 sm:gap-3 group min-w-0">
             <img 
               src="/mgc-logo-icon.png" 
               alt="Mission Gastrocare Official Emblem" 
-              className="w-11 h-11 rounded-xl shadow-md group-hover:scale-105 transition-transform shrink-0 object-contain bg-white p-0.5 border border-white/20"
+              className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl shadow-md group-hover:scale-105 transition-transform shrink-0 object-contain bg-white p-0.5 border border-white/20"
             />
-            <div className="flex flex-col shrink-0">
-              <span className="font-extrabold text-lg xl:text-xl tracking-tight text-white group-hover:text-teal-300 transition-colors leading-tight whitespace-nowrap">
+            <div className="flex flex-col min-w-0">
+              <span className="font-extrabold text-base sm:text-lg xl:text-xl tracking-tight text-white group-hover:text-teal-300 transition-colors leading-tight whitespace-nowrap truncate">
                 MISSION GASTROCARE
               </span>
-              <span className="text-[10px] xl:text-[11px] text-slate-300 tracking-wide font-semibold mt-0.5 whitespace-nowrap">
+              <span className="text-[9px] sm:text-[10px] xl:text-[11px] text-slate-300 tracking-wide font-semibold mt-0.5 whitespace-nowrap truncate">
                 Institute of Gastroenterology &amp; GI Surgery
               </span>
             </div>
@@ -361,7 +361,7 @@ export default function Navbar() {
           </div>
 
           {/* Mobile Hamburger Button */}
-          <div className="flex lg:hidden items-center gap-2">
+          <div className="flex lg:hidden items-center gap-1.5 sm:gap-2 shrink-0">
             <Link
               to="/book-appointment"
               className="px-3 py-1.5 rounded-full text-xs font-bold text-white bg-gradient-to-r from-[#FF5E5B] to-[#FF4545] shadow-sm"

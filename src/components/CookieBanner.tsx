@@ -44,16 +44,19 @@ export default function CookieBanner() {
   const handleAccept = () => {
     localStorage.setItem('gastrocare_cookie_consent', JSON.stringify({ necessary: true, analytics: true, functional: true }));
     setVisible(false);
+    window.dispatchEvent(new Event('gastrocare_cookie_consent_changed'));
   };
 
   const handleDecline = () => {
     localStorage.setItem('gastrocare_cookie_consent', JSON.stringify({ necessary: true, analytics: false, functional: false }));
     setVisible(false);
+    window.dispatchEvent(new Event('gastrocare_cookie_consent_changed'));
   };
 
   const handleSavePreferences = () => {
     localStorage.setItem('gastrocare_cookie_consent', JSON.stringify({ necessary: true, analytics: analyticsCookies, functional: functionalCookies }));
     setVisible(false);
+    window.dispatchEvent(new Event('gastrocare_cookie_consent_changed'));
   };
 
   if (!visible) return null;

@@ -27,7 +27,7 @@ Mission Gastrocare uses an **Executive Medical Emerald** color system designed t
 
 ## 2. Typography Hierarchy
 
-The web app strictly utilizes **Inter** via Google Fonts for clean legibility across small medical details, tables, and mobile viewports.
+The web app primarily utilizes **Inter** via Google Fonts for clean legibility across small medical details, tables, and mobile viewports, paired with a **`font-serif italic` editorial accent** in `HeroSlider.tsx` (`CursorGradientHeading`).
 
 - **Display Headings (H1)**: `text-3xl sm:text-5xl font-black tracking-tight leading-tight`
 - **Section Headings (H2)**: `text-2xl sm:text-3xl font-extrabold text-[#0F172A]`
@@ -56,12 +56,15 @@ Cards across **Google Reviews**, **Hospital Facilities**, **Google Maps Location
 - **Front Side**: High-res doctor portrait, executive name, qualifications (MBBS, MS, DNB), consultation timings, and quick appointment trigger.
 - **Back Side**: Procedural specialties, career accomplishments, fellowship credentials, and a branded button linking to **"Dr. Mistry's Official Clinical Portal"** (`target="_blank"` with `rel="noopener noreferrer"`).
 
-### 3.4 Floating Assistance Action Button (FAB)
+### 3.4 Floating Assistance Action Button (FAB) & Global Navigation Utilities
 - Fixed at bottom-right viewport (`z-50`).
 - Provides 1-tap quick assistance:
   - 📞 **24x7 Emergency Room Hotline**
   - 💬 **WhatsApp OPD Consultation Booking**
   - 🤖 **Interactive AI Health Chat Widget**
+- **Global Command Search (`GlobalSearchModal.tsx`, `⌘K` / `Ctrl+K`) & Hero Command Search Dock (`HeroSlider.tsx`)**: Keyboard-accessible search modal (`role="dialog"`, `combobox`) with urgent symptom triage banners, popular chips, and deep-link navigation.
+- **`BackToTopButton.tsx`**: Bottom-left interactive scroll-progress ring with an animated `framer-motion` narrow-up arrow (`left-5 bottom-6 z-40`, auto-lifting above `CookieBanner` when consent is pending).
+- **`FloatingSocialDrawer.tsx`**: Left-edge compact social half-capsule drawer (`WhatsApp`, `Instagram`, `YouTube`, `LinkedIn`, `Facebook`).
 
 ### 3.5 Executive 404 Error Screen
 - Distinct from normal pages to prevent user confusion.

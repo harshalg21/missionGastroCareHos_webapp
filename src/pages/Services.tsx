@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import ServiceCard from '@/components/ServiceCard';
+import ClinicalHorizonWave from '@/components/ClinicalHorizonWave';
 import { Activity, Stethoscope, Award, ShieldCheck, Microscope, PhoneCall, HeartPulse } from 'lucide-react';
 
 const allServices = [
@@ -125,6 +126,12 @@ export default function Services() {
           <ServiceCard key={service.id} {...service} />
         ))}
       </div>
+
+      <ClinicalHorizonWave
+        variant="bridge"
+        badge="Same-Day OPD & Endoscopy"
+        className="w-full py-4"
+      />
 
       {/* Booking CTA Banner */}
       <div className="bg-white border border-[#A9C3C9] p-8 sm:p-12 rounded-3xl text-center space-y-4 shadow-md">

@@ -1,0 +1,292 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum Role {
+  SUPER_ADMIN
+  DOCTOR
+  RECEPTIONIST
+}
+
+enum AppointmentStatus {
+  PENDING
+  CONFIRMED
+  COMPLETED
+  CANCELLED
+}
+
+enum ConsultType {
+  IN_PERSON
+  ONLINE
+}
+
+enum PaymentMode {
+  COUNTER
+  UPI
+  CARD
+}
+
+enum GalleryCategory {
+  Infrastructure
+  Surgery
+  Academic
+  News
+}
+
+// ==========================================
+// 1. Staff & Doctor Administrative Accounts
+// ==========================================
+model User {
+  id           String    @id @default(uuid())
+  email        String    @unique
+  passwordHash String
+  name         String
+  role         Role      @default(DOCTOR)
+  isActive     Boolean   @default(true)
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  doctorProfile Doctor?
+  articles      Article[]
+  auditLogs     AuditLog[]
+
+  @@map("users")
+}
+
+// ==========================================
+// 2. Doctor Profiles & Clinical Schedules
+// ==========================================
+model Doctor {
+  id             String   @id @default(uuid())
+  userId         String   @unique
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name           String   @default("")
+  title          String
+  qualification  String
+  opdFee         Decimal  @db.Decimal(10, 2) @default(800.00)
+  availableSlots Json     // Array of canonical 24h slots e.g. ["15:00", "15:30", "16:00", "16:30", "17:00", "17:30"]
+  clinicalPortal String?
+  roomNumber     String   @default("OPD-1")
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  appointments Appointment[]
+  leaves       DoctorLeave[]
+
+  @@map("doctors")
+}
+
+// ==========================================
+// 3. Doctor Roster & Leave Overrides
+// ==========================================
+model DoctorLeave {
+  id        String   @id @default(uuid())
+  doctorId  String
+  doctor    Doctor   @relation(fields: [doctorId], references: [id], onDelete: Cascade)
+  startDate DateTime @db.Date
+  endDate   DateTime @db.Date
+  reason    String?
+  createdAt DateTime @default(now())
+
+  @@index([doctorId, startDate, endDate])
+  @@map("doctor_leaves")
+}
+
+// ==========================================
+// 4. Patient OPD Appointments & Booking Queue
+// ==========================================
+model Appointment {
+  id           String            @id @default(uuid())
+  bookingRef   String            @unique
+  patientName  String
+  phone        String
+  email        String?
+  age          Int?
+  gender       String?
+  doctorId     String
+  doctor       Doctor            @relation(fields: [doctorId], references: [id])
+  doctorName   String            @default("")
+  opdDate      DateTime          @db.Date
+  slotTime     String            // Canonical 24h format e.g. "15:00", "15:30" or "ONLINE_TBD"
+  consultType  ConsultType       @default(IN_PERSON)
+  status       AppointmentStatus @default(PENDING)
+  symptoms     String?           @db.Text
+  paymentMode  PaymentMode       @default(COUNTER)
+  feePaid      Decimal           @db.Decimal(10, 2) @default(0.00)
+  source       String            @default("WEBSITE")
+  createdAt    DateTime          @default(dbgenerated("(now() AT TIME ZONE 'UTC')"))
+  createdAtIst String?
+  updatedAt    DateTime          @updatedAt
+
+  paymentTransactions PaymentTransaction[]
+
+  // Partial unique index added in SQL migration so cancelled slots & online bookings do not conflict:
+  // CREATE UNIQUE INDEX "unique_active_slot_booking" ON "appointments" ("doctorId", "opdDate", "slotTime") WHERE "status" != 'CANCELLED' AND "consultType" = 'IN_PERSON';
+  @@index([doctorId, opdDate, slotTime])
+  @@index([opdDate, status])
+  @@index([phone])
+  @@map("appointments")
+}
+
+// ==========================================
+// 5. Payment Transactions & Accounting Ledger
+// ==========================================
+model PaymentTransaction {
+  id            String      @id @default(uuid())
+  transactionId String      @unique
+  appointmentId String
+  appointment   Appointment @relation(fields: [appointmentId], references: [id], onDelete: Restrict)
+  amount        Decimal     @db.Decimal(10, 2)
+  currency      String      @default("INR")
+  gateway       String      @default("RAZORPAY")
+  orderId       String?
+  paymentMethod String
+  status        String      @default("SUCCESS")
+  invoiceNumber String      @unique
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+
+  // Partial unique index added in SQL migration allowing retries after FAILED attempts while preventing double SUCCESS:
+  // CREATE UNIQUE INDEX "unique_successful_payment_per_appointment" ON "payment_transactions" ("appointmentId") WHERE "status" = 'SUCCESS';
+  @@index([appointmentId])
+  @@index([createdAt])
+  @@map("payment_transactions")
+}
+
+// ==========================================
+// 6. Dynamic Hospital Job Openings
+// ==========================================
+model JobOpening {
+  id          String           @id @default(uuid())
+  title       String
+  department  String
+  experience  String
+  jobType     String           @default("Full Time")
+  description String           @db.Text
+  isActive    Boolean          @default(true)
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+
+  applications JobApplication[]
+
+  @@map("job_openings")
+}
+
+// ==========================================
+// 7. Careers & Job Applications
+// ==========================================
+model JobApplication {
+  id           String      @id @default(uuid())
+  jobOpeningId String?
+  jobOpening   JobOpening? @relation(fields: [jobOpeningId], references: [id])
+  fullName     String
+  email        String
+  phone        String
+  position     String
+  experience   String
+  resumeUrl    String?
+  status       String      @default("NEW")
+  hrNotes      String?     @db.Text
+  createdAt    DateTime    @default(now())
+
+  @@index([position, status])
+  @@map("job_applications")
+}
+
+// ==========================================
+// 8. Patient Feedback & Verified Testimonials
+// ==========================================
+model PatientReview {
+  id          String   @id @default(uuid())
+  patientName String
+  rating      Int      @default(5)
+  specialty   String
+  comment     String   @db.Text
+  isVerified  Boolean  @default(false)
+  createdAt   DateTime @default(now())
+
+  @@map("patient_reviews")
+}
+
+// ==========================================
+// 9. Clinical Health Advisories & Blog Posts
+// ==========================================
+model Article {
+  id            String   @id @default(uuid())
+  slug          String   @unique
+  title         String
+  summary       String   @db.Text
+  content       String   @db.Text
+  category      String
+  readTime      String   @default("4 min read")
+  authorId      String
+  author        User     @relation(fields: [authorId], references: [id])
+  publishedToFB Boolean  @default(false)
+  views         Int      @default(0)
+  isPublished   Boolean  @default(true)
+  publishedAt   DateTime @default(now())
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([category, isPublished])
+  @@map("articles")
+}
+
+// ==========================================
+// 10. Hospital Photo Gallery & Blur Shield
+// ==========================================
+model GalleryImage {
+  id          String          @id @default(uuid())
+  title       String
+  category    GalleryCategory @default(Infrastructure)
+  description String          @db.Text
+  imageUrl    String
+  tags        String[]
+  isSensitive Boolean         @default(false)
+  sortOrder   Int             @default(0)
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+
+  @@index([category, isSensitive])
+  @@map("gallery_images")
+}
+
+// ==========================================
+// 11. Website Inbound Lead & Click Tracking
+// ==========================================
+model InboundLeadEvent {
+  id             String   @id @default(uuid())
+  channel        String
+  buttonLocation String
+  pagePath       String
+  ipHash         String?  // Pseudonymized HMAC-SHA256 digest (keyed with server secret)
+  createdAt      DateTime @default(now())
+
+  @@index([channel, createdAt])
+  @@map("inbound_lead_events")
+}
+
+// ==========================================
+// 12. Clinical Security Audit Log (NABH Trail)
+// ==========================================
+model AuditLog {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  action    String
+  entity    String
+  entityId  String
+  metadata     Json?
+  createdAt    DateTime @default(dbgenerated("(now() AT TIME ZONE 'UTC')"))
+  createdAtIst String?
+
+  @@index([entity, entityId])
+  @@index([userId, createdAt])
+  @@map("audit_logs")
+}

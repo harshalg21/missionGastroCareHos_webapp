@@ -10,12 +10,14 @@
   html {
     scroll-behavior: smooth;
     color-scheme: light;
+    overflow-x: clip;
   }
   
   body {
     background: #BFD4D9;
     background-attachment: fixed;
     color: #1E293B;
+    overflow-x: clip;
     @apply antialiased font-sans selection:bg-[#E1F2EE] selection:text-[#1D5E54];
   }
 }

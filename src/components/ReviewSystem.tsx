@@ -1,12 +1,23 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Star, MessageSquare, Plus, CheckCircle, ThumbsUp, X } from 'lucide-react';
+import { apiRequest, ApiClientError } from '@/lib/api';
+
+interface ApiPatientReview {
+  id: string;
+  patientName: string;
+  rating: number;
+  specialty: string;
+  comment: string;
+  isVerified: boolean;
+  createdAt: string;
+}
 
 interface Review {
   id: string;
   name: string;
   rating: number;
   procedure: string;
-  doctor: string;
+  doctor?: string;
   date: string;
   comment: string;
   helpfulCount: number;
@@ -55,19 +66,51 @@ const initialReviews: Review[] = [
   }
 ];
 
+const ALL_TREATMENTS_FILTER = '__ALL_TREATMENTS__';
+
 export default function ReviewSystem() {
   const [reviews, setReviews] = useState<Review[]>(initialReviews);
-  const [selectedFilter, setSelectedFilter] = useState("All");
+  const [selectedFilter, setSelectedFilter] = useState(ALL_TREATMENTS_FILTER);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const closeTimerRef = useRef<number | null>(null);
 
   // New review form states
   const [newName, setNewName] = useState("");
-  const [newDoctor, setNewDoctor] = useState("Dr. Jitendra Mistry");
   const [newProcedure, setNewProcedure] = useState("Medical Gastroenterology");
   const [newRating, setNewRating] = useState(5);
   const [hoverRating, setHoverRating] = useState<number | null>(null);
   const [newComment, setNewComment] = useState("");
   const [submitSuccess, setSubmitSuccess] = useState(false);
+  const [isSubmittingReview, setIsSubmittingReview] = useState(false);
+  const [reviewError, setReviewError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    apiRequest<{ reviews: ApiPatientReview[] }>('/reviews')
+      .then((res) => {
+        if (!active || !res.reviews.length) return;
+        const dbReviews: Review[] = res.reviews.map((r) => ({
+          id: r.id,
+          name: r.patientName,
+          rating: r.rating,
+          procedure: r.specialty,
+          date: new Date(r.createdAt).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }),
+          comment: r.comment,
+          helpfulCount: 0
+        }));
+        setReviews((prev) => {
+          const existingIds = new Set(prev.map((item) => item.id));
+          const uniqueDb = dbReviews.filter((item) => !existingIds.has(item.id));
+          return [...uniqueDb, ...prev];
+        });
+      })
+      .catch(() => {
+        // Keep initial curated reviews if API is offline
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
   
   // Interactive star rating state for review cards
   const [userCardRatings, setUserCardRatings] = useState<Record<string, number>>({});
@@ -78,32 +121,74 @@ export default function ReviewSystem() {
     setReviews(prev => prev.map(r => r.id === id ? { ...r, rating: star } : r));
   };
 
-  const filterOptions = ["All", "Therapeutic ERCP", "Laparoscopic Cholecystectomy", "GERD & Endoscopy", "HPB Surgery"];
+  useEffect(() => {
+    return () => {
+      if (closeTimerRef.current !== null) {
+        window.clearTimeout(closeTimerRef.current);
+      }
+    };
+  }, []);
 
-  const filteredReviews = selectedFilter === "All"
+  const closeReviewModal = () => {
+    if (closeTimerRef.current !== null) {
+      window.clearTimeout(closeTimerRef.current);
+      closeTimerRef.current = null;
+    }
+    setSubmitSuccess(false);
+    setReviewError(null);
+    setIsModalOpen(false);
+  };
+
+  const filterOptions: Array<{ value: string; label: string }> = [
+    { value: ALL_TREATMENTS_FILTER, label: "All" },
+    ...Array.from(
+      new Set(
+        reviews
+          .map((r) => r.procedure.trim())
+          .filter((proc) => proc.length > 0)
+      )
+    ).map((proc) => ({ value: proc, label: proc }))
+  ];
+
+  const filteredReviews = selectedFilter === ALL_TREATMENTS_FILTER
     ? reviews
     : reviews.filter(r => r.procedure === selectedFilter);
 
-  const handleAddReview = (e: React.FormEvent) => {
+  const handleAddReview = async (e: React.FormEvent) => {
     e.preventDefault();
-    const newRevObj: Review = {
-      id: `rev-${Date.now()}`,
-      name: newName || "Anonymous Patient",
-      rating: newRating,
-      procedure: newProcedure,
-      doctor: newDoctor,
-      date: "Just now",
-      comment: newComment,
-      helpfulCount: 0
-    };
-    setReviews([newRevObj, ...reviews]);
-    setSubmitSuccess(true);
-    setTimeout(() => {
-      setSubmitSuccess(false);
-      setIsModalOpen(false);
+    if (closeTimerRef.current !== null) {
+      window.clearTimeout(closeTimerRef.current);
+      closeTimerRef.current = null;
+    }
+    setReviewError(null);
+    setIsSubmittingReview(true);
+    try {
+      await apiRequest('/reviews', {
+        method: 'POST',
+        body: JSON.stringify({
+          patientName: newName.trim(),
+          rating: newRating,
+          specialty: newProcedure.trim(),
+          comment: newComment.trim()
+        })
+      });
       setNewName("");
       setNewComment("");
-    }, 1800);
+      setSubmitSuccess(true);
+      closeTimerRef.current = window.setTimeout(() => {
+        closeTimerRef.current = null;
+        setSubmitSuccess(false);
+        setIsModalOpen(false);
+      }, 2000);
+    } catch (err) {
+      if (err instanceof ApiClientError) {
+        setReviewError(err.message);
+      } else {
+        setReviewError('Unable to submit review right now. Please try again.');
+      }
+    } finally {
+      setIsSubmittingReview(false);
+    }
   };
 
   const [votedReviews, setVotedReviews] = useState<Set<string>>(new Set());
@@ -189,17 +274,17 @@ export default function ReviewSystem() {
       {/* Filter Tabs */}
       <div className="flex flex-wrap items-center gap-2">
         <span className="text-xs font-bold text-[#334155] group-hover/review-sec:text-[#A7F3D0] mr-2 transition-colors">Filter by Treatment:</span>
-        {filterOptions.map((opt, i) => (
+        {filterOptions.map((opt) => (
           <button
-            key={i}
-            onClick={() => setSelectedFilter(opt)}
+            key={opt.value}
+            onClick={() => setSelectedFilter(opt.value)}
             className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition-all ${
-              selectedFilter === opt
+              selectedFilter === opt.value
                 ? 'bg-[#1D5E54] group-hover/review-sec:bg-[#3A9D8F] text-white shadow-sm'
                 : 'bg-[#EBF0F5] group-hover/review-sec:bg-[#164E43]/80 text-[#334155] group-hover/review-sec:text-[#E2E8F0] hover:bg-[#DEE7F0]'
             }`}
           >
-            {opt}
+            {opt.label}
           </button>
         ))}
       </div>
@@ -220,7 +305,9 @@ export default function ReviewSystem() {
                   </div>
                   <div>
                     <h3 className="font-extrabold text-sm text-[#0F172A] group-hover/review-sec:text-white transition-colors">{rev.name}</h3>
-                    <p className="text-[11px] text-[#1D5E54] group-hover/review-sec:text-[#5EEAD4] font-bold transition-colors">{rev.doctor}</p>
+                    {rev.doctor && (
+                      <p className="text-[11px] text-[#1D5E54] group-hover/review-sec:text-[#5EEAD4] font-bold transition-colors">{rev.doctor}</p>
+                    )}
                   </div>
                 </div>
 
@@ -297,9 +384,11 @@ export default function ReviewSystem() {
                 <span>Write Patient Review</span>
               </div>
               <button
-                onClick={() => setIsModalOpen(false)}
+                type="button"
+                disabled={isSubmittingReview}
+                onClick={closeReviewModal}
                 aria-label="Close review dialog"
-                className="p-1 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100"
+                className="p-1 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 disabled:opacity-40"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -309,7 +398,7 @@ export default function ReviewSystem() {
               <div className="text-center py-8 space-y-3">
                 <CheckCircle className="w-12 h-12 text-emerald-600 mx-auto" />
                 <h3 className="text-lg font-bold text-[#0F172A]">Thank You for Your Feedback!</h3>
-                <p className="text-xs text-[#475569]">Your review has been submitted and published to Mission Gastrocare feedback roster.</p>
+                <p className="text-xs text-[#475569]">Your review has been saved to Mission Gastrocare for clinic verification.</p>
               </div>
             ) : (
               <form onSubmit={handleAddReview} className="space-y-4 text-xs font-medium">
@@ -318,45 +407,31 @@ export default function ReviewSystem() {
                   <input
                     type="text"
                     required
+                    disabled={isSubmittingReview}
                     value={newName}
                     onChange={(e) => setNewName(e.target.value)}
                     placeholder="e.g. Ramesh Patel"
-                    className="w-full bg-[#FAFBFB] border border-[#A9C3C9] rounded-xl p-3 text-[#1E293B] focus:outline-none focus:border-[#2E7D72]"
+                    className="w-full bg-[#FAFBFB] border border-[#A9C3C9] rounded-xl p-3 text-[#1E293B] focus:outline-none focus:border-[#2E7D72] disabled:opacity-60"
                   />
                 </div>
 
-                <div className="grid grid-cols-2 gap-3">
-                  <div>
-                    <label className="block text-[#334155] font-bold mb-1">Attending Doctor</label>
-                    <select
-                      value={newDoctor}
-                      onChange={(e) => setNewDoctor(e.target.value)}
-                      className="w-full bg-[#FAFBFB] border border-[#A9C3C9] rounded-xl p-3 text-[#1E293B] focus:outline-none focus:border-[#2E7D72]"
-                    >
-                      <option value="Dr. Jitendra Mistry">Dr. Jitendra Mistry</option>
-                      <option value="Dr. Saurabh Dey">Dr. Saurabh Dey</option>
-                      <option value="Dr. Deepali Mistry">Dr. Deepali Mistry</option>
-                      <option value="Dr. Himani Patel">Dr. Himani Patel</option>
-                      <option value="Dr. Parul Mistry">Dr. Parul Mistry</option>
-                    </select>
-                  </div>
-
-                  <div>
-                    <label className="block text-[#334155] font-bold mb-1">Star Rating</label>
-                    <div 
-                      className="flex items-center gap-1.5 p-2 bg-[#FAFBFB] border border-[#A9C3C9] rounded-xl"
-                      onMouseLeave={() => setHoverRating(null)}
-                    >
-                      {[1, 2, 3, 4, 5].map((star) => {
+                <div>
+                  <label className="block text-[#334155] font-bold mb-1">Star Rating</label>
+                  <div 
+                    className="flex items-center gap-1.5 p-2 bg-[#FAFBFB] border border-[#A9C3C9] rounded-xl"
+                    onMouseLeave={() => setHoverRating(null)}
+                  >
+                    {[1, 2, 3, 4, 5].map((star) => {
                         const isFilled = (hoverRating !== null ? hoverRating >= star : newRating >= star);
                         return (
                           <button
                             key={star}
                             type="button"
+                            disabled={isSubmittingReview}
                             onClick={() => setNewRating(star)}
                             onMouseEnter={() => setHoverRating(star)}
                             aria-label={`Rate ${star} star${star > 1 ? 's' : ''}`}
-                            className="p-1 hover:scale-125 active:scale-95 transition-transform cursor-pointer focus:outline-none"
+                            className="p-1 hover:scale-125 active:scale-95 transition-transform cursor-pointer focus:outline-none disabled:opacity-60 disabled:cursor-not-allowed"
                           >
                             <Star
                               className={`w-5 h-5 transition-all ${
@@ -383,17 +458,17 @@ export default function ReviewSystem() {
                       </span>
                     </div>
                   </div>
-                </div>
 
                 <div>
                   <label className="block text-[#334155] font-bold mb-1">Procedure / Treatment Received</label>
                   <input
                     type="text"
                     required
+                    disabled={isSubmittingReview}
                     value={newProcedure}
                     onChange={(e) => setNewProcedure(e.target.value)}
                     placeholder="e.g. Therapeutic ERCP / Laparoscopic Surgery"
-                    className="w-full bg-[#FAFBFB] border border-[#A9C3C9] rounded-xl p-3 text-[#1E293B] focus:outline-none focus:border-[#2E7D72]"
+                    className="w-full bg-[#FAFBFB] border border-[#A9C3C9] rounded-xl p-3 text-[#1E293B] focus:outline-none focus:border-[#2E7D72] disabled:opacity-60"
                   />
                 </div>
 
@@ -402,26 +477,35 @@ export default function ReviewSystem() {
                   <textarea
                     rows={4}
                     required
+                    disabled={isSubmittingReview}
                     value={newComment}
                     onChange={(e) => setNewComment(e.target.value)}
                     placeholder="Share your experience with our doctors, hospital facilities, nursing staff, or emergency response..."
-                    className="w-full bg-[#FAFBFB] border border-[#A9C3C9] rounded-xl p-3 text-[#1E293B] focus:outline-none focus:border-[#2E7D72]"
+                    className="w-full bg-[#FAFBFB] border border-[#A9C3C9] rounded-xl p-3 text-[#1E293B] focus:outline-none focus:border-[#2E7D72] disabled:opacity-60"
                   ></textarea>
                 </div>
+
+                {reviewError && (
+                  <p className="text-xs text-red-600 font-semibold bg-red-50 border border-red-200 rounded-xl p-2.5">
+                    {reviewError}
+                  </p>
+                )}
 
                 <div className="pt-2 flex justify-end gap-3">
                   <button
                     type="button"
-                    onClick={() => setIsModalOpen(false)}
-                    className="px-5 py-2.5 rounded-xl bg-slate-100 border border-slate-200 text-slate-700 font-bold"
+                    disabled={isSubmittingReview}
+                    onClick={closeReviewModal}
+                    className="px-5 py-2.5 rounded-xl bg-slate-100 border border-slate-200 text-slate-700 font-bold disabled:opacity-50"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
-                    className="px-6 py-2.5 rounded-xl text-white pastel-emerald-gradient font-bold shadow-md"
+                    disabled={isSubmittingReview}
+                    className="px-6 py-2.5 rounded-xl text-white pastel-emerald-gradient font-bold shadow-md disabled:opacity-60"
                   >
-                    Submit Review
+                    {isSubmittingReview ? 'Submitting...' : 'Submit Review'}
                   </button>
                 </div>
               </form>

@@ -8,6 +8,7 @@ import FacilityCard from '@/components/FacilityCard';
 import ReviewSystem from '@/components/ReviewSystem';
 import InsurancePartners from '@/components/InsurancePartners';
 import GoogleMapLocation from '@/components/GoogleMapLocation';
+import ClinicalHorizonWave from '@/components/ClinicalHorizonWave';
 import PatientFAQ from '@/components/PatientFAQ';
 import { 
   Stethoscope, 
@@ -258,24 +259,32 @@ export default function Home() {
       </section>
 
       {/* Patient Reviews & Ratings System */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <section id="reviews" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 scroll-mt-24">
         <ReviewSystem />
       </section>
 
       {/* Cashless Mediclaim & Insurance TPA Partners Grid */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <section id="insurance" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 scroll-mt-24">
         <InsurancePartners />
       </section>
 
       {/* Google Maps Location & Directions Hub */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <section id="location" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 scroll-mt-24">
         <GoogleMapLocation />
       </section>
 
       {/* Patient FAQ Accordion */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <section id="faq" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 scroll-mt-24">
         <PatientFAQ />
       </section>
+
+      {/* Bottom Interactive Clinical Horizon Bookend */}
+      <ClinicalHorizonWave
+        variant="bridge"
+        thickness={2}
+        badge="24×7 GI Emergency & OPD Care"
+        className="w-full py-6"
+      />
 
       </div>
     </div>

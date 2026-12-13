@@ -1,12 +1,13 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { 
   Newspaper, Heart, Award, Image, Sparkles, ExternalLink, 
   Calendar, Search, BookOpen, User, ArrowRight, Share2, 
   CheckCircle2, X, MessageSquare, Clock, Filter, ShieldAlert,
-  ShieldCheck, Eye, EyeOff
+  ShieldCheck, Eye, EyeOff, KeyRound
 } from 'lucide-react';
 import { PublishedArticle } from './AdminPortal';
+import { apiRequest } from '../lib/api';
 
 const DEFAULT_BLOG_POSTS: PublishedArticle[] = [
   {
@@ -333,7 +334,7 @@ export const SCRAPED_GALLERY_IMAGES: CategorizedGalleryImage[] = [
 ];
 
 export default function Media() {
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const [activeTab, setActiveTab] = useState<'health-articles' | 'press-coverage' | 'campus-gallery'>('health-articles');
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<string>('All');
@@ -354,8 +355,6 @@ export default function Media() {
     if (filterParam !== null) {
       setGallerySearchQuery(filterParam);
       setSelectedGalleryCategory('All');
-    } else if (tabParam === 'campus-gallery') {
-      setGallerySearchQuery('');
     }
   }, [searchParams]);
 
@@ -371,8 +370,8 @@ export default function Media() {
     }));
   };
 
-  // Dynamic articles from localStorage or default
-  const [healthArticles, setHealthArticles] = useState<PublishedArticle[]>(() => {
+  // Dynamic articles from localStorage or default (kept separate from server API articles)
+  const [localArticles, setLocalArticles] = useState<PublishedArticle[]>(() => {
     const saved = localStorage.getItem('mg_published_articles');
     if (saved) {
       try {
@@ -384,6 +383,81 @@ export default function Media() {
     }
     return DEFAULT_BLOG_POSTS;
   });
+  const [apiArticles, setApiArticles] = useState<PublishedArticle[]>([]);
+  const [articlesLoaded, setArticlesLoaded] = useState(false);
+
+  const healthArticles = useMemo(() => {
+    const seen = new Set(apiArticles.map((a) => a.id));
+    return [...apiArticles, ...localArticles.filter((a) => !seen.has(a.id))];
+  }, [apiArticles, localArticles]);
+
+  useEffect(() => {
+    let cancelled = false;
+    apiRequest<{
+      articles: Array<{
+        id: string;
+        slug: string;
+        title: string;
+        summary: string;
+        content: string;
+        category: string;
+        readTime: string;
+        publishedToFB: boolean;
+        views: number;
+        publishedAt: string;
+        author?: { name: string };
+      }>;
+    }>('/articles')
+      .then((res) => {
+        if (cancelled || !Array.isArray(res.articles)) return;
+        const apiPosts: PublishedArticle[] = res.articles.map((art) => ({
+          id: art.id,
+          title: art.title,
+          summary: art.summary,
+          content: art.content,
+          category: art.category,
+          date: new Date(art.publishedAt).toLocaleDateString('en-IN', {
+            year: 'numeric',
+            month: 'long',
+            day: 'numeric'
+          }),
+          readTime: art.readTime || '4 min read',
+          author: art.author?.name || 'Dr. Jitendra Mistry',
+          publishedToFB: art.publishedToFB,
+          publishedToBlog: true,
+          broadcastNewsletter: false,
+          views: art.views || 0
+        }));
+        setApiArticles(apiPosts);
+      })
+      .catch(() => {
+        // Fallback silently to local/default articles
+      })
+      .finally(() => {
+        if (!cancelled) setArticlesLoaded(true);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  useEffect(() => {
+    const articleParam = searchParams.get('article');
+    if (!articleParam) {
+      setSelectedArticle(null);
+      return;
+    }
+    if (!articlesLoaded && !localArticles.some((a) => a.id === articleParam)) {
+      return;
+    }
+    const match = healthArticles.find((art) => art.id === articleParam);
+    if (match) {
+      setActiveTab('health-articles');
+      setSelectedArticle(match);
+    } else {
+      setSelectedArticle(null);
+    }
+  }, [searchParams, healthArticles, articlesLoaded, localArticles]);
 
   // Filter articles
   const categories = ['All', 'Gastroenterology', 'Surgical Innovation', 'Hepatology & Liver Care', 'Diet & Wellness'];
@@ -413,16 +487,43 @@ export default function Media() {
 
   const handleOpenArticle = (art: PublishedArticle) => {
     setSelectedArticle(art);
+    const next = new URLSearchParams(searchParams);
+    next.set('tab', 'health-articles');
+    next.set('article', art.id);
+    setSearchParams(next, { replace: true });
 
-    // Increment reader view count
-    const updated = healthArticles.map(item => {
-      if (item.id === art.id) {
-        return { ...item, views: (item.views || 0) + 1 };
-      }
-      return item;
-    });
-    setHealthArticles(updated);
-    localStorage.setItem('mg_published_articles', JSON.stringify(updated));
+    // Increment reader view count without writing server articles into localStorage
+    if (apiArticles.some((item) => item.id === art.id)) {
+      setApiArticles((prev) =>
+        prev.map((item) => (item.id === art.id ? { ...item, views: (item.views || 0) + 1 } : item))
+      );
+      return;
+    }
+
+    const updatedLocal = localArticles.map((item) =>
+      item.id === art.id ? { ...item, views: (item.views || 0) + 1 } : item
+    );
+    setLocalArticles(updatedLocal);
+    localStorage.setItem('mg_published_articles', JSON.stringify(updatedLocal));
+  };
+
+  const closeArticleReader = () => {
+    setSelectedArticle(null);
+    if (searchParams.has('article')) {
+      const next = new URLSearchParams(searchParams);
+      next.delete('article');
+      setSearchParams(next, { replace: true });
+    }
+  };
+
+  const selectTab = (tab: 'health-articles' | 'press-coverage' | 'campus-gallery') => {
+    setActiveTab(tab);
+    const next = new URLSearchParams(searchParams);
+    next.set('tab', tab);
+    if (tab !== 'health-articles') {
+      next.delete('article');
+    }
+    setSearchParams(next, { replace: true });
   };
 
   // Lock body scrolling when reader modal is active (prevents double scrollbars)
@@ -438,8 +539,8 @@ export default function Media() {
   }, [selectedArticle]);
 
   // Helper to cleanly format markdown asterisks & bullet points
-  const renderFormattedContent = (rawText: string) => {
-    return rawText.split('\n\n').map((paragraph, pIdx) => {
+  const renderFormattedContent = (rawText?: string | null) => {
+    return (rawText || '').split('\n\n').map((paragraph, pIdx) => {
       // Check if paragraph contains bullet points or numbered lists
       const lines = paragraph.split('\n');
       return (
@@ -486,23 +587,12 @@ export default function Media() {
             Explore digestive health advisories by Dr. Jitendra Mistry, medical breakthroughs, newspaper features, and state-of-the-art surgical infrastructure at Mission Gastrocare.
           </p>
         </div>
-
-        {/* Doctor Admin Action Button */}
-        <div className="relative z-10 shrink-0">
-          <Link
-            to="/admin"
-            className="bg-white/10 hover:bg-white/20 border border-white/30 backdrop-blur-md text-white px-5 py-3 rounded-2xl text-xs font-extrabold flex items-center gap-2 transition-all shadow-md hover:scale-105"
-          >
-            <Sparkles className="w-4 h-4 text-emerald-300" />
-            <span>Doctor Admin Portal 🔒</span>
-          </Link>
-        </div>
       </div>
 
       {/* Main Tab Navigation */}
       <div className="flex flex-wrap items-center justify-center sm:justify-start gap-3 border-b border-[#A9C3C9] pb-4">
         <button
-          onClick={() => setActiveTab('health-articles')}
+          onClick={() => selectTab('health-articles')}
           className={`flex items-center gap-2 px-5 py-3 rounded-2xl font-extrabold text-sm transition-all ${
             activeTab === 'health-articles'
               ? 'bg-[#1D5E54] text-white shadow-md'
@@ -515,7 +605,7 @@ export default function Media() {
         </button>
 
         <button
-          onClick={() => setActiveTab('press-coverage')}
+          onClick={() => selectTab('press-coverage')}
           className={`flex items-center gap-2 px-5 py-3 rounded-2xl font-extrabold text-sm transition-all ${
             activeTab === 'press-coverage'
               ? 'bg-[#1D5E54] text-white shadow-md'
@@ -527,7 +617,7 @@ export default function Media() {
         </button>
 
         <button
-          onClick={() => setActiveTab('campus-gallery')}
+          onClick={() => selectTab('campus-gallery')}
           className={`flex items-center gap-2 px-5 py-3 rounded-2xl font-extrabold text-sm transition-all ${
             activeTab === 'campus-gallery'
               ? 'bg-[#1D5E54] text-white shadow-md'
@@ -1029,7 +1119,7 @@ export default function Media() {
       {/* Full Article Reader Modal */}
       {selectedArticle && (
         <div 
-          onClick={() => setSelectedArticle(null)}
+          onClick={closeArticleReader}
           className="fixed inset-0 z-[100] bg-[#061815]/80 backdrop-blur-md flex items-center justify-center p-4 sm:p-6 overflow-hidden animate-in fade-in duration-200"
         >
           <div 
@@ -1062,7 +1152,7 @@ export default function Media() {
 
               {/* Prominent Red/Slate Close Button */}
               <button
-                onClick={() => setSelectedArticle(null)}
+                onClick={closeArticleReader}
                 className="flex items-center gap-1.5 bg-slate-200 hover:bg-rose-500 text-slate-800 hover:text-white font-black px-4 py-2 rounded-2xl text-xs transition-all border border-slate-300 shadow-sm flex-shrink-0"
               >
                 <X className="w-4 h-4" />
@@ -1084,7 +1174,7 @@ export default function Media() {
 
                 <a
                   href="#appointment"
-                  onClick={() => setSelectedArticle(null)}
+                  onClick={closeArticleReader}
                   className="w-full sm:w-auto bg-[#1D5E54] hover:bg-[#164E43] text-white font-black px-6 py-2.5 rounded-xl text-xs flex items-center justify-center gap-2 shadow-md transition-all"
                 >
                   <span>Book OPD Consultation</span>
@@ -1095,6 +1185,16 @@ export default function Media() {
           </div>
         </div>
       )}
+
+      {/* Discreet Staff Access Trigger (bottom-right corner) */}
+      <Link
+        to="/admin"
+        aria-label="Clinical Staff Portal"
+        title="Staff Access"
+        className="fixed bottom-3 right-3 z-30 p-2 rounded-full text-slate-600/80 bg-white/85 border border-slate-200/80 shadow-xs hover:text-[#1D5E54] hover:border-[#1D5E54]/40 hover:bg-white transition-all"
+      >
+        <KeyRound className="w-3.5 h-3.5" />
+      </Link>
 
     </div>
   );

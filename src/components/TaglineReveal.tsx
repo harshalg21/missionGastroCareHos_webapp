@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ShieldCheck } from 'lucide-react';
+import ClinicalHorizonWave, { ClinicalHorizonDockNodes } from './ClinicalHorizonWave';
 
 const TAGLINE_TEXT = "Precision gastrointestinal surgery, therapeutic ERCP, and compassionate digestive care — engineered for faster recovery, zero hospital infections, and pain-free healing.";
 
@@ -65,16 +66,20 @@ export default function TaglineReveal() {
   }, [words.length]);
 
   return (
-    <section 
+    <section
       ref={sectionRef}
-      className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2"
+      className="w-full"
       aria-label="Hospital Mission & Clinical Quality Standard"
     >
-      <div 
-        onMouseMove={handleMouseMove}
-        onMouseLeave={handleMouseLeave}
-        className="bg-gradient-to-br from-[#164E43] via-[#1D5E54] to-[#2E7D72] text-white rounded-3xl p-8 sm:p-12 shadow-2xl border border-white/20 relative overflow-hidden backdrop-blur-md group/tagline cursor-default"
-      >
+      <ClinicalHorizonWave variant="spotlight" className="w-full py-6 sm:py-8">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="relative">
+            <ClinicalHorizonDockNodes />
+            <div
+              onMouseMove={handleMouseMove}
+              onMouseLeave={handleMouseLeave}
+              className="bg-gradient-to-br from-[#164E43] via-[#1D5E54] to-[#2E7D72] text-white rounded-3xl p-8 sm:p-12 shadow-2xl border border-white/20 relative overflow-hidden backdrop-blur-md group/tagline cursor-default"
+            >
         {/* Subtle decorative background glow */}
         <div className="absolute top-0 right-0 w-96 h-96 bg-white/5 rounded-full blur-3xl pointer-events-none" />
         <div className="absolute bottom-0 left-0 w-80 h-80 bg-emerald-400/10 rounded-full blur-2xl pointer-events-none" />
@@ -133,7 +138,10 @@ export default function TaglineReveal() {
             Every procedure at Mission Gastrocare is governed by strict infection-control standards, board-certified surgical oversight, and patient-first transparency.
           </p>
         </div>
-      </div>
+            </div>
+          </div>
+        </div>
+      </ClinicalHorizonWave>
     </section>
   );
 }

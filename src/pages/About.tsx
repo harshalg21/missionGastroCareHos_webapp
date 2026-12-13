@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
+import ClinicalHorizonWave from '@/components/ClinicalHorizonWave';
 import { 
   Award, 
   ShieldCheck, 
@@ -375,6 +376,12 @@ export default function About() {
         </div>
 
       </section>
+
+      <ClinicalHorizonWave
+        variant="bridge"
+        badge="Clinical Vision → Institution"
+        className="w-full py-6"
+      />
 
       {/* 🏢 MATCHING CINEMATIC HOSPITAL BUILD SHOWCASE: "A DREAM COME TRUE" 🏢 */}
       <section className="relative rounded-3xl overflow-hidden bg-gradient-to-br from-[#061815] via-[#0B2E28] to-[#164E43] text-white border-2 border-[#2E7D72]/60 shadow-2xl p-8 sm:p-12 lg:p-14 space-y-10">

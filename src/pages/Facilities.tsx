@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import FacilityCard from '@/components/FacilityCard';
+import ClinicalHorizonWave from '@/components/ClinicalHorizonWave';
 import { 
   Building2, 
   Microscope, 
@@ -152,6 +153,12 @@ export default function Facilities() {
           <FacilityCard key={facility.id} {...facility} />
         ))}
       </div>
+
+      <ClinicalHorizonWave
+        variant="bridge"
+        badge="In-Patient Recovery & Wards"
+        className="w-full py-4"
+      />
 
       {/* Ward Rooms Showcase Section */}
       <div className="bg-white border border-[#A9C3C9] p-8 rounded-3xl space-y-8 shadow-md">

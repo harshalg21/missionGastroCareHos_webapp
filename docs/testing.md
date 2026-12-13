@@ -43,11 +43,25 @@ node tests/e2e/playwright_live_runner.mjs
 2. **Navigation Header Check**: Confirms visibility of Home, About, Services, Doctors, Facilities, Media, Careers, Contact.
 3. **Media Page & Gallery (`/media`)**: Confirms article loading and category filter tabs.
 4. **Doctor Admin Portal Routing (`/admin`)**: Clicks **"Doctor Admin Portal 🔒"** on Media page and verifies client-side navigation without server 404s.
-5. **Admin Portal UI Verification**: Confirms login inputs, role selector, and executive branding.
+5. **Admin Portal UI Verification**: Confirms email/password login inputs, Reset Info modal accessibility, and executive branding.
 6. **Direct Page Reload on `/admin`**: Tests browser address bar hard refresh to verify Render SPA rewrites.
 7. **Official Clinical Portal Link**: Confirms existence and security attributes of Dr. Mistry’s personal site link (`drjitendramistry.com`).
 8. **Medical Discretion Blur Shield**: Verifies that surgical photos are softly blurred by default.
 9. **Live Gallery Keyword Search**: Types `"enteroscopy"` and verifies that matching surgical cards are filtered.
+
+### 2.3 Backend API Build & Integration Test Suite (`server/`)
+Run the TypeScript compiler and Node `node:test` Express integration suite from the repository root:
+```bash
+npm run build:server
+npm run test:server
+```
+- `server/tests/api.test.ts` (10 tests; `server/package.json` wires `postinstall` and `pretest` to `prisma generate`) boots the real Express `app` on an ephemeral port and verifies `/api/v1/health`, `404 NOT_FOUND`, malformed JSON `400 INVALID_JSON`, impossible calendar dates (`2027-02-30` -> `400`), unauthenticated `/admin/appointments`, `/admin/leaves`, `/admin/doctors`, `/admin/users`, and `/admin/careers/openings` (`401`), and cross-site CSRF rejection (`403`).
+
+### 2.4 Dual Local Development Server (Frontend + Backend Together)
+```bash
+npm run dev:all
+```
+Starts Vite (`http://localhost:5173`) and Express (`http://localhost:5000`) together; Vite proxies `/api/*` requests directly to `http://localhost:5000`.
 
 ---
 

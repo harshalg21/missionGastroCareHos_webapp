@@ -27,7 +27,7 @@ The Mission Gastrocare platform is designed as a modern, decoupled healthcare ap
                            │
                            ▼ TLS 1.3 Encrypted Wire
 ┌────────────────────────────────────────────────────────┐
-│          PostgreSQL Database (Render / Neon)           │
+│            Supabase Managed PostgreSQL (TLS)           │
 │   Appointments • Doctor Schedules • Articles • Media   │
 └────────────────────────────────────────────────────────┘
 ```
@@ -43,6 +43,7 @@ The Mission Gastrocare platform is designed as a modern, decoupled healthcare ap
 - **Icons**: Lucide React
 - **Client Routing**: React Router DOM v6 with SPA history management
 - **Visual Feedback**: Agentation React integration
+- **Core Global UX**: `GlobalSearchModal.tsx` (`Ctrl+K` / `⌘K`), `BackToTopButton.tsx`, `src/lib/api.ts` (centralized `fetch` client), and Vite dev `/api` proxy (`vite.config.ts`).
 
 ### 2.2 Client-Side SPA Routing & Server Fallback
 Because static web hosting platforms (like Render or Netlify) do not have native knowledge of client-side React routes (`/admin`, `/media`, `/doctors`), the following fallback mechanisms are maintained in `public/`:
@@ -69,8 +70,10 @@ Because static web hosting platforms (like Render or Netlify) do not have native
 2. **`CORS`**: Restricts origins strictly to `https://missiongastrocarehos-webapp.onrender.com` and `http://localhost:5173`.
 3. **`express-rate-limit`**:
    - General APIs: 100 requests per 15 mins per IP.
-   - Appointment Booking (`/api/v1/appointments/book`): 10 requests per hour per IP.
-   - AI Triage (`/api/v1/ai/triage`): 5 requests per 10 mins per IP.
+   - Auth Login (`authLimiter`): 10 requests per 15 mins per IP.
+   - Appointment Booking (`bookingLimiter` `/api/v1/appointments/book`): 10 requests per hour per IP.
+   - AI Triage (`triageLimiter` `/api/v1/ai/triage`): 5 requests per 10 mins per IP.
+   - Patient Reviews (`reviewLimiter` `/api/v1/reviews`): 5 requests per hour per IP.
 4. **`Zod Validation`**: Validates request body against strict TypeScript schemas before passing to controllers.
 5. **`Auth & RBAC Middleware`**: Validates JWT from HttpOnly cookies and verifies role (`SUPER_ADMIN`, `DOCTOR`, `RECEPTIONIST`).
 
@@ -78,15 +81,22 @@ Because static web hosting platforms (like Render or Netlify) do not have native
 ```text
 server/
 ├── prisma/
-│   └── schema.prisma        # Database schema definitions & migrations
+│   ├── migrations/
+│   │   ├── 0001_init/                      # Baseline SQL + partial unique indexes + Supabase RLS
+│   │   ├── 0002_add_payment_mode_and_names/ # PaymentMode enum + doctor/appointment names
+│   │   └── 0003_add_ist_timestamps/        # UTC default + createdAtIst audit columns
+│   ├── schema.prisma         # 12-model PostgreSQL schema definitions
+│   └── seed.ts               # Initial SUPER_ADMIN + reviews + job openings seeder
 ├── src/
-│   ├── config/              # Database client, environment variables
-│   ├── controllers/         # Business logic for auth, appointments, articles
-│   ├── middleware/          # Security, validation, auth verification
-│   ├── routes/              # Express route declarations
-│   ├── services/            # Gemini AI service, WhatsApp notification service
-│   ├── types/               # Shared TypeScript models and interfaces
-│   └── server.ts            # Application bootstrap & port listener
+│   ├── config/               # Zod env validation (env.ts) & Prisma singleton (prisma.ts)
+│   ├── controllers/          # health, auth, appointments, admin, public handlers
+│   ├── middleware/           # auth (JWT + live DB active check), rateLimiter, errorHandler
+│   ├── routes/               # Express /api/v1 route declarations (index.ts)
+│   ├── utils/                # response.ts envelope & slotNormalizer.ts
+│   ├── app.ts                # Express app, Helmet, CORS, CSRF origin guard
+│   └── server.ts             # HTTP listener & bounded 10s graceful shutdown
+├── tests/
+│   └── api.test.ts           # Node built-in integration tests against Express app
 ├── package.json
 └── tsconfig.json
 ```
@@ -98,7 +108,7 @@ server/
 1. **Google Gemini 1.5 Flash API**: Powers the AI Clinical Triage engine. The API key is kept strictly on the backend server (`.env`) and never exposed to client bundles.
 2. **WhatsApp / Twilio Messaging Engine**: Generates automated appointment booking confirmation tickets sent directly to the patient's phone.
 3. **Cloud Storage (AWS S3 or Cloudinary)**: Houses high-resolution hospital campus images, clinical operative photos, and doctor certificates.
-4. **Google Analytics 4 (GA4)**: Configured in `index.html` via `gtag.js` for patient traffic and OPD booking funnel tracking.
+4. **Google Analytics 4 (GA4) & Reviews Telemetry**: Configured in `index.html` via `gtag.js` for patient traffic, OPD booking funnel tracking, and `ReviewSystem.tsx` engagement events (`review_modal_opened`, `review_submitted`, `review_helpful_clicked`), feeding live reader & review metrics into `/admin` via `GET /api/v1/admin/analytics/overview` in Phase 6.
 
 ---
 

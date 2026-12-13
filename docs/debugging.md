@@ -169,9 +169,9 @@ In PostgreSQL migrations, replace the unconditional unique constraint with a **P
 ```sql
 CREATE UNIQUE INDEX "unique_active_slot_booking" 
 ON "appointments" ("doctorId", "opdDate", "slotTime") 
-WHERE "status" != 'CANCELLED';
+WHERE "status" != 'CANCELLED' AND "consultType" = 'IN_PERSON';
 ```
-This guarantees slot exclusivity among active appointments (`PENDING`, `CONFIRMED`, `COMPLETED`), while automatically returning cancelled slots to the public booking pool.
+This guarantees slot exclusivity among active **in-person** appointments (`PENDING`, `CONFIRMED`, `COMPLETED`), while allowing concurrent `ONLINE` teleconsultation requests (`ONLINE_TBD`) and automatically returning cancelled in-person slots to the public booking pool.
 
 ---
 

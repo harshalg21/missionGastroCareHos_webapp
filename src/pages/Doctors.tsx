@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import DoctorCard, { Doctor } from '@/components/DoctorCard';
+import ClinicalHorizonWave from '@/components/ClinicalHorizonWave';
 import { Stethoscope, Calendar, ShieldCheck, Users } from 'lucide-react';
 
 const doctors: Doctor[] = [
@@ -126,6 +127,12 @@ export default function Doctors() {
           <DoctorCard key={doctor.id} doctor={doctor} />
         ))}
       </div>
+
+      <ClinicalHorizonWave
+        variant="bridge"
+        badge="Multidisciplinary GI Tumor Board"
+        className="w-full py-4"
+      />
 
       {/* Multidisciplinary GI Tumor Board Showcase */}
       <div className="bg-white border border-[#A9C3C9] p-8 sm:p-12 rounded-3xl space-y-6 shadow-md">

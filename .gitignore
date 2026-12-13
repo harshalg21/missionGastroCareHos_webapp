@@ -139,3 +139,9 @@ scratch/
 # Local UI backup snapshots & developer invoicing
 backups/
 developer_invoicing/
+
+# Generated launch video output & installed brag skill bundles
+brag-output/
+brag-output-*/
+.agents/skills/brag/
+.agents/skills/brag-slim/

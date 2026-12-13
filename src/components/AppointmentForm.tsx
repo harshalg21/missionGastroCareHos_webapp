@@ -1,5 +1,6 @@
-import React, { useState, useRef } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import { Link } from 'react-router-dom';
+import { apiRequest, ApiClientError } from '@/lib/api';
 import { 
   CheckCircle2, 
   ArrowRight, 
@@ -13,16 +14,48 @@ import {
   Printer
 } from 'lucide-react';
 
-const doctorsList = [
-  { name: "Dr. Jitendra Mistry", role: "Senior Gastroenterologist & GI Endoscopist", fee: "₹800" },
-  // Temporarily reserved for direct hospital booking:
-  // { name: "Dr. Saurabh Dey", role: "Senior GI & Laparoscopic Surgeon", fee: "₹800" },
-  // { name: "Dr. Deepali Mistry", role: "Consultant Gastroenterologist", fee: "₹700" },
-  // { name: "Dr. Himani Patel", role: "Consultant HPB & Liver Specialist", fee: "₹700" },
-  // { name: "Dr. Parul Mistry", role: "Consultant Anesthesiologist & Critical Care", fee: "₹600" }
+interface ApiDoctor {
+  id: string;
+  name: string;
+  title: string;
+  opdFee: string;
+  availableSlots: string[];
+}
+
+interface AvailableSlotsResponse {
+  date: string;
+  onLeave: boolean;
+  leaveReason?: string;
+  availableSlots: string[];
+  bookedSlots: string[];
+}
+
+interface BookAppointmentResponse {
+  bookingRef: string;
+  doctorName: string;
+  opdDate: string;
+  slotTime: string;
+  status: string;
+  consultationFee: string;
+}
+
+const inPersonTimeSlots = [
+  "03:00 PM", "03:15 PM", "03:30 PM", "03:45 PM",
+  "04:00 PM", "04:15 PM", "04:30 PM", "04:45 PM",
+  "05:00 PM", "05:15 PM", "05:30 PM", "05:45 PM",
+  "06:00 PM"
 ];
 
-const inPersonTimeSlots = ["03:00 PM", "03:30 PM", "04:00 PM", "04:30 PM", "05:00 PM", "05:30 PM"];
+const fallbackDoctors: Array<{ id: string; name: string; role: string; fee: string; slots: string[] }> = [
+  {
+    id: '',
+    name: 'Dr. Jitendra Mistry',
+    role: 'Senior Gastroenterologist & GI Endoscopist',
+    fee: '₹800',
+    slots: inPersonTimeSlots
+  }
+];
+
 const onlineTimeSlots = ["Timing to be decided (Coordinator Call)"];
 
 interface AppointmentFormProps {
@@ -33,11 +66,12 @@ interface AppointmentFormProps {
 }
 
 function getLocalTodayIso(): string {
-  const now = new Date();
-  const year = now.getFullYear();
-  const month = String(now.getMonth() + 1).padStart(2, '0');
-  const day = String(now.getDate()).padStart(2, '0');
-  return `${year}-${month}-${day}`;
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Kolkata',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit'
+  }).format(new Date());
 }
 
 export default function AppointmentForm({ 
@@ -46,14 +80,36 @@ export default function AppointmentForm({
   initialPhone, 
   initialDate 
 }: AppointmentFormProps) {
+  const [doctorsList, setDoctorsList] = useState<Array<{ id: string; name: string; role: string; fee: string; slots: string[] }>>([]);
+  const [doctorsStatus, setDoctorsStatus] = useState<'loading' | 'loaded' | 'error'>('loading');
+  const [doctorsRefreshKey, setDoctorsRefreshKey] = useState(0);
   const [step, setStep] = useState(1);
-  const [selectedDoctor, setSelectedDoctor] = useState(() =>
-    doctorsList.some(d => d.name === initialDoctor) ? (initialDoctor as string) : doctorsList[0].name
-  );
+  const [selectedDoctorId, setSelectedDoctorId] = useState<string>('');
   const [selectedDate, setSelectedDate] = useState(() => initialDate || getLocalTodayIso());
   const [consultType, setConsultType] = useState<'in-person' | 'online'>('in-person');
-  const activeSlots = consultType === 'in-person' ? inPersonTimeSlots : onlineTimeSlots;
+  const [liveAvailableSlots, setLiveAvailableSlots] = useState<string[]>([]);
+  const [bookedSlots, setBookedSlots] = useState<string[]>([]);
+  const [doctorOnLeave, setDoctorOnLeave] = useState<{ onLeave: boolean; reason?: string }>({ onLeave: false });
+  const [slotsLoading, setSlotsLoading] = useState(false);
+  const [slotsError, setSlotsError] = useState<string | null>(null);
+  const [slotsRefreshKey, setSlotsRefreshKey] = useState(0);
+  const activeDoctor = doctorsList.find(d => d.id === selectedDoctorId) || doctorsList[0];
+  const selectedDoctor = activeDoctor?.name || initialDoctor || '';
+  const allInPersonSlots = activeDoctor ? activeDoctor.slots : [];
+  const activeSlots = consultType === 'in-person' ? allInPersonSlots : onlineTimeSlots;
   const [selectedSlot, setSelectedSlot] = useState(inPersonTimeSlots[0]);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const [confirmedDetails, setConfirmedDetails] = useState<{
+    bookingRef: string;
+    doctorName: string;
+    opdDate: string;
+    slotTime: string;
+    consultType: 'in-person' | 'online';
+    paymentMode: 'upi' | 'card' | 'counter';
+    status: string;
+    fee: string;
+  } | null>(null);
   
   const [patientName, setPatientName] = useState(initialName || '');
   const [phone, setPhone] = useState(initialPhone || '');
@@ -113,7 +169,92 @@ export default function AppointmentForm({
     }
   };
 
-  const currentDocFee = doctorsList.find(d => d.name === selectedDoctor)?.fee || "₹800";
+  useEffect(() => {
+    let active = true;
+    setDoctorsStatus('loading');
+    apiRequest<{ doctors: ApiDoctor[] }>('/doctors')
+      .then((res) => {
+        if (!active) return;
+        // Only Dr. Jitendra Mistry is bookable online; he triages & assigns sub-specialists offline in OPD.
+        const primaryDoctors = res.doctors.filter(
+          (d) => Boolean(d.id) && d.name.toLowerCase().includes('jitendra mistry')
+        );
+        const mapped = primaryDoctors.map((d) => ({
+          id: d.id,
+          name: d.name,
+          role: d.title,
+          fee: `₹${d.opdFee}`,
+          slots: d.availableSlots
+        }));
+        setDoctorsList(mapped);
+        setDoctorsStatus('loaded');
+        if (mapped.length > 0) {
+          setSelectedDoctorId((prev) => {
+            if (prev && mapped.some((d) => d.id === prev)) return prev;
+            const byInitial = initialDoctor ? mapped.find((d) => d.name === initialDoctor) : undefined;
+            return (byInitial || mapped[0]).id;
+          });
+        }
+      })
+      .catch(() => {
+        if (!active) return;
+        setDoctorsList([]);
+        setDoctorsStatus('error');
+      });
+    return () => {
+      active = false;
+    };
+  }, [doctorsRefreshKey, initialDoctor]);
+
+  useEffect(() => {
+    if (!activeDoctor?.id || !selectedDate) {
+      setSlotsLoading(false);
+      setSlotsError(null);
+      setDoctorOnLeave({ onLeave: false });
+      setBookedSlots([]);
+      setLiveAvailableSlots(consultType === 'in-person' ? allInPersonSlots : onlineTimeSlots);
+      return;
+    }
+    let active = true;
+    setSlotsLoading(true);
+    setSlotsError(null);
+    setDoctorOnLeave({ onLeave: false });
+    setBookedSlots([]);
+    setLiveAvailableSlots(consultType === 'in-person' ? [] : onlineTimeSlots);
+    apiRequest<AvailableSlotsResponse>(
+      `/appointments/available-slots?doctorId=${encodeURIComponent(activeDoctor.id)}&date=${encodeURIComponent(selectedDate)}`
+    )
+      .then((res) => {
+        if (!active) return;
+        setDoctorOnLeave({ onLeave: res.onLeave, reason: res.leaveReason });
+        if (consultType === 'in-person') {
+          setBookedSlots(res.bookedSlots);
+          setLiveAvailableSlots(res.availableSlots);
+          setSelectedSlot((prev) =>
+            res.availableSlots.length > 0 && !res.availableSlots.includes(prev) ? res.availableSlots[0] : prev
+          );
+        }
+      })
+      .catch(() => {
+        if (!active) return;
+        setDoctorOnLeave({ onLeave: false });
+        setBookedSlots([]);
+        setLiveAvailableSlots(consultType === 'in-person' ? [] : onlineTimeSlots);
+        setSlotsError(
+          consultType === 'in-person'
+            ? 'Unable to verify live OPD slot availability. Please retry or choose Online Teleconsultation.'
+            : 'Unable to verify specialist availability for the selected date. Please retry.'
+        );
+      })
+      .finally(() => {
+        if (active) setSlotsLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [activeDoctor?.id, selectedDate, consultType, slotsRefreshKey]);
+
+  const currentDocFee = activeDoctor?.fee || "₹800";
 
   const handlePhoneKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
@@ -132,20 +273,107 @@ export default function AppointmentForm({
     }
   };
 
-  const handleNextStep = (e: React.FormEvent) => {
+  const handleNextStep = async (e: React.FormEvent) => {
     e.preventDefault();
     if (honeypot) return; // Anti-spam bot protection
-    if (step === 1) setStep(2);
-    else if (step === 2) {
+    setSubmitError(null);
+
+    if (step === 1) {
+      if (!activeDoctor?.id) {
+        setSubmitError('Please wait for the clinic doctor roster to load or retry.');
+        return;
+      }
+      if (slotsLoading) {
+        setSubmitError('Please wait while live availability finishes loading.');
+        return;
+      }
+      if (slotsError) {
+        setSubmitError(slotsError);
+        return;
+      }
+      if (doctorOnLeave.onLeave) {
+        setSubmitError(doctorOnLeave.reason || 'Doctor is unavailable on the selected date. Please pick another date.');
+        return;
+      }
+      if (consultType === 'in-person') {
+        if (liveAvailableSlots.length === 0 || !liveAvailableSlots.includes(selectedSlot)) {
+          setSubmitError('No available OPD slot selected for this date. Please select an open slot or choose Online Teleconsultation.');
+          return;
+        }
+      }
+      setStep(2);
+    } else if (step === 2) {
+      const trimmedName = patientName.trim();
+      if (trimmedName.length < 2 || trimmedName.length > 120) {
+        setSubmitError('Patient full name must be between 2 and 120 characters.');
+        return;
+      }
       if (phone.length !== 10) {
         setPhoneErrorMsg('Enter a valid 10-digit number*');
         return;
       }
+      if (symptoms.trim().length > 1500) {
+        setSubmitError('Symptoms & chief complaints cannot exceed 1,500 characters.');
+        return;
+      }
       setStep(3);
-    }
-    else if (step === 3) {
-      setBookingRef(`MGC-${Math.floor(100000 + Math.random() * 900000)}`);
-      setIsBooked(true);
+    } else if (step === 3) {
+      if (!activeDoctor?.id) {
+        setSubmitError('Unable to reach clinic booking server. Please ensure the backend server is running.');
+        return;
+      }
+      const submittedMode = paymentMethod;
+      const submittedConsultType = consultType;
+      setIsSubmitting(true);
+      try {
+        const res = await apiRequest<BookAppointmentResponse>('/appointments/book', {
+          method: 'POST',
+          body: JSON.stringify({
+            patientName: patientName.trim(),
+            phone: phone.trim(),
+            email: email.trim() || undefined,
+            age: age ? Number(age) : undefined,
+            gender,
+            doctorId: activeDoctor.id,
+            opdDate: selectedDate,
+            slotTime: selectedSlot,
+            consultType: submittedConsultType === 'in-person' ? 'IN_PERSON' : 'ONLINE',
+            paymentMode: submittedMode.toUpperCase() as 'UPI' | 'CARD' | 'COUNTER',
+            symptoms: symptoms.trim() || undefined,
+            honeypot
+          })
+        });
+        setConfirmedDetails({
+          bookingRef: res.bookingRef,
+          doctorName: res.doctorName,
+          opdDate: res.opdDate,
+          slotTime: res.slotTime,
+          consultType: submittedConsultType,
+          paymentMode: submittedMode,
+          status: res.status,
+          fee: res.consultationFee
+        });
+        setBookingRef(res.bookingRef);
+        setIsBooked(true);
+        setSlotsRefreshKey((k) => k + 1);
+      } catch (err) {
+        if (err instanceof ApiClientError && err.code !== 'API_ERROR' && err.code !== 'REQUEST_TIMEOUT') {
+          if (err.code === 'SLOT_ALREADY_BOOKED' || err.code === 'DOCTOR_ON_LEAVE') {
+            setSlotsRefreshKey((k) => k + 1);
+            if (err.code === 'SLOT_ALREADY_BOOKED') {
+              setSelectedSlot('');
+            }
+            setStep(1);
+          }
+          setSubmitError(err.message);
+        } else {
+          setSubmitError(
+            'Connection interrupted or server response could not be verified while confirming your reservation. Please contact (+91) 99253 29142 or 0265-2393766 to verify whether your booking was received before submitting again.'
+          );
+        }
+      } finally {
+        setIsSubmitting(false);
+      }
     }
   };
 
@@ -158,7 +386,7 @@ export default function AppointmentForm({
           <div className="flex items-center justify-between text-xs font-extrabold uppercase tracking-wider text-[#64748B]">
             <span className={step >= 1 ? 'text-[#1D5E54]' : ''}>1. Select Doctor &amp; Slot</span>
             <span className={step >= 2 ? 'text-[#1D5E54]' : ''}>2. Patient Details</span>
-            <span className={step >= 3 ? 'text-[#1D5E54]' : ''}>3. Payment &amp; Confirmation</span>
+            <span className={step >= 3 ? 'text-[#1D5E54]' : ''}>3. Reservation &amp; Payment Preference</span>
           </div>
 
           <div className="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
@@ -197,11 +425,15 @@ export default function AppointmentForm({
 
           <div className="space-y-2">
             <span className="text-xs font-extrabold uppercase tracking-wider text-[#1D5E54] bg-[#E1F2EE] px-3 py-1 rounded-full border border-[#BDE3DB]">
-              Booking Ref: {bookingRef || 'MGC-849201'}
+              Booking Ref: {confirmedDetails?.bookingRef || bookingRef || 'MGC-849201'} • {confirmedDetails?.status || 'PENDING'}
             </span>
-            <h2 className="text-2xl font-extrabold text-[#0F172A]">Consultation Appointment Confirmed!</h2>
+            <h2 className="text-2xl font-extrabold text-[#0F172A]">
+              {confirmedDetails?.status === 'CONFIRMED'
+                ? 'Consultation Appointment Confirmed!'
+                : 'Appointment Slot Reserved (Confirmation Pending)'}
+            </h2>
             <p className="text-xs text-[#475569] max-w-md mx-auto font-medium">
-              Your appointment with <strong className="text-[#1D5E54]">{selectedDoctor}</strong> has been scheduled for <strong className="text-[#0F172A]">{selectedDate}</strong> at <strong className="text-[#0F172A]">{selectedSlot}</strong> ({consultType === 'in-person' ? 'In-Hospital OPD' : 'Online Video Consult'}).
+              Your appointment with <strong className="text-[#1D5E54]">{confirmedDetails?.doctorName || selectedDoctor}</strong> has been {confirmedDetails?.status === 'CONFIRMED' ? 'confirmed' : 'reserved'} for <strong className="text-[#0F172A]">{confirmedDetails?.opdDate || selectedDate}</strong> at <strong className="text-[#0F172A]">{confirmedDetails?.slotTime || selectedSlot}</strong> ({(confirmedDetails?.consultType || consultType) === 'in-person' ? 'In-Hospital OPD' : 'Online Video Consult'}).
             </p>
           </div>
 
@@ -216,15 +448,15 @@ export default function AppointmentForm({
             </div>
             <div className="flex justify-between text-[#64748B]">
               <span>Consulting Specialist:</span>
-              <span className="text-[#1D5E54] font-bold">{selectedDoctor}</span>
+              <span className="text-[#1D5E54] font-bold">{confirmedDetails?.doctorName || selectedDoctor}</span>
             </div>
             <div className="flex justify-between text-[#64748B]">
               <span>Scheduled Slot:</span>
-              <span className="text-[#0F172A] font-bold">{selectedDate} at {selectedSlot}</span>
+              <span className="text-[#0F172A] font-bold">{confirmedDetails?.opdDate || selectedDate} at {confirmedDetails?.slotTime || selectedSlot}</span>
             </div>
             <div className="flex justify-between text-[#64748B]">
               <span>Consultation Type:</span>
-              <span className="text-[#0F172A] font-bold">{consultType === 'in-person' ? 'In-Hospital OPD Visit' : 'Online Teleconsultation'}</span>
+              <span className="text-[#0F172A] font-bold">{(confirmedDetails?.consultType || consultType) === 'in-person' ? 'In-Hospital OPD Visit' : 'Online Teleconsultation'}</span>
             </div>
             <div className="flex justify-between text-[#64748B]">
               <span>Hospital Address:</span>
@@ -233,12 +465,12 @@ export default function AppointmentForm({
             <div className="flex justify-between text-[#64748B] border-t border-slate-200/80 pt-2">
               <span>Consultation Fee:</span>
               <span className="text-[#1D5E54] font-extrabold">
-                {currentDocFee}{' '}
-                {paymentMethod === 'counter'
+                {confirmedDetails?.fee || currentDocFee}{' '}
+                {(confirmedDetails?.paymentMode || paymentMethod) === 'counter'
                   ? '(Pay at Hospital Counter)'
-                  : paymentMethod === 'card'
-                  ? '(Card Selected — Demo Mode)'
-                  : '(UPI Selected — Demo Mode)'}
+                  : (confirmedDetails?.paymentMode || paymentMethod) === 'card'
+                  ? '(Card Selected — Pay at OPD / Demo)'
+                  : '(UPI Selected — Pay at OPD / Demo)'}
               </span>
             </div>
             {uploadedFiles.length > 0 && (
@@ -288,7 +520,7 @@ export default function AppointmentForm({
           <div className="flex flex-wrap items-center justify-center gap-3 pt-4 print:hidden">
             <a
               href={`https://wa.me/919925329142?text=${encodeURIComponent(
-                `Namaste Mission Gastrocare,\n\nI have confirmed my OPD appointment.\n• Booking Ref: ${bookingRef || 'MGC-849201'}\n• Patient Name: ${patientName || 'Patient'}\n• Doctor: ${selectedDoctor}\n• Date: ${selectedDate} at ${selectedSlot} (${consultType === 'in-person' ? 'In-Hospital OPD' : 'Online Video Consult'})\n\nPlease share my official booking slip & OPD directions. Thank you!`
+                `Namaste Mission Gastrocare,\n\nI have ${confirmedDetails?.status === 'CONFIRMED' ? 'confirmed' : 'reserved'} my OPD appointment (${confirmedDetails?.status || 'PENDING'}).\n• Booking Ref: ${confirmedDetails?.bookingRef || bookingRef || 'MGC-849201'}\n• Patient Name: ${patientName || 'Patient'}\n• Doctor: ${confirmedDetails?.doctorName || selectedDoctor}\n• Date: ${confirmedDetails?.opdDate || selectedDate} at ${confirmedDetails?.slotTime || selectedSlot} (${(confirmedDetails?.consultType || consultType) === 'in-person' ? 'In-Hospital OPD' : 'Online Video Consult'})\n\nPlease share my official booking slip & OPD directions. Thank you!`
               )}`}
               target="_blank"
               rel="noopener noreferrer"
@@ -318,7 +550,15 @@ export default function AppointmentForm({
             </Link>
 
             <button
-              onClick={() => { setStep(1); setIsBooked(false); setBookingRef(''); setUploadedFiles([]); setPaymentMethod('upi'); setUpiId(''); }}
+              onClick={() => {
+                setStep(1);
+                setIsBooked(false);
+                setBookingRef('');
+                setUploadedFiles([]);
+                setPaymentMethod('upi');
+                setUpiId('');
+                setSlotsRefreshKey((k) => k + 1);
+              }}
               className="px-5 py-3 rounded-xl bg-white border border-slate-300 text-slate-700 font-bold text-xs hover:bg-slate-50 transition-colors"
             >
               Book Another Slot
@@ -370,28 +610,45 @@ export default function AppointmentForm({
               {/* Doctor Roster Selection */}
               <div className="space-y-2">
                 <label className="block text-xs font-extrabold uppercase tracking-wider text-[#334155]">Select Gastroenterology Specialist</label>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  {doctorsList.map((doc, idx) => (
+                {doctorsStatus === 'loading' ? (
+                  <div className="p-4 rounded-2xl border border-[#A9C3C9] bg-[#FAFBFB] text-xs font-semibold text-[#475569]">
+                    Loading live specialist roster...
+                  </div>
+                ) : doctorsStatus === 'error' || doctorsList.length === 0 ? (
+                  <div className="p-4 rounded-2xl border border-rose-200 bg-rose-50 text-xs font-semibold text-rose-800 flex items-center justify-between gap-3">
+                    <span>Unable to load bookable specialists from the clinic server.</span>
                     <button
-                      key={idx}
                       type="button"
-                      onClick={() => setSelectedDoctor(doc.name)}
-                      className={`p-3.5 rounded-2xl border text-left transition-all ${
-                        selectedDoctor === doc.name
-                          ? 'bg-[#E1F2EE] border-[#BDE3DB] text-[#1D5E54] shadow-sm'
-                          : 'bg-[#FAFBFB] border-[#A9C3C9] text-[#334155] hover:border-slate-300'
-                      }`}
+                      onClick={() => setDoctorsRefreshKey((k) => k + 1)}
+                      className="px-3 py-1.5 rounded-lg bg-white border border-rose-300 text-rose-800 font-bold hover:bg-rose-100"
                     >
-                      <div className="flex justify-between items-start">
-                        <span className="font-extrabold text-xs text-[#0F172A]">{doc.name}</span>
-                        <span className="text-[10px] font-bold text-[#1D5E54] bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
-                          {doc.fee}
-                        </span>
-                      </div>
-                      <span className="block text-[11px] text-[#64748B] font-medium mt-0.5">{doc.role}</span>
+                      Retry
                     </button>
-                  ))}
-                </div>
+                  </div>
+                ) : (
+                  <div className={doctorsList.length === 1 ? 'grid grid-cols-1 gap-3' : 'grid grid-cols-1 sm:grid-cols-2 gap-3'}>
+                    {doctorsList.map((doc) => (
+                      <button
+                        key={doc.id}
+                        type="button"
+                        onClick={() => setSelectedDoctorId(doc.id)}
+                        className={`p-3.5 rounded-2xl border text-left transition-all ${
+                          selectedDoctorId === doc.id
+                            ? 'bg-[#E1F2EE] border-[#BDE3DB] text-[#1D5E54] shadow-sm'
+                            : 'bg-[#FAFBFB] border-[#A9C3C9] text-[#334155] hover:border-slate-300'
+                        }`}
+                      >
+                        <div className="flex justify-between items-start">
+                          <span className="font-extrabold text-xs text-[#0F172A]">{doc.name}</span>
+                          <span className="text-[10px] font-bold text-[#1D5E54] bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
+                            {doc.fee}
+                          </span>
+                        </div>
+                        <span className="block text-[11px] text-[#64748B] font-medium mt-0.5">{doc.role}</span>
+                      </button>
+                    ))}
+                  </div>
+                )}
               </div>
 
               {/* Date & Slot Pickers */}
@@ -409,23 +666,58 @@ export default function AppointmentForm({
                 </div>
 
                 <div className="space-y-2">
-                  <label className="block text-xs font-extrabold uppercase tracking-wider text-[#334155]">Available Time Slots</label>
-                  <div className={consultType === 'in-person' ? "grid grid-cols-3 gap-2" : "grid grid-cols-1 gap-2"}>
-                    {activeSlots.map((slot, idx) => (
-                      <button
-                        key={idx}
-                        type="button"
-                        onClick={() => setSelectedSlot(slot)}
-                        className={`py-2 px-2 text-[11px] font-bold rounded-lg border transition-all ${
-                          selectedSlot === slot
-                            ? 'bg-[#2E7D72] text-white border-[#2E7D72]'
-                            : 'bg-[#FAFBFB] text-[#334155] border-[#A9C3C9] hover:border-slate-300'
-                        }`}
-                      >
-                        {slot}
-                      </button>
-                    ))}
+                  <div className="flex items-center justify-between">
+                    <label className="block text-xs font-extrabold uppercase tracking-wider text-[#334155]">Available Time Slots</label>
+                    {slotsLoading && <span className="text-[10px] font-semibold text-[#1D5E54]">Checking live slots...</span>}
                   </div>
+                  {slotsError ? (
+                    <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-800 font-semibold flex items-center justify-between gap-2">
+                      <span>{slotsError}</span>
+                      <button
+                        type="button"
+                        onClick={() => setSlotsRefreshKey((k) => k + 1)}
+                        className="px-2.5 py-1 rounded-lg bg-white border border-rose-300 text-rose-800 font-bold shrink-0"
+                      >
+                        Retry
+                      </button>
+                    </div>
+                  ) : doctorOnLeave.onLeave ? (
+                    <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 font-semibold">
+                      {doctorOnLeave.reason || 'Doctor is unavailable on this date. Please select another date.'}
+                    </div>
+                  ) : activeSlots.length === 0 ? (
+                    <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 font-semibold">
+                      No in-person OPD slots are scheduled for this specialist. Please choose Online Teleconsultation.
+                    </div>
+                  ) : (
+                    <div className={consultType === 'in-person' ? "grid grid-cols-3 sm:grid-cols-4 gap-2" : "grid grid-cols-1 gap-2"}>
+                      {activeSlots.map((slot, idx) => {
+                        const isBookedSlot = consultType === 'in-person' && bookedSlots.includes(slot);
+                        const isAvailable =
+                          consultType !== 'in-person' || (!slotsLoading && liveAvailableSlots.includes(slot));
+                        const isSlotDisabled = consultType === 'in-person' && !isAvailable;
+                        return (
+                          <button
+                            key={idx}
+                            type="button"
+                            disabled={isSlotDisabled}
+                            onClick={() => setSelectedSlot(slot)}
+                            className={`py-2 px-2 text-[11px] font-bold rounded-lg border transition-all ${
+                              isBookedSlot
+                                ? 'bg-slate-100 text-slate-400 border-slate-200 line-through cursor-not-allowed'
+                                : isSlotDisabled
+                                ? 'bg-slate-100 text-slate-400 border-slate-200 cursor-not-allowed'
+                                : selectedSlot === slot
+                                ? 'bg-[#2E7D72] text-white border-[#2E7D72]'
+                                : 'bg-[#FAFBFB] text-[#334155] border-[#A9C3C9] hover:border-slate-300'
+                            }`}
+                          >
+                            {slot}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
                   {consultType === 'online' && (
                     <p className="text-[10px] text-[#64748B] mt-1 font-medium">
                       * Online teleconsultation timing is to be decided; our patient coordinator will reach out to schedule your video session.
@@ -433,6 +725,12 @@ export default function AppointmentForm({
                   )}
                 </div>
               </div>
+
+              {submitError && step === 1 && (
+                <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-xs text-red-700 font-semibold">
+                  {submitError}
+                </div>
+              )}
 
               <div className="pt-4 flex justify-end">
                 <button
@@ -464,6 +762,7 @@ export default function AppointmentForm({
                     id="apt-patient-name"
                     type="text"
                     value={patientName}
+                    maxLength={120}
                     onChange={(e) => setPatientName(e.target.value)}
                     required
                     placeholder="e.g. Ramesh Patel"
@@ -578,10 +877,14 @@ export default function AppointmentForm({
 
               {/* Symptoms / Chief Complaint */}
               <div className="space-y-1">
-                <label htmlFor="apt-symptoms" className="block text-xs font-bold text-[#334155]">Symptoms &amp; Chief Complaints</label>
+                <div className="flex items-center justify-between">
+                  <label htmlFor="apt-symptoms" className="block text-xs font-bold text-[#334155]">Symptoms &amp; Chief Complaints</label>
+                  <span className="text-[10px] font-medium text-[#64748B]">{symptoms.length}/1500</span>
+                </div>
                 <textarea
                   id="apt-symptoms"
                   rows={3}
+                  maxLength={1500}
                   value={symptoms}
                   onChange={(e) => setSymptoms(e.target.value)}
                   placeholder="Describe your current GI issues (e.g., severe acidity, gallbladder pain, nausea)..."
@@ -688,6 +991,12 @@ export default function AppointmentForm({
                 )}
               </div>
 
+              {submitError && (
+                <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-700 font-semibold">
+                  {submitError}
+                </div>
+              )}
+
               <div className="pt-4 flex items-center justify-between">
                 <button
                   type="button"
@@ -727,9 +1036,14 @@ export default function AppointmentForm({
                   <span className="text-[#1D5E54] font-extrabold text-sm">{currentDocFee}</span>
                 </div>
                 {uploadedFiles.length > 0 && (
-                  <div className="flex justify-between text-xs text-[#64748B] border-t border-slate-200/60 pt-2">
-                    <span>Medical Reports:</span>
-                    <span className="text-[#1D5E54] font-bold">{uploadedFiles.length} file(s) attached</span>
+                  <div className="space-y-1 text-xs text-[#64748B] border-t border-slate-200/60 pt-2">
+                    <div className="flex justify-between gap-2">
+                      <span>Medical Reports (Selected locally):</span>
+                      <span className="text-[#1D5E54] font-bold">{uploadedFiles.length} file(s) — not uploaded online</span>
+                    </div>
+                    <p className="text-[11px] text-[#475569]">
+                      Please bring printed copies to the clinic or share them via WhatsApp ((+91) 99253 29142) after reserving your slot.
+                    </p>
                   </div>
                 )}
               </div>
@@ -740,8 +1054,9 @@ export default function AppointmentForm({
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   <button
                     type="button"
+                    disabled={isSubmitting}
                     onClick={() => setPaymentMethod('upi')}
-                    className={`p-3.5 rounded-xl border text-center text-xs transition-all cursor-pointer ${
+                    className={`p-3.5 rounded-xl border text-center text-xs transition-all cursor-pointer disabled:opacity-60 ${
                       paymentMethod === 'upi'
                         ? 'border-2 border-[#2E7D72] bg-[#E1F2EE] font-extrabold text-[#1D5E54] shadow-sm'
                         : 'border-[#A9C3C9] bg-[#FAFBFB] font-semibold text-[#475569] hover:border-[#2E7D72]/60 hover:bg-white'
@@ -751,8 +1066,9 @@ export default function AppointmentForm({
                   </button>
                   <button
                     type="button"
+                    disabled={isSubmitting}
                     onClick={() => setPaymentMethod('card')}
-                    className={`p-3.5 rounded-xl border text-center text-xs transition-all cursor-pointer ${
+                    className={`p-3.5 rounded-xl border text-center text-xs transition-all cursor-pointer disabled:opacity-60 ${
                       paymentMethod === 'card'
                         ? 'border-2 border-[#2E7D72] bg-[#E1F2EE] font-extrabold text-[#1D5E54] shadow-sm'
                         : 'border-[#A9C3C9] bg-[#FAFBFB] font-semibold text-[#475569] hover:border-[#2E7D72]/60 hover:bg-white'
@@ -762,8 +1078,9 @@ export default function AppointmentForm({
                   </button>
                   <button
                     type="button"
+                    disabled={isSubmitting}
                     onClick={() => setPaymentMethod('counter')}
-                    className={`p-3.5 rounded-xl border text-center text-xs transition-all cursor-pointer ${
+                    className={`p-3.5 rounded-xl border text-center text-xs transition-all cursor-pointer disabled:opacity-60 ${
                       paymentMethod === 'counter'
                         ? 'border-2 border-[#2E7D72] bg-[#E1F2EE] font-extrabold text-[#1D5E54] shadow-sm'
                         : 'border-[#A9C3C9] bg-[#FAFBFB] font-semibold text-[#475569] hover:border-[#2E7D72]/60 hover:bg-white'
@@ -814,24 +1131,34 @@ export default function AppointmentForm({
                 <span>256-Bit SSL Encrypted Healthcare Payment Gateway compliant with Indian DPDP Norms.</span>
               </div>
 
+              {submitError && (
+                <div className="p-3.5 rounded-xl bg-red-50 border border-red-200 text-xs text-red-700 font-semibold">
+                  {submitError}
+                </div>
+              )}
+
               <div className="pt-4 flex items-center justify-between">
                 <button
                   type="button"
+                  disabled={isSubmitting}
                   onClick={() => setStep(2)}
-                  className="px-5 py-3 rounded-xl bg-slate-100 border border-slate-200 text-slate-700 text-xs font-bold hover:bg-slate-200 flex items-center gap-2"
+                  className="px-5 py-3 rounded-xl bg-slate-100 border border-slate-200 text-slate-700 text-xs font-bold hover:bg-slate-200 flex items-center gap-2 disabled:opacity-50"
                 >
                   <ArrowLeft className="w-4 h-4" />
                   <span>Back</span>
                 </button>
                 <button
                   type="submit"
-                  className="px-8 py-3.5 rounded-xl text-white pastel-emerald-gradient font-bold text-xs flex items-center gap-2 hover:opacity-95 shadow-md active:scale-95"
+                  disabled={isSubmitting}
+                  className="px-8 py-3.5 rounded-xl text-white pastel-emerald-gradient font-bold text-xs flex items-center gap-2 hover:opacity-95 shadow-md active:scale-95 disabled:opacity-60"
                 >
                   <CreditCard className="w-4 h-4 stroke-[2.5]" />
                   <span>
-                    {paymentMethod === 'counter'
-                      ? `Confirm Slot (Pay ${currentDocFee} at Counter)`
-                      : `Pay ${currentDocFee} & Confirm Appointment`}
+                    {isSubmitting
+                      ? 'Reserving Slot...'
+                      : paymentMethod === 'counter'
+                      ? `Reserve Slot (Pay ${currentDocFee} at Counter)`
+                      : `Reserve Slot (${currentDocFee} — Pay at OPD)`}
                   </span>
                 </button>
               </div>

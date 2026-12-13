@@ -7,6 +7,8 @@ import EmergencyBanner from '@/components/EmergencyBanner';
 import CookieBanner from '@/components/CookieBanner';
 import AIChatWidget from '@/components/AIChatWidget';
 import FloatingSocialDrawer from '@/components/FloatingSocialDrawer';
+import GlobalSearchModal from '@/components/GlobalSearchModal';
+import BackToTopButton from '@/components/BackToTopButton';
 
 // Eagerly loaded core entry route
 import Home from '@/pages/Home';
@@ -88,11 +90,25 @@ function ScrollToTop() {
 
   useEffect(() => {
     if (hash) {
-      const element = document.getElementById(hash.substring(1));
-      if (element) {
-        element.scrollIntoView({ behavior: 'smooth' });
-        return;
-      }
+      const targetId = hash.substring(1);
+      const tryScroll = () => {
+        const element = document.getElementById(targetId);
+        if (element) {
+          element.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          return true;
+        }
+        return false;
+      };
+
+      if (tryScroll()) return;
+
+      const observer = new MutationObserver(() => {
+        if (tryScroll()) {
+          observer.disconnect();
+        }
+      });
+      observer.observe(document.body, { childList: true, subtree: true });
+      return () => observer.disconnect();
     }
     window.scrollTo(0, 0);
   }, [pathname, hash]);
@@ -137,6 +153,8 @@ export default function App() {
       <FloatingSocialDrawer />
       <CookieBanner />
       <AIChatWidget />
+      <GlobalSearchModal />
+      <BackToTopButton />
       <Agentation />
     </div>
   );

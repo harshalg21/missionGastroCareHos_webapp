@@ -45,6 +45,7 @@ Deliver an executive-grade, patient-friendly, and clinically accurate digital he
 ## 3. Core Functional Requirements
 
 ### 3.1 Public Portal & Information Architecture
+- **Global Command Search (`GlobalSearchModal` via `Ctrl+K` / `⌘K`) & Hero Command Search Dock**: Instant keyboard-navigable medical search across treatments, specialists, facilities, insurance/TPA, and urgent symptom triage banners.
 - **Home (`/`)**: Hero banner, OPD Quick Booking bar, Doctor overview cards, core specialties, emergency callouts, Google Reviews, hospital location, and insurance partners.
 - **About (`/about`)**: Hospital philosophy, NABH quality standards, and Dr. Jitendra Mistry’s biopic card with direct link to his official clinical portal (`http://drjitendramistry.com/index.html`).
 - **Services (`/services`)**: In-depth procedure catalogs across Laparoscopy, ERCP, Liver/HPB, GI Oncology, and Bariatrics.
@@ -56,7 +57,7 @@ Deliver an executive-grade, patient-friendly, and clinically accurate digital he
   - Categorized Campus & Clinical Gallery with instant keyword search (`enteroscopy`, `ICU`, `OT`).
   - **Medical Discretion Blur Shield**: Soft blur on intraoperative surgical images with one-tap reveal toggle to preserve patient comfort.
 - **Contact Us (`/contact`)**: Interactive Google Maps navigation, emergency contact numbers, and OPD consultation hours.
-- **Careers (`/careers`)**: Job openings and resume submission.
+- **Careers (`/careers`)**: Live active job openings (`GET /api/v1/careers/openings`) with an application draft builder (`mailto:` email draft + copyable summary details until Phase 4 file-upload storage is enabled).
 
 ### 3.2 Clinical Tools & Patient Utilities
 - **Online OPD Booking (`/book-appointment`)**:
@@ -67,9 +68,9 @@ Deliver an executive-grade, patient-friendly, and clinically accurate digital he
   - Symptom questionnaire assessing urgency (Emergency, Urgent OPD, Routine OPD).
   - Pre-procedure preparation guides (fasting rules, medication instructions).
 - **Doctor Admin Portal (`/admin`)**:
-  - Role-based secure access for Doctor/Super Admin.
-  - Article creator with multi-channel publishing (Website, Blog, Facebook).
-  - Appointment queue inspection and official receipt generation.
+  - Role-based secure access (`SUPER_ADMIN`, `DOCTOR`, `RECEPTIONIST`) with staff RBAC user management.
+  - Local Browser Health Articles Studio (`localStorage` key `mg_published_articles` until Phase 3 server-side article CRUD APIs are connected) with multi-channel draft export.
+  - Appointment queue inspection, status updates (`PENDING`, `CONFIRMED`, `COMPLETED`, `CANCELLED`), doctor/faculty management, leave scheduling, and careers opening CRUD (official completed-visit receipt generation in `/admin` is deferred to Phase 4 alongside Razorpay/invoice generation; patient 1-page printable receipt is live on `/book-appointment`).
 
 ---
 

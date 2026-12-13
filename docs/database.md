@@ -186,6 +186,11 @@ enum ConsultType {
   ONLINE
 }
 
+enum PaymentMode {
+  PAY_AT_CLINIC
+  ONLINE_UPI_RAZORPAY
+}
+
 enum GalleryCategory {
   Infrastructure
   Surgery
@@ -220,6 +225,7 @@ model Doctor {
   id             String    @id @default(uuid())
   userId         String    @unique
   user           User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name           String?   // Display name override if different from user.name
   title          String    // e.g. "Senior Consultant GI Surgeon"
   qualification  String    // e.g. "MBBS, MS, DNB, FAIS"
   opdFee         Decimal   @db.Decimal(10, 2) @default(800.00)
@@ -264,20 +270,23 @@ model Appointment {
   gender       String?           // "Male" | "Female" | "Other"
   doctorId     String
   doctor       Doctor            @relation(fields: [doctorId], references: [id])
+  doctorName   String?           // Snapshot of doctor display name at booking time
   opdDate      DateTime          @db.Date
-  slotTime     String            // Canonical 24h format e.g. "10:00", "11:30", "16:00"
+  slotTime     String            // Canonical 24h format e.g. "10:00", "11:30", "16:00", or "ONLINE_TBD"
   consultType  ConsultType       @default(IN_PERSON)
+  paymentMode  PaymentMode       @default(PAY_AT_CLINIC)
   status       AppointmentStatus @default(PENDING)
   symptoms     String?           @db.Text
   feePaid      Decimal           @db.Decimal(10, 2) @default(0.00)
   source       String            @default("WEBSITE") // "WEBSITE", "WALK_IN", "PHONE", "WHATSAPP"
-  createdAt    DateTime          @default(now())
+  createdAt    DateTime          @default(dbgenerated("(now() AT TIME ZONE 'UTC')"))
+  createdAtIst String?           // Human-readable IST timestamp e.g. "2026-12-07 14:30:00 IST"
   updatedAt    DateTime          @updatedAt
 
   paymentTransactions PaymentTransaction[]
 
-  // Partial unique index added in SQL migration so cancelled slots reopen:
-  // CREATE UNIQUE INDEX "unique_active_slot_booking" ON "appointments" ("doctorId", "opdDate", "slotTime") WHERE "status" != 'CANCELLED';
+  // Partial unique index added in SQL migration so cancelled slots reopen and ONLINE_TBD allows concurrent teleconsultations:
+  // CREATE UNIQUE INDEX "unique_active_slot_booking" ON "appointments" ("doctorId", "opdDate", "slotTime") WHERE "status" != 'CANCELLED' AND "consultType" = 'IN_PERSON';
   @@index([doctorId, opdDate, slotTime])
   @@index([opdDate, status])
   @@index([phone])
@@ -305,7 +314,6 @@ model PaymentTransaction {
   // Partial unique index added in SQL migration allowing retries after FAILED attempts while preventing double SUCCESS:
   // CREATE UNIQUE INDEX "unique_successful_payment_per_appointment" ON "payment_transactions" ("appointmentId") WHERE "status" = 'SUCCESS';
   @@index([appointmentId])
-  @@index([transactionId])
   @@index([createdAt])
   @@map("payment_transactions")
 }
@@ -433,8 +441,9 @@ model AuditLog {
   action    String   // e.g. "APPOINTMENT_CANCELLED", "PASSWORD_RESET", "REVIEW_VERIFIED"
   entity    String   // e.g. "APPOINTMENT", "USER", "PAYMENT"
   entityId  String
-  metadata  Json?    // Snapshot of previous vs new state
-  createdAt DateTime @default(now())
+  metadata     Json?    // Snapshot of previous vs new state
+  createdAt    DateTime @default(dbgenerated("(now() AT TIME ZONE 'UTC')"))
+  createdAtIst String?  // Human-readable IST timestamp
 
   @@index([entity, entityId])
   @@index([userId, createdAt])
@@ -466,9 +475,9 @@ model AuditLog {
   ```sql
   CREATE UNIQUE INDEX "unique_active_slot_booking" 
   ON "appointments" ("doctorId", "opdDate", "slotTime") 
-  WHERE "status" != 'CANCELLED';
+  WHERE "status" != 'CANCELLED' AND "consultType" = 'IN_PERSON';
   ```
-  This guarantees that active slots cannot be double-booked, while cancelled appointments automatically reopen for rebooking.
+  This guarantees that active in-person slots cannot be double-booked, while cancelled appointments reopen for rebooking and `ONLINE` teleconsultations (`ONLINE_TBD`) can be submitted concurrently.
 
 ### Table 5: `payment_transactions`
 - **Purpose**: Financial ledger and transaction accounting records.
@@ -480,7 +489,7 @@ model AuditLog {
 - **Real-World Clinic Use**: **Zero developer dependency!** Hospital HR logs into `/admin`, posts a new vacancy (*"Staff Nurse - ICU"* or *"Endoscopy Tech"*), and publishes it to the website with one click.
 
 ### Table 7: `job_applications`
-- **Purpose**: Candidate applications and uploaded resume files.
+- **Purpose**: Candidate applications and uploaded resume files (Phase 4 Supabase Storage integration; currently `Careers.tsx` generates a structured `mailto:` email draft and copyable summary).
 - **Real-World Clinic Use**: When an applicant submits their resume on `/careers`, the PDF is securely saved in a private Supabase Storage bucket, and HR views/downloads candidates directly in `/admin`.
 
 ### Table 8: `patient_reviews`

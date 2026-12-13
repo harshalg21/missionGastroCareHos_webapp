@@ -5,9 +5,13 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "dev:server": "npm --prefix server run dev",
+    "dev:all": "node scripts/dev-all.mjs",
     "build": "tsc && vite build && node -e \"import('fs').then(fs=>fs.copyFileSync('dist/index.html','dist/404.html'))\"",
+    "build:server": "npm --prefix server run build",
     "preview": "vite preview",
     "test:e2e": "node tests/e2e/playwright_live_runner.mjs",
+    "test:server": "npm --prefix server test",
     "skill": "node .agents/skills.cjs",
     "skill:list": "node .agents/skills.cjs list",
     "skill:search": "node .agents/skills.cjs search",
