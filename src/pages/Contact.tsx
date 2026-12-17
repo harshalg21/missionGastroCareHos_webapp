@@ -123,7 +123,7 @@ export default function Contact() {
                 <div className="w-16 h-16 rounded-full bg-[#E1F2EE] text-[#1D5E54] flex items-center justify-center mx-auto">
                   <CheckCircle2 className="w-8 h-8" />
                 </div>
-                <h3 className="text-xl font-extrabold text-[#0F172A]">Inquiry Received!</h3>
+                <h3 className="text-xl font-bold text-[#0F172A]">Inquiry Received</h3>
                 <p className="text-xs text-[#475569]">
                   Thank you for reaching out to Mission Gastrocare. Our patient care coordinator will call or email you shortly.
                 </p>

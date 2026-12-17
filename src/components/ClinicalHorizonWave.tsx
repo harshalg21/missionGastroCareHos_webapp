@@ -33,11 +33,11 @@ export function ClinicalHorizonDockNodes() {
     <>
       <span
         aria-hidden="true"
-        className="hidden sm:block absolute -left-1.5 top-1/2 -translate-y-1/2 w-3 h-3 rounded-full bg-[#5EEAD4] shadow-[0_0_12px_rgba(94,234,212,0.85)] ring-4 ring-[#1D5E54]/30 pointer-events-none"
+        className="hidden sm:block absolute -left-1.5 top-1/2 -translate-y-1/2 w-2.5 h-2.5 rounded-full bg-[#5EEAD4] ring-2 ring-[#1D5E54]/30 pointer-events-none"
       />
       <span
         aria-hidden="true"
-        className="hidden sm:block absolute -right-1.5 top-1/2 -translate-y-1/2 w-3 h-3 rounded-full bg-[#5EEAD4] shadow-[0_0_12px_rgba(94,234,212,0.85)] ring-4 ring-[#1D5E54]/30 pointer-events-none"
+        className="hidden sm:block absolute -right-1.5 top-1/2 -translate-y-1/2 w-2.5 h-2.5 rounded-full bg-[#5EEAD4] ring-2 ring-[#1D5E54]/30 pointer-events-none"
       />
     </>
   );

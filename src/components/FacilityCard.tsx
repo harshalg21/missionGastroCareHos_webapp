@@ -29,7 +29,7 @@ export default function FacilityCard({
   return (
     <div 
       id={id} 
-      className="relative rounded-3xl overflow-hidden border border-[#A9C3C9] hover:border-[#2E7D72] shadow-md hover:shadow-2xl transition-all duration-500 card-hover-effect flex flex-col justify-between group hover:-translate-y-1 min-h-[450px] bg-[#0F172A]"
+      className="relative rounded-3xl overflow-hidden border border-[#A9C3C9] hover:border-[#2E7D72] shadow-md hover:shadow-xl transition-[border-color,box-shadow] duration-300 flex flex-col justify-between group min-h-[450px] bg-[#0F172A]"
     >
       {/* Background Image Container */}
       <div className="absolute inset-0 z-0 overflow-hidden bg-[#0F172A]">
@@ -37,7 +37,7 @@ export default function FacilityCard({
         <img 
           src={bgImage} 
           alt={title} 
-          className="w-full h-full object-cover opacity-85 group-hover:opacity-20 group-hover:scale-110 transition-all duration-500 ease-out"
+          className="w-full h-full object-cover opacity-85 group-hover:opacity-20 transition-opacity duration-300 ease-out"
           onError={(e) => {
             (e.target as HTMLElement).style.display = 'none';
           }}
@@ -53,11 +53,11 @@ export default function FacilityCard({
         {/* Top Bar: Icon + Category Badge */}
         <div className="flex items-center justify-between gap-2">
           {/* Icon stays crystal clear above image and overlay */}
-          <div className="w-12 h-12 rounded-2xl bg-[#E1F2EE] border border-[#BDE3DB] flex items-center justify-center text-[#1D5E54] shadow-md group-hover:scale-110 transition-transform duration-300">
+          <div className="w-12 h-12 rounded-2xl bg-[#E1F2EE] border border-[#BDE3DB] flex items-center justify-center text-[#1D5E54] shadow-sm">
             {icon}
           </div>
 
-          <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#BDE3DB] bg-[#1D5E54]/90 px-3 py-1 rounded-full border border-[#3A9D8F] shadow-sm backdrop-blur-md">
+          <span className="text-[11px] font-semibold tracking-wide text-[#BDE3DB] bg-[#1D5E54]/90 px-3 py-1 rounded-full border border-[#3A9D8F]">
             {category}
           </span>
         </div>

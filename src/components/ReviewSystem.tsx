@@ -333,7 +333,7 @@ export default function ReviewSystem() {
                           <Star 
                             className={`w-3.5 h-3.5 transition-colors ${
                               isFilled 
-                                ? 'text-amber-400 fill-amber-400 drop-shadow-[0_0_4px_rgba(251,191,36,0.5)]' 
+                                ? 'text-amber-400 fill-amber-400' 
                                 : 'text-slate-300 fill-slate-100 group-hover/review-sec:text-slate-600 group-hover/review-sec:fill-slate-800'
                             }`} 
                           />
@@ -397,7 +397,7 @@ export default function ReviewSystem() {
             {submitSuccess ? (
               <div className="text-center py-8 space-y-3">
                 <CheckCircle className="w-12 h-12 text-emerald-600 mx-auto" />
-                <h3 className="text-lg font-bold text-[#0F172A]">Thank You for Your Feedback!</h3>
+                <h3 className="text-lg font-semibold text-[#0F172A]">Thank You for Your Feedback</h3>
                 <p className="text-xs text-[#475569]">Your review has been saved to Mission Gastrocare for clinic verification.</p>
               </div>
             ) : (
@@ -434,9 +434,9 @@ export default function ReviewSystem() {
                             className="p-1 hover:scale-125 active:scale-95 transition-transform cursor-pointer focus:outline-none disabled:opacity-60 disabled:cursor-not-allowed"
                           >
                             <Star
-                              className={`w-5 h-5 transition-all ${
+                              className={`w-5 h-5 transition-colors ${
                                 isFilled
-                                  ? 'text-amber-400 fill-amber-400 drop-shadow-[0_0_6px_rgba(251,191,36,0.6)]'
+                                  ? 'text-amber-400 fill-amber-400'
                                   : 'text-slate-300 fill-slate-100'
                               }`}
                             />

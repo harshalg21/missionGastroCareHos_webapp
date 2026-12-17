@@ -9,7 +9,8 @@ import {
   Facebook,
   Linkedin,
   Youtube,
-  Send
+  Send,
+  Lock
 } from 'lucide-react';
 
 export default function Footer() {
@@ -23,7 +24,7 @@ export default function Footer() {
               <ShieldCheck className="w-6 h-6" />
             </div>
             <div>
-              <h4 className="text-[#0F172A] font-extrabold text-base">NABH Accredited Gastro Care Hospital</h4>
+              <h4 className="text-[#0F172A] font-bold text-base">NABH Accredited Gastro Care Hospital</h4>
               <p className="text-xs text-[#334155] font-medium">Adhering to strict international clinical protocols &amp; patient safety standards.</p>
             </div>
           </div>
@@ -33,8 +34,8 @@ export default function Footer() {
               href="tel:+919925329142"
               className="flex items-center gap-2 px-5 py-3 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm transition-colors shadow-sm"
             >
-              <Phone className="w-4 h-4 animate-bounce" />
-              <span>Emergency 24x7: (+91) 99253 29142</span>
+              <Phone className="w-4 h-4" />
+              <span className="tabular-nums">Emergency 24x7: (+91) 99253 29142</span>
             </a>
           </div>
         </div>
@@ -132,8 +133,9 @@ export default function Footer() {
               <Link to="/sitemap" className="hover:text-[#5EEAD4] transition-colors text-[#5EEAD4]">Hospital Site Map</Link>
             </li>
             <li>
-              <Link to="/admin" className="hover:text-[#5EEAD4] transition-colors text-emerald-400 font-semibold flex items-center gap-1">
-                <span>Doctor Admin Portal 🔒</span>
+              <Link to="/admin" className="hover:text-[#5EEAD4] transition-colors text-emerald-400 font-semibold flex items-center gap-1.5">
+                <Lock className="w-3.5 h-3.5 shrink-0" />
+                <span>Doctor Admin Portal</span>
               </Link>
             </li>
           </ul>
@@ -277,21 +279,13 @@ export default function Footer() {
             </p>
 
             {/* Center: Harshal & Team Signature Branding Badge */}
-            <div className="flex items-center gap-2.5 group/signature cursor-default px-4 py-1.5 rounded-full bg-[#1E293B]/60 border border-[#334155]/80 hover:border-[#5EEAD4] hover:bg-[#0B2E28] hover:shadow-[0_0_20px_rgba(94,234,212,0.3)] transition-all duration-300 backdrop-blur-sm">
-              <span className="relative flex h-2.5 w-2.5 items-center justify-center">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-[#5EEAD4]"></span>
-              </span>
-              <p className="text-slate-300 font-semibold text-xs tracking-wide transition-colors group-hover/signature:text-white flex items-center gap-1.5">
-                <span>Crafted with</span>
-                <span className="inline-block group-hover/signature:scale-125 group-hover/signature:rotate-12 transition-transform duration-300">💛</span>
-                <span>Love &amp;</span>
-                <span className="inline-block group-hover/signature:scale-125 group-hover/signature:-rotate-12 transition-transform duration-300">🔥</span>
-                <span>Passion by</span>
-                <span className="font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-amber-300 via-emerald-300 to-teal-200 group-hover/signature:from-amber-200 group-hover/signature:via-emerald-200 group-hover/signature:to-white text-xs tracking-wider group-hover/signature:drop-shadow-[0_0_10px_rgba(94,234,212,0.6)] transition-all">
+            <div className="flex items-center gap-2.5 group/signature cursor-default px-4 py-1.5 rounded-full bg-[#1E293B]/60 border border-[#334155]/80 hover:border-[#5EEAD4]/60 hover:bg-[#0B2E28] transition-colors duration-200">
+              <span className="inline-flex rounded-full h-2 w-2 bg-[#5EEAD4]" />
+              <p className="text-slate-300 font-medium text-xs transition-colors group-hover/signature:text-white flex items-center gap-1.5">
+                <span>Crafted by</span>
+                <span className="font-semibold text-emerald-300 group-hover/signature:text-white text-xs transition-colors">
                   Harshal &amp; Team
                 </span>
-                <span className="inline-block group-hover/signature:scale-125 transition-transform duration-300">✨</span>
               </p>
             </div>
 

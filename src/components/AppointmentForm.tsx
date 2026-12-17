@@ -218,6 +218,7 @@ export default function AppointmentForm({
     let active = true;
     setSlotsLoading(true);
     setSlotsError(null);
+    setSubmitError(null);
     setDoctorOnLeave({ onLeave: false });
     setBookedSlots([]);
     setLiveAvailableSlots(consultType === 'in-person' ? [] : onlineTimeSlots);
@@ -574,13 +575,14 @@ export default function AppointmentForm({
               
               {/* Consultation Type */}
               <div className="space-y-2">
-                <label className="block text-xs font-extrabold uppercase tracking-wider text-[#334155]">Consultation Mode</label>
+                <label className="block text-xs font-semibold text-[#334155]">Consultation Mode</label>
                 <div className="grid grid-cols-2 gap-3">
                   <button
                     type="button"
                     onClick={() => {
                       setConsultType('in-person');
                       setSelectedSlot(inPersonTimeSlots[0]);
+                      setSubmitError(null);
                     }}
                     className={`py-3 px-4 rounded-2xl border text-xs font-bold transition-all flex items-center justify-center gap-2 ${
                       consultType === 'in-person'
@@ -595,6 +597,7 @@ export default function AppointmentForm({
                     onClick={() => {
                       setConsultType('online');
                       setSelectedSlot(onlineTimeSlots[0]);
+                      setSubmitError(null);
                     }}
                     className={`py-3 px-4 rounded-2xl border text-xs font-bold transition-all flex items-center justify-center gap-2 ${
                       consultType === 'online'
@@ -609,7 +612,7 @@ export default function AppointmentForm({
 
               {/* Doctor Roster Selection */}
               <div className="space-y-2">
-                <label className="block text-xs font-extrabold uppercase tracking-wider text-[#334155]">Select Gastroenterology Specialist</label>
+                <label className="block text-xs font-semibold text-[#334155]">Select Gastroenterology Specialist</label>
                 {doctorsStatus === 'loading' ? (
                   <div className="p-4 rounded-2xl border border-[#A9C3C9] bg-[#FAFBFB] text-xs font-semibold text-[#475569]">
                     Loading live specialist roster...
@@ -631,7 +634,10 @@ export default function AppointmentForm({
                       <button
                         key={doc.id}
                         type="button"
-                        onClick={() => setSelectedDoctorId(doc.id)}
+                        onClick={() => {
+                          setSelectedDoctorId(doc.id);
+                          setSubmitError(null);
+                        }}
                         className={`p-3.5 rounded-2xl border text-left transition-all ${
                           selectedDoctorId === doc.id
                             ? 'bg-[#E1F2EE] border-[#BDE3DB] text-[#1D5E54] shadow-sm'
@@ -654,11 +660,14 @@ export default function AppointmentForm({
               {/* Date & Slot Pickers */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <label className="block text-xs font-extrabold uppercase tracking-wider text-[#334155]">Select Date</label>
+                  <label className="block text-xs font-semibold text-[#334155]">Select Date</label>
                   <input
                     type="date"
                     value={selectedDate}
-                    onChange={(e) => setSelectedDate(e.target.value)}
+                    onChange={(e) => {
+                      setSelectedDate(e.target.value);
+                      setSubmitError(null);
+                    }}
                     required
                     min={getLocalTodayIso()}
                     className="w-full bg-[#FAFBFB] border border-[#A9C3C9] rounded-xl p-3 text-xs text-[#1E293B] focus:outline-none focus:border-[#2E7D72] font-medium"
@@ -667,7 +676,7 @@ export default function AppointmentForm({
 
                 <div className="space-y-2">
                   <div className="flex items-center justify-between">
-                    <label className="block text-xs font-extrabold uppercase tracking-wider text-[#334155]">Available Time Slots</label>
+                    <label className="block text-xs font-semibold text-[#334155]">Available Time Slots</label>
                     {slotsLoading && <span className="text-[10px] font-semibold text-[#1D5E54]">Checking live slots...</span>}
                   </div>
                   {slotsError ? (
@@ -701,7 +710,10 @@ export default function AppointmentForm({
                             key={idx}
                             type="button"
                             disabled={isSlotDisabled}
-                            onClick={() => setSelectedSlot(slot)}
+                            onClick={() => {
+                              setSelectedSlot(slot);
+                              setSubmitError(null);
+                            }}
                             className={`py-2 px-2 text-[11px] font-bold rounded-lg border transition-all ${
                               isBookedSlot
                                 ? 'bg-slate-100 text-slate-400 border-slate-200 line-through cursor-not-allowed'
@@ -722,6 +734,16 @@ export default function AppointmentForm({
                     <p className="text-[10px] text-[#64748B] mt-1 font-medium">
                       * Online teleconsultation timing is to be decided; our patient coordinator will reach out to schedule your video session.
                     </p>
+                  )}
+                  {consultType === 'in-person' && !slotsError && !doctorOnLeave.onLeave && activeSlots.length > 0 && (
+                    <div className="bg-amber-50 border border-amber-200/90 rounded-xl p-3 mt-2 text-left flex items-start gap-2.5 text-[11px] text-amber-950">
+                      <span className="font-extrabold text-amber-800 bg-amber-200/70 px-1.5 py-0.5 rounded uppercase tracking-wider text-[9px] shrink-0 mt-0.5">
+                        Note
+                      </span>
+                      <p className="font-medium leading-relaxed">
+                        Your selected slot is a priority appointment time. Actual consultation timing may vary slightly depending on ongoing clinical procedures, emergency cases, or prior patient consultation duration.
+                      </p>
+                    </div>
                   )}
                 </div>
               </div>
@@ -750,14 +772,7 @@ export default function AppointmentForm({
             <div className="space-y-6 animate-in fade-in duration-200">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-1">
-                  <div className="flex items-center justify-between">
-                    <label htmlFor="apt-patient-name" className="block text-xs font-bold text-[#334155]">Full Patient Name *</label>
-                    {initialName && (
-                      <span className="text-[10px] text-[#1D5E54] font-semibold bg-[#E1F2EE] px-2 py-0.5 rounded-full border border-[#BDE3DB]">
-                        Prefilled from Consultation Card
-                      </span>
-                    )}
-                  </div>
+                  <label htmlFor="apt-patient-name" className="block text-xs font-bold text-[#334155]">Full Patient Name *</label>
                   <input
                     id="apt-patient-name"
                     type="text"
@@ -771,14 +786,7 @@ export default function AppointmentForm({
                 </div>
 
                 <div className="space-y-1">
-                  <div className="flex items-center justify-between">
-                    <label htmlFor="apt-phone" className="block text-xs font-bold text-[#334155]">Mobile Phone Number *</label>
-                    {initialPhone && (
-                      <span className="text-[10px] text-[#1D5E54] font-semibold bg-[#E1F2EE] px-2 py-0.5 rounded-full border border-[#BDE3DB]">
-                        Prefilled
-                      </span>
-                    )}
-                  </div>
+                  <label htmlFor="apt-phone" className="block text-xs font-bold text-[#334155]">Mobile Phone Number *</label>
                   <div className="relative">
                     <input
                       id="apt-phone"

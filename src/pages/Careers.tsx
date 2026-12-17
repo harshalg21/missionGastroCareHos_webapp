@@ -133,7 +133,7 @@ export default function Careers() {
           <div className="w-12 h-12 rounded-2xl bg-[#E1F2EE] text-[#1D5E54] flex items-center justify-center">
             <Building2 className="w-6 h-6" />
           </div>
-          <h3 className="text-lg font-extrabold text-[#0F172A]">State-of-the-Art Facilities</h3>
+          <h3 className="text-lg font-bold text-[#0F172A]">Modern Surgical Facilities</h3>
           <p className="text-xs text-[#475569] leading-relaxed">
             Work with advanced 4K Laparoscopic towers, therapeutic Endoscopy suites, and modern ICU infrastructure.
           </p>

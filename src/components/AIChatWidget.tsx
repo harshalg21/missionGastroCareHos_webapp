@@ -99,7 +99,7 @@ export default function AIChatWidget() {
           id: (Date.now() + 1).toString(),
           sender: 'bot',
           isEmergency: true,
-          text: '⚠️ EMERGENCY ALERT: Your symptoms may require immediate emergency medical attention. Please do not wait. Call 108 Emergency or contact our 24x7 Emergency Line (+91 99253 29142) or visit Mission Gastrocare ER immediately.',
+          text: 'EMERGENCY ALERT: Your symptoms may require immediate emergency medical attention. Please do not wait. Call 108 Emergency or contact our 24x7 Emergency Line (+91 99253 29142) or visit Mission Gastrocare ER immediately.',
           options: [
             { label: 'Call 24x7 Emergency Hotline', action: 'call_emergency' },
             { label: 'Book Immediate OPD Doctor', action: 'book_doctor' }
@@ -228,7 +228,7 @@ export default function AIChatWidget() {
           {/* Terracotta Speech Bubble in #e07a5f */}
           {showPromptBubble && (
             <div className="relative mb-2.5 animate-in fade-in slide-in-from-bottom-2 duration-300">
-              <div className="flex items-center gap-2.5 bg-[#e07a5f] hover:bg-[#d46a4e] text-white pl-4 pr-2 py-2 rounded-2xl shadow-lg transition-all hover:scale-105 group select-none">
+              <div className="flex items-center gap-2.5 bg-[#e07a5f] hover:bg-[#d46a4e] text-white pl-4 pr-2 py-2 rounded-2xl shadow-lg transition-colors group select-none">
                 <button
                   type="button"
                   onClick={() => setIsOpen(true)}
@@ -239,7 +239,7 @@ export default function AIChatWidget() {
                 <button
                   type="button"
                   onClick={handleDismissBubble}
-                  className="w-6 h-6 rounded-full bg-white/20 hover:bg-white/40 flex items-center justify-center text-white transition-all shrink-0 cursor-pointer hover:scale-110 active:scale-90"
+                  className="w-6 h-6 rounded-full bg-white/20 hover:bg-white/40 flex items-center justify-center text-white transition-colors shrink-0 cursor-pointer active:scale-90"
                   aria-label="Dismiss prompt"
                   title="Dismiss message"
                 >
@@ -255,13 +255,12 @@ export default function AIChatWidget() {
           {/* 3D Multi-Sphere Assistant Button (with Soft Emerald Gradient Background) */}
           <button
             onClick={() => setIsOpen(true)}
-            className="w-16 h-16 rounded-full bg-gradient-to-br from-[#E8F6F3] via-[#D1EBE5] to-[#BDE3DB] border-2 border-[#5EEAD4]/60 shadow-[0_10px_30px_rgba(29,94,84,0.25)] hover:shadow-[0_15px_35px_rgba(94,234,212,0.4)] flex items-center justify-center hover:scale-110 active:scale-95 transition-all relative cursor-pointer ring-4 ring-[#E8F6F3]/80"
+            className="w-16 h-16 rounded-full bg-gradient-to-br from-[#E8F6F3] via-[#D1EBE5] to-[#BDE3DB] border-2 border-[#5EEAD4]/60 shadow-lg flex items-center justify-center active:scale-95 transition-transform relative cursor-pointer ring-2 ring-[#E8F6F3]/80"
             aria-label="GastroCare Buddy"
             title="Curious about your health? Chat with GastroCare Buddy"
           >
-            {/* Active Status Pulse Ping */}
+            {/* Active Status Indicator */}
             <span className="absolute top-0 right-0 flex h-3.5 w-3.5 z-10">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
               <span className="relative inline-flex rounded-full h-3.5 w-3.5 bg-emerald-500 border-2 border-white"></span>
             </span>
 
@@ -301,7 +300,7 @@ export default function AIChatWidget() {
               <div>
                 <h3 className="text-white font-bold text-sm flex items-center gap-1.5">
                   GastroCare Buddy
-                  <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+                  <span className="w-2 h-2 rounded-full bg-emerald-400"></span>
                 </h3>
                 <p className="text-[10px] text-[#5EEAD4] font-semibold">Your Friendly Hospital &amp; Health Guide</p>
               </div>
@@ -325,7 +324,7 @@ export default function AIChatWidget() {
                 <div
                   className={`max-w-[88%] p-3.5 rounded-2xl ${
                     msg.sender === 'user'
-                      ? 'bg-[#1D5E54] text-white font-extrabold rounded-br-none shadow-md border border-[#164E43]'
+                      ? 'bg-[#1D5E54] text-white font-semibold rounded-br-none shadow-sm border border-[#164E43]'
                       : msg.isEmergency
                       ? 'bg-rose-50 border border-rose-200 text-rose-900 rounded-bl-none shadow-md font-bold'
                       : 'bg-white border border-slate-200 text-slate-800 rounded-bl-none shadow-sm'
@@ -335,8 +334,8 @@ export default function AIChatWidget() {
 
                   {/* Medical Compliance Disclaimer Tag for Bot */}
                   {msg.sender === 'bot' && !msg.isEmergency && (
-                    <span className="block mt-2 pt-2 border-t border-slate-100 text-[10px] text-slate-500 italic">
-                      ⚠️ Informational only. Does not diagnose or prescribe.
+                    <span className="block mt-2 pt-2 border-t border-slate-100 text-[10px] text-slate-500">
+                      Informational only. Does not diagnose or prescribe.
                     </span>
                   )}
                 </div>

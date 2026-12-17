@@ -9,6 +9,8 @@ import AIChatWidget from '@/components/AIChatWidget';
 import FloatingSocialDrawer from '@/components/FloatingSocialDrawer';
 import GlobalSearchModal from '@/components/GlobalSearchModal';
 import BackToTopButton from '@/components/BackToTopButton';
+import BrandPreloader from '@/components/BrandPreloader';
+import LiquidPageLoader from '@/components/LiquidPageLoader';
 
 // Eagerly loaded core entry route
 import Home from '@/pages/Home';
@@ -33,11 +35,7 @@ const Accessibility = lazy(() => import('@/pages/Accessibility'));
 const NotFound = lazy(() => import('@/pages/NotFound'));
 
 function RouteLoadingFallback() {
-  return (
-    <div className="min-h-[45vh] flex items-center justify-center py-16" aria-label="Loading page content">
-      <div className="w-8 h-8 border-3 border-[#1D5E54]/25 border-t-[#1D5E54] rounded-full animate-spin" />
-    </div>
-  );
+  return <LiquidPageLoader mode="fallback" />;
 }
 
 interface ErrorBoundaryState {
@@ -120,10 +118,12 @@ export default function App() {
   const { pathname } = useLocation();
   return (
     <div className="min-h-screen flex flex-col bg-[#BFD4D9] text-[#1E293B] antialiased">
+      <BrandPreloader />
       <ScrollToTop />
       <EmergencyBanner />
       <Navbar />
-      <main className="flex-grow">
+      <main className="flex-grow relative">
+        <LiquidPageLoader mode="transition" />
         <RouteErrorBoundary key={pathname}>
           <Suspense fallback={<RouteLoadingFallback />}>
             <Routes>

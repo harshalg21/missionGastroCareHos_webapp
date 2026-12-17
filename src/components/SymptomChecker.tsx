@@ -129,13 +129,13 @@ export default function SymptomChecker() {
                 href="tel:+919925329142"
                 className="w-full py-3 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs text-center flex items-center justify-center gap-2 transition-colors shadow-sm"
               >
-                <ShieldAlert className="w-4 h-4 animate-bounce" />
+                <ShieldAlert className="w-4 h-4" />
                 <span>Call 24x7 Emergency Line (+91 99253 29142)</span>
               </a>
             ) : (
               <Link
                 to={`/book-appointment?doctor=${encodeURIComponent(selectedSymptom.doctor)}`}
-                className="w-full py-3 rounded-xl text-white pastel-emerald-gradient font-bold text-xs text-center flex items-center justify-center gap-2 hover:opacity-95 transition-all shadow-sm"
+                className="w-full py-3 rounded-xl text-white pastel-emerald-gradient font-semibold text-xs text-center flex items-center justify-center gap-2 hover:opacity-95 transition-opacity shadow-sm"
               >
                 <span>Book Consultation for this Condition</span>
                 <ArrowRight className="w-4 h-4" />

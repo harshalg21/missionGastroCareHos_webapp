@@ -93,7 +93,7 @@ export default function About() {
             Observing that the majority of Indian families pay out-of-pocket for medical care without insurance, Dr. Mistry founded Mission Gastrocare in Vadodara with an uncompromising vision:
           </p>
           <p className="text-sm text-slate-300 leading-relaxed font-medium">
-            To build a team of formally trained, super-specialized surgeons who deliver patient-centric, gold-standard GI care at accessible, reasonable costs—bringing world-class medical treatment to every family in Gujarat and Western India.
+            To build a team of formally trained, super-specialized surgeons who deliver patient-centric, evidence-based GI care at accessible, reasonable costs—bringing tertiary medical treatment to every family in Gujarat and Western India.
           </p>
         </div>
       )
@@ -127,10 +127,10 @@ export default function About() {
         <div className="space-y-3 animate-in fade-in duration-300">
           <h4 className="text-lg font-bold text-[#4DE2D1]">Eliminating Out-of-State Patient Travel</h4>
           <p className="text-sm text-slate-200 leading-relaxed font-medium">
-            Mission Gastrocare is the realization of Dr. Jitendra Mistry&apos;s dream: to establish a world-class gastroenterology and surgical institution in Vadodara so families in Gujarat no longer face the physical and financial strain of traveling to Delhi, Mumbai, or southern metro cities.
+            Mission Gastrocare is the realization of Dr. Jitendra Mistry&apos;s dream: to establish a dedicated gastroenterology and surgical institution in Vadodara so families in Gujarat no longer face the physical and financial strain of traveling to Delhi, Mumbai, or southern metro cities.
           </p>
           <p className="text-sm text-slate-300 leading-relaxed font-medium">
-            Everything—from high-definition endoscopy, ERCP, and laparoscopic bariatric surgery to complex HPB resections, GI Oncology, and ICU monitoring—is delivered seamlessly in Vadodara under one roof.
+            Everything—from high-definition endoscopy, ERCP, and laparoscopic bariatric surgery to complex HPB resections, GI Oncology, and ICU monitoring—is delivered in Vadodara under one roof.
           </p>
         </div>
       )
@@ -193,9 +193,9 @@ export default function About() {
           <div className="w-12 h-12 rounded-2xl pastel-emerald-gradient flex items-center justify-center text-white font-bold shadow-md">
             <HeartPulse className="w-6 h-6 stroke-[2.5]" />
           </div>
-          <h2 className="text-2xl font-extrabold text-[#0F172A]">Our Mission</h2>
+          <h2 className="text-2xl font-bold text-[#0F172A]">Our Mission</h2>
           <p className="text-sm text-[#475569] leading-relaxed font-medium">
-            &quot;To develop a world-class institution with a team of formally trained, highly qualified doctors operating with the highest ethical standards—providing patient-centric, excellent quality GI care at an affordable cost to every family.&quot;
+            &quot;To develop a dedicated institution with a team of formally trained, highly qualified doctors operating with the highest ethical standards—providing patient-centric, high-quality GI care at an affordable cost to every family.&quot;
           </p>
         </div>
 
@@ -210,17 +210,12 @@ export default function About() {
         </div>
       </div>
 
-      {/* 🌟 PRESTIGIOUS CINEMATIC FOUNDER BIOPIC FEATURE: DR. JITENDRA MISTRY 🌟 */}
-      <section className="relative rounded-3xl overflow-hidden bg-gradient-to-br from-[#061815] via-[#0B2E28] to-[#164E43] text-white border-2 border-[#2E7D72]/60 shadow-2xl p-8 sm:p-12 lg:p-14 space-y-10">
-        
-        {/* Ambient Glowing Backdrop Orbs */}
-        <div className="absolute -top-32 -right-32 w-96 h-96 bg-[#3A9D8F]/20 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute -bottom-32 -left-32 w-96 h-96 bg-[#2E7D72]/30 rounded-full blur-3xl pointer-events-none" />
-
+      {/* Founder Biopic Feature: Dr. Jitendra Mistry */}
+      <section className="relative rounded-3xl overflow-hidden bg-gradient-to-br from-[#061815] via-[#0B2E28] to-[#164E43] text-white border border-[#2E7D72]/60 shadow-xl p-8 sm:p-12 lg:p-14 space-y-10">
         {/* Section Executive Header */}
         <div className="relative z-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 border-b border-white/15 pb-6">
           <div className="space-y-1">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#3A9D8F]/20 border border-[#4DE2D1]/40 text-[#4DE2D1] text-[11px] font-extrabold uppercase tracking-wider">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#3A9D8F]/20 border border-[#4DE2D1]/30 text-[#4DE2D1] text-[11px] font-semibold tracking-wide">
               <Sparkles className="w-3.5 h-3.5" />
               <span>Biographical Profile &amp; Founder&apos;s Journey</span>
             </div>
@@ -298,7 +293,7 @@ export default function About() {
             <div className="relative bg-white/10 backdrop-blur-md border-l-4 border-[#4DE2D1] p-6 rounded-r-3xl text-white space-y-2 shadow-lg">
               <Quote className="w-8 h-8 text-[#4DE2D1]/40 absolute top-3 right-4 pointer-events-none" />
               <p className="text-sm sm:text-base font-medium italic text-emerald-100 leading-relaxed">
-                &quot;Mission Gastrocare is a dream born from a simple belief: every patient in India deserves access to world-class gastrointestinal surgical care delivered by formally trained specialists, without the burden of extortionate medical bills.&quot;
+                &quot;Mission Gastrocare is a dream born from a simple belief: every patient in India deserves access to specialized gastrointestinal surgical care delivered by formally trained specialists, without the burden of extortionate medical bills.&quot;
               </p>
               <p className="text-xs font-bold text-[#4DE2D1] text-right">
                 — Dr. Jitendra Mistry, Managing Director
@@ -383,17 +378,12 @@ export default function About() {
         className="w-full py-6"
       />
 
-      {/* 🏢 MATCHING CINEMATIC HOSPITAL BUILD SHOWCASE: "A DREAM COME TRUE" 🏢 */}
-      <section className="relative rounded-3xl overflow-hidden bg-gradient-to-br from-[#061815] via-[#0B2E28] to-[#164E43] text-white border-2 border-[#2E7D72]/60 shadow-2xl p-8 sm:p-12 lg:p-14 space-y-10">
-        
-        {/* Ambient Glowing Backdrop Orbs */}
-        <div className="absolute -top-32 -left-32 w-96 h-96 bg-[#3A9D8F]/20 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute -bottom-32 -right-32 w-96 h-96 bg-[#2E7D72]/30 rounded-full blur-3xl pointer-events-none" />
-
+      {/* Hospital Build Showcase: "A Dream Come True" */}
+      <section className="relative rounded-3xl overflow-hidden bg-gradient-to-br from-[#061815] via-[#0B2E28] to-[#164E43] text-white border border-[#2E7D72]/60 shadow-xl p-8 sm:p-12 lg:p-14 space-y-10">
         {/* Section Executive Header */}
         <div className="relative z-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 border-b border-white/15 pb-6">
           <div className="space-y-1">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#3A9D8F]/20 border border-[#4DE2D1]/40 text-[#4DE2D1] text-[11px] font-extrabold uppercase tracking-wider">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#3A9D8F]/20 border border-[#4DE2D1]/30 text-[#4DE2D1] text-[11px] font-semibold tracking-wide">
               <Sparkle className="w-3.5 h-3.5" />
               <span>Institutional Excellence • A Dream Realized</span>
             </div>
@@ -471,7 +461,7 @@ export default function About() {
             <div className="relative bg-white/10 backdrop-blur-md border-l-4 border-[#4DE2D1] p-6 rounded-r-3xl text-white space-y-2 shadow-lg">
               <Quote className="w-8 h-8 text-[#4DE2D1]/40 absolute top-3 right-4 pointer-events-none" />
               <p className="text-sm sm:text-base font-medium italic text-emerald-100 leading-relaxed">
-                &quot;Quality healthcare is best provided when the practice pattern is institutional—where multidisciplinary teamwork, evidence-based protocols, and continuous clinical audits ensure every patient receives world-class treatment.&quot;
+                &quot;Quality healthcare is best provided when the practice pattern is institutional—where multidisciplinary teamwork, evidence-based protocols, and continuous clinical audits ensure every patient receives dependable, high-standard treatment.&quot;
               </p>
               <p className="text-xs font-bold text-[#4DE2D1] text-right">
                 — Institutional Practice Charter, Mission Gastrocare
@@ -538,32 +528,32 @@ export default function About() {
 
       </section>
 
-      {/* 🌟 HIGH-IMPACT INTERACTIVE FEATURE CARDS: "WHY CHOOSE MISSION GASTROCARE" 🌟 */}
+      {/* Interactive Feature Cards: "Why Choose Mission Gastrocare" */}
       <section className="space-y-10">
         <div className="text-center max-w-2xl mx-auto space-y-2">
-          <span className="text-[#1D5E54] font-extrabold text-xs uppercase tracking-wider bg-[#E1F2EE] px-3 py-1 rounded-full border border-[#BDE3DB]">
+          <span className="text-[#1D5E54] font-semibold text-xs tracking-wide bg-[#E1F2EE] px-3 py-1 rounded-full border border-[#BDE3DB]">
             Institutional Pillars
           </span>
-          <h2 className="text-3xl font-extrabold text-[#0F172A]">Why Choose Mission Gastrocare</h2>
+          <h2 className="text-3xl font-bold text-[#0F172A]">Why Choose Mission Gastrocare</h2>
           <p className="text-xs text-[#475569] font-medium">
-            We hold ourselves to the highest global standards of clinical excellence, surgical safety, and patient satisfaction.
+            We hold ourselves to strict clinical standards of surgical safety, ethical practice, and patient satisfaction.
           </p>
         </div>
         
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
           
           {/* Feature Card 1: NABH */}
-          <div className="bg-white border-2 border-[#A9C3C9] p-8 rounded-3xl space-y-5 shadow-md hover:shadow-2xl hover:border-[#2E7D72] hover:-translate-y-2 transition-all duration-300 group relative overflow-hidden flex flex-col justify-between">
+          <div className="bg-white border border-[#A9C3C9] p-8 rounded-3xl space-y-5 shadow-md hover:shadow-xl hover:border-[#2E7D72] transition-[border-color,box-shadow] duration-300 group relative overflow-hidden flex flex-col justify-between">
             <div className="space-y-4">
-              <div className="w-14 h-14 rounded-2xl pastel-emerald-gradient flex items-center justify-center text-white font-bold shadow-md group-hover:scale-110 transition-transform">
-                <CheckCircle2 className="w-7 h-7 stroke-[2.5]" />
+              <div className="w-14 h-14 rounded-2xl pastel-emerald-gradient flex items-center justify-center text-white font-bold shadow-sm">
+                <CheckCircle2 className="w-7 h-7 stroke-[2]" />
               </div>
 
               <div className="space-y-1.5">
-                <span className="text-[10px] font-extrabold text-[#1D5E54] uppercase tracking-wider bg-[#E1F2EE] px-2.5 py-1 rounded-md border border-[#BDE3DB]">
+                <span className="text-[11px] font-semibold text-[#1D5E54] bg-[#E1F2EE] px-2.5 py-1 rounded-md border border-[#BDE3DB]">
                   NABH Compliant
                 </span>
-                <h3 className="font-extrabold text-[#0F172A] text-xl pt-1 group-hover:text-[#164E43] transition-colors">
+                <h3 className="font-bold text-[#0F172A] text-xl pt-1 group-hover:text-[#164E43] transition-colors">
                   NABH Accredited Safety
                 </h3>
                 <p className="text-xs text-[#475569] leading-relaxed font-medium">
@@ -579,17 +569,17 @@ export default function About() {
           </div>
 
           {/* Feature Card 2: Multidisciplinary */}
-          <div className="bg-white border-2 border-[#A9C3C9] p-8 rounded-3xl space-y-5 shadow-md hover:shadow-2xl hover:border-[#2E7D72] hover:-translate-y-2 transition-all duration-300 group relative overflow-hidden flex flex-col justify-between">
+          <div className="bg-white border border-[#A9C3C9] p-8 rounded-3xl space-y-5 shadow-md hover:shadow-xl hover:border-[#2E7D72] transition-[border-color,box-shadow] duration-300 group relative overflow-hidden flex flex-col justify-between">
             <div className="space-y-4">
-              <div className="w-14 h-14 rounded-2xl bg-[#1D5E54] flex items-center justify-center text-white font-bold shadow-md group-hover:scale-110 transition-transform">
-                <Users className="w-7 h-7 stroke-[2.5]" />
+              <div className="w-14 h-14 rounded-2xl bg-[#1D5E54] flex items-center justify-center text-white font-bold shadow-sm">
+                <Users className="w-7 h-7 stroke-[2]" />
               </div>
 
               <div className="space-y-1.5">
-                <span className="text-[10px] font-extrabold text-[#1D5E54] uppercase tracking-wider bg-[#E1F2EE] px-2.5 py-1 rounded-md border border-[#BDE3DB]">
+                <span className="text-[11px] font-semibold text-[#1D5E54] bg-[#E1F2EE] px-2.5 py-1 rounded-md border border-[#BDE3DB]">
                   Tumor Board Panel
                 </span>
-                <h3 className="font-extrabold text-[#0F172A] text-xl pt-1 group-hover:text-[#164E43] transition-colors">
+                <h3 className="font-bold text-[#0F172A] text-xl pt-1 group-hover:text-[#164E43] transition-colors">
                   Multidisciplinary Faculty
                 </h3>
                 <p className="text-xs text-[#475569] leading-relaxed font-medium">
@@ -605,17 +595,17 @@ export default function About() {
           </div>
 
           {/* Feature Card 3: 24x7 Emergency */}
-          <div className="bg-white border-2 border-[#A9C3C9] p-8 rounded-3xl space-y-5 shadow-md hover:shadow-2xl hover:border-[#2E7D72] hover:-translate-y-2 transition-all duration-300 group relative overflow-hidden flex flex-col justify-between">
+          <div className="bg-white border border-[#A9C3C9] p-8 rounded-3xl space-y-5 shadow-md hover:shadow-xl hover:border-[#2E7D72] transition-[border-color,box-shadow] duration-300 group relative overflow-hidden flex flex-col justify-between">
             <div className="space-y-4">
-              <div className="w-14 h-14 rounded-2xl bg-[#C94A4A] flex items-center justify-center text-white font-bold shadow-md group-hover:scale-110 transition-transform">
-                <ShieldCheck className="w-7 h-7 stroke-[2.5]" />
+              <div className="w-14 h-14 rounded-2xl bg-[#C94A4A] flex items-center justify-center text-white font-bold shadow-sm">
+                <ShieldCheck className="w-7 h-7 stroke-[2]" />
               </div>
 
               <div className="space-y-1.5">
-                <span className="text-[10px] font-extrabold text-[#C94A4A] uppercase tracking-wider bg-[#FDF2F2] px-2.5 py-1 rounded-md border border-[#F8C4C4]">
+                <span className="text-[11px] font-semibold text-[#C94A4A] bg-[#FDF2F2] px-2.5 py-1 rounded-md border border-[#F8C4C4]">
                   24x7 Trauma &amp; ICU
                 </span>
-                <h3 className="font-extrabold text-[#0F172A] text-xl pt-1 group-hover:text-[#C94A4A] transition-colors">
+                <h3 className="font-bold text-[#0F172A] text-xl pt-1 group-hover:text-[#C94A4A] transition-colors">
                   24x7 Acute Emergency
                 </h3>
                 <p className="text-xs text-[#475569] leading-relaxed font-medium">

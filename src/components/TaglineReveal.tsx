@@ -78,13 +78,9 @@ export default function TaglineReveal() {
             <div
               onMouseMove={handleMouseMove}
               onMouseLeave={handleMouseLeave}
-              className="bg-gradient-to-br from-[#164E43] via-[#1D5E54] to-[#2E7D72] text-white rounded-3xl p-8 sm:p-12 shadow-2xl border border-white/20 relative overflow-hidden backdrop-blur-md group/tagline cursor-default"
+              className="bg-gradient-to-br from-[#164E43] via-[#1D5E54] to-[#2E7D72] text-white rounded-3xl p-8 sm:p-12 shadow-xl border border-white/15 relative overflow-hidden group/tagline cursor-default"
             >
-        {/* Subtle decorative background glow */}
-        <div className="absolute top-0 right-0 w-96 h-96 bg-white/5 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute bottom-0 left-0 w-80 h-80 bg-emerald-400/10 rounded-full blur-2xl pointer-events-none" />
-
-        {/* 🌟 Interactive Signature Bioluminescent Spotlight Following Cursor 🌟 */}
+        {/* Interactive Signature Spotlight Following Cursor */}
         <div 
           className="absolute inset-0 pointer-events-none transition-all duration-300 ease-out"
           style={{
@@ -96,8 +92,8 @@ export default function TaglineReveal() {
 
         <div className="relative z-10 max-w-4xl space-y-6">
           {/* Eyebrow kicker with Em-Dash Rule */}
-          <div className="flex items-center gap-2.5 text-xs font-bold uppercase tracking-[0.2em] text-emerald-200">
-            <span className="w-6 h-[2px] bg-emerald-400 shrink-0" />
+          <div className="flex items-center gap-2.5 text-xs font-semibold tracking-wide text-emerald-200">
+            <span className="w-6 h-0.5 bg-emerald-400 shrink-0" />
             <ShieldCheck className="w-4 h-4 text-emerald-300" />
             <span>NABH Clinical Quality Philosophy</span>
           </div>

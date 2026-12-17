@@ -23,7 +23,7 @@ export default function ServiceCard({ id, title, category, description, procedur
   return (
     <div 
       id={id} 
-      className="relative rounded-3xl overflow-hidden border border-[#A9C3C9] hover:border-[#2E7D72] shadow-md hover:shadow-2xl transition-all duration-500 card-hover-effect flex flex-col justify-between group hover:-translate-y-1 min-h-[450px] bg-[#0F172A]"
+      className="relative rounded-3xl overflow-hidden border border-[#A9C3C9] hover:border-[#2E7D72] shadow-md hover:shadow-xl transition-[border-color,box-shadow] duration-300 flex flex-col justify-between group min-h-[450px] bg-[#0F172A]"
     >
       {/* Background Image Container */}
       <div className="absolute inset-0 z-0 overflow-hidden bg-[#0F172A]">
@@ -31,7 +31,7 @@ export default function ServiceCard({ id, title, category, description, procedur
         <img 
           src={bgImage} 
           alt={title} 
-          className="w-full h-full object-cover opacity-85 group-hover:opacity-20 group-hover:scale-110 transition-all duration-500 ease-out"
+          className="w-full h-full object-cover opacity-85 group-hover:opacity-20 transition-opacity duration-300 ease-out"
           onError={(e) => {
             (e.target as HTMLElement).style.display = 'none';
           }}
@@ -48,16 +48,16 @@ export default function ServiceCard({ id, title, category, description, procedur
           
           {/* Icon & Category Header */}
           <div className="flex items-center justify-between gap-2 border-b border-white/20 pb-3.5">
-            <div className="w-12 h-12 rounded-2xl bg-[#3A9D8F] border border-emerald-400/40 flex items-center justify-center text-white shadow-md group-hover:scale-110 group-hover:bg-[#2E7D72] transition-all duration-300 shrink-0">
+            <div className="w-12 h-12 rounded-2xl bg-[#3A9D8F] border border-emerald-400/40 flex items-center justify-center text-white shadow-sm group-hover:bg-[#2E7D72] transition-colors duration-200 shrink-0">
               {icon}
             </div>
-            <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#1D5E54] bg-[#E1F2EE]/95 backdrop-blur-md px-3 py-1.5 rounded-full border border-[#BDE3DB] shrink-0 shadow-md">
+            <span className="text-[11px] font-semibold tracking-wide text-[#1D5E54] bg-[#E1F2EE]/95 px-3 py-1 rounded-full border border-[#BDE3DB] shrink-0">
               {category}
             </span>
           </div>
 
-          {/* Card Title - Always Crisp with Drop Shadow */}
-          <h3 className="text-lg sm:text-xl font-extrabold text-white group-hover:text-[#BDE3DB] transition-colors leading-snug drop-shadow-md">
+          {/* Card Title */}
+          <h3 className="text-lg sm:text-xl font-bold text-white group-hover:text-[#BDE3DB] transition-colors leading-snug">
             {title}
           </h3>
 

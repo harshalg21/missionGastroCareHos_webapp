@@ -121,7 +121,7 @@ export default function QRCodeModal({ variant = 'default' }: QRCodeModalProps) {
                 {copied ? (
                   <>
                     <Check className="w-4 h-4 text-white" />
-                    <span>Website Link Copied!</span>
+                    <span>Website Link Copied</span>
                   </>
                 ) : (
                   <>

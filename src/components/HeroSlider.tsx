@@ -308,12 +308,7 @@ export default function HeroSlider() {
       onMouseLeave={handleHeroMouseLeave}
       className="relative bg-gradient-to-b from-[#CADBE0] via-[#BFD4D9] to-[#BFD4D9] text-[#1E293B] overflow-hidden pt-12 lg:pt-16 pb-8 lg:pb-10 group/hero"
     >
-      
-      {/* Dynamic Ambient Glowing Orbs */}
-      <div className="absolute -top-20 -left-20 w-96 h-96 bg-[#2E7D72]/20 rounded-full blur-3xl pointer-events-none animate-pulse"></div>
-      <div className="absolute -bottom-20 -right-20 w-96 h-96 bg-[#3A9D8F]/20 rounded-full blur-3xl pointer-events-none"></div>
-
-      {/* 🌟 Interactive Signature Emerald-Teal Cursor-Following Ambient Gradient Backdrop 🌟 */}
+      {/* Interactive Signature Emerald-Teal Cursor-Following Ambient Backdrop */}
       <div 
         className="absolute inset-0 pointer-events-none transition-all duration-300 ease-out"
         style={{
@@ -330,8 +325,8 @@ export default function HeroSlider() {
           <div className="lg:col-span-7 flex flex-col justify-center gap-6 py-2">
             <div className="space-y-4">
               {/* Editorial Kicker / Eyebrow with Em-Dash Rule */}
-              <div className="flex items-center gap-2.5 text-xs font-bold uppercase tracking-[0.18em] text-[#164E43]">
-                <span className="w-6 h-[2px] bg-[#1D5E54] shrink-0" />
+              <div className="flex items-center gap-2.5 text-xs font-semibold tracking-wide text-[#164E43]">
+                <span className="w-6 h-0.5 bg-[#1D5E54] shrink-0" />
                 <span>Center of Clinical Excellence &amp; GI Surgery</span>
               </div>
 
@@ -564,8 +559,8 @@ export default function HeroSlider() {
         {/* Open Architectural Trust Metrics (Box-free, Spectrum-inspired) */}
         <div className="mt-16 pt-10 pb-2 border-t border-[#1D5E54]/15">
           <div className="grid grid-cols-2 md:grid-cols-4 divide-y md:divide-y-0 md:divide-x divide-[#1D5E54]/15">
-            <div className="group px-5 py-4 md:py-1 text-center transition-transform duration-200 hover:-translate-y-0.5">
-              <div className="mx-auto mb-2.5 w-5 h-0.5 rounded-full bg-[#2E7D72]/40 group-hover:w-8 group-hover:bg-[#1D5E54] transition-all" />
+            <div className="group px-5 py-4 md:py-1 text-center">
+              <div className="mx-auto mb-2.5 w-5 h-0.5 rounded-full bg-[#2E7D72]/40 group-hover:bg-[#1D5E54] transition-colors" />
               <div className="text-3xl sm:text-4xl font-black tracking-tight text-[#164E43] tabular-nums">
                 20,000+
               </div>
@@ -573,8 +568,8 @@ export default function HeroSlider() {
               <p className="text-[11px] text-[#475569]/80 mt-0.5">Laparoscopic &amp; HPB</p>
             </div>
 
-            <div className="group px-5 py-4 md:py-1 text-center transition-transform duration-200 hover:-translate-y-0.5">
-              <div className="mx-auto mb-2.5 w-5 h-0.5 rounded-full bg-[#2E7D72]/40 group-hover:w-8 group-hover:bg-[#1D5E54] transition-all" />
+            <div className="group px-5 py-4 md:py-1 text-center">
+              <div className="mx-auto mb-2.5 w-5 h-0.5 rounded-full bg-[#2E7D72]/40 group-hover:bg-[#1D5E54] transition-colors" />
               <div className="text-3xl sm:text-4xl font-black tracking-tight text-[#164E43] tabular-nums">
                 15+ Yrs
               </div>
@@ -582,8 +577,8 @@ export default function HeroSlider() {
               <p className="text-[11px] text-[#475569]/80 mt-0.5">Vadodara &amp; Gujarat</p>
             </div>
 
-            <div className="group px-5 py-4 md:py-1 text-center transition-transform duration-200 hover:-translate-y-0.5">
-              <div className="mx-auto mb-2.5 w-5 h-0.5 rounded-full bg-amber-500/50 group-hover:w-8 group-hover:bg-amber-500 transition-all" />
+            <div className="group px-5 py-4 md:py-1 text-center">
+              <div className="mx-auto mb-2.5 w-5 h-0.5 rounded-full bg-amber-500/50 group-hover:bg-amber-500 transition-colors" />
               <div className="text-3xl sm:text-4xl font-black tracking-tight text-[#164E43] tabular-nums">
                 4.8<span className="text-amber-500">★</span>
               </div>
@@ -591,8 +586,8 @@ export default function HeroSlider() {
               <p className="text-[11px] text-[#475569]/80 mt-0.5">500+ Patient Reviews</p>
             </div>
 
-            <div className="group px-5 py-4 md:py-1 text-center transition-transform duration-200 hover:-translate-y-0.5">
-              <div className="mx-auto mb-2.5 w-5 h-0.5 rounded-full bg-[#2E7D72]/40 group-hover:w-8 group-hover:bg-[#1D5E54] transition-all" />
+            <div className="group px-5 py-4 md:py-1 text-center">
+              <div className="mx-auto mb-2.5 w-5 h-0.5 rounded-full bg-[#2E7D72]/40 group-hover:bg-[#1D5E54] transition-colors" />
               <div className="text-3xl sm:text-4xl font-black tracking-tight text-[#164E43] tabular-nums">
                 24×7
               </div>

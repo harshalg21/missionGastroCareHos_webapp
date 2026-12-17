@@ -169,15 +169,15 @@ export default function Home() {
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
         <div className="flex flex-col md:flex-row items-start md:items-end justify-between gap-4 border-b border-[#A9C3C9] pb-6">
           <div>
-            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.16em] text-[#1D5E54] mb-1">
-              <span className="w-5 h-[1.5px] bg-[#1D5E54] shrink-0" />
+            <div className="flex items-center gap-2 text-xs font-semibold tracking-wide text-[#1D5E54] mb-1">
+              <span className="w-5 h-0.5 bg-[#1D5E54] shrink-0" />
               <span>Super-Specialty Excellence</span>
             </div>
-            <h2 className="text-3xl sm:text-4xl font-extrabold text-[#0F172A] tracking-tight">
+            <h2 className="text-3xl sm:text-4xl font-bold text-[#0F172A] tracking-tight">
               Comprehensive <span className="font-serif italic font-normal text-[#164E43]">Gastrointestinal</span> Services<span className="text-[#2E7D72]">.</span>
             </h2>
             <p className="text-xs text-[#475569] mt-1 max-w-2xl font-medium">
-              From advanced therapeutic ERCP to laparoscopic cancer resections, Mission Gastrocare provides state-of-the-art digestive healthcare in Vadodara.
+              From advanced therapeutic ERCP to laparoscopic cancer resections, Mission Gastrocare provides specialized digestive healthcare in Vadodara.
             </p>
           </div>
           <Link
@@ -231,11 +231,11 @@ export default function Home() {
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
         <div className="flex flex-col md:flex-row items-start md:items-end justify-between gap-4 border-b border-[#A9C3C9] pb-6">
           <div>
-            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.16em] text-[#1D5E54] mb-1">
-              <span className="w-5 h-[1.5px] bg-[#1D5E54] shrink-0" />
-              <span>State-of-the-Art Infrastructure</span>
+            <div className="flex items-center gap-2 text-xs font-semibold tracking-wide text-[#1D5E54] mb-1">
+              <span className="w-5 h-0.5 bg-[#1D5E54] shrink-0" />
+              <span>Clinical Infrastructure</span>
             </div>
-            <h2 className="text-3xl sm:text-4xl font-extrabold text-[#0F172A] tracking-tight">
+            <h2 className="text-3xl sm:text-4xl font-bold text-[#0F172A] tracking-tight">
               Built for <span className="font-serif italic font-normal text-[#164E43]">High-Complexity</span> GI Procedures<span className="text-[#2E7D72]">.</span>
             </h2>
             <p className="text-xs text-[#475569] mt-1 max-w-2xl font-medium">

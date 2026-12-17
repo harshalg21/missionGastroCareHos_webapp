@@ -86,20 +86,8 @@ export default function Navbar() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [servicesOpen, setServicesOpen] = useState(false);
   const [mediaOpen, setMediaOpen] = useState(false);
-  const [ripples, setRipples] = useState<{ id: number; x: number; y: number }[]>([]);
   const location = useLocation();
   const pathname = location.pathname;
-
-  const createRipple = (e: React.MouseEvent<HTMLAnchorElement>) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    const x = e.clientX - rect.left;
-    const y = e.clientY - rect.top;
-    const id = Date.now();
-    setRipples((prev) => [...prev, { id, x, y }]);
-    setTimeout(() => {
-      setRipples((prev) => prev.filter((r) => r.id !== id));
-    }, 650);
-  };
 
   useEffect(() => {
     const handleScroll = () => {
@@ -123,7 +111,7 @@ export default function Navbar() {
             <img 
               src="/mgc-logo-icon.png" 
               alt="Mission Gastrocare Official Emblem" 
-              className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl shadow-md group-hover:scale-105 transition-transform shrink-0 object-contain bg-white p-0.5 border border-white/20"
+              className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl shadow-md shrink-0 object-contain bg-white p-0.5 border border-white/20"
             />
             <div className="flex flex-col min-w-0">
               <span className="font-extrabold text-base sm:text-lg xl:text-xl tracking-tight text-white group-hover:text-teal-300 transition-colors leading-tight whitespace-nowrap truncate">
@@ -335,27 +323,9 @@ export default function Navbar() {
           <div className="hidden lg:flex items-center shrink-0">
             <Link
               to="/book-appointment"
-              onClick={createRipple}
-              className="relative overflow-hidden group/cta flex items-center gap-2 px-5 xl:px-6 py-2.5 rounded-full font-bold text-xs xl:text-sm text-white bg-gradient-to-r from-[#FF5E5B] to-[#FF4545] transition-all duration-300 shadow-[0_4px_22px_rgba(255,94,91,0.45)] hover:shadow-[0_6px_28px_rgba(255,94,91,0.65)] hover:scale-105 active:scale-95 whitespace-nowrap shrink-0"
+              className="relative overflow-hidden group/cta flex items-center gap-2 px-5 xl:px-6 py-2.5 rounded-full font-semibold text-xs xl:text-sm text-white bg-[#FF4D4D] hover:bg-[#E63E3E] transition-colors duration-200 shadow-md active:scale-95 whitespace-nowrap shrink-0"
             >
-              {/* Complementing Hover Sheen Shimmer Reflection */}
-              <span className="absolute inset-0 w-full h-full bg-gradient-to-r from-transparent via-white/30 to-transparent -translate-x-full group-hover/cta:translate-x-full duration-1000 transition-transform pointer-events-none" />
-
-              {/* Interactive Click Ripple Waves */}
-              {ripples.map((ripple) => (
-                <span
-                  key={ripple.id}
-                  className="absolute rounded-full bg-white/40 pointer-events-none animate-ping"
-                  style={{
-                    left: ripple.x - 12,
-                    top: ripple.y - 12,
-                    width: 24,
-                    height: 24,
-                  }}
-                />
-              ))}
-
-              <Calendar className="w-4 h-4 stroke-[2.5] transition-transform duration-300 group-hover/cta:rotate-6 group-hover/cta:scale-110 relative z-10 shrink-0" />
+              <Calendar className="w-4 h-4 stroke-[2] relative z-10 shrink-0" />
               <span className="relative z-10 tracking-wide whitespace-nowrap">Book Appointment</span>
             </Link>
           </div>

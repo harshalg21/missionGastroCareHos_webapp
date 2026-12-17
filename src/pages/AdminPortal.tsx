@@ -1334,7 +1334,7 @@ export default function AdminPortal() {
 
     const updated = [newArticle, ...articles];
     setArticles(updated);
-    setPublishSuccess(`🎉 Post published successfully to Website Blog ${postToFB ? '& Official Facebook Page!' : '!'}`);
+    setPublishSuccess(`Post published to Website Blog${postToFB ? ' and Official Facebook Page' : ''}.`);
     if (postToFB) {
       setPreviewFBArticle(newArticle);
     }
@@ -1358,7 +1358,7 @@ export default function AdminPortal() {
       setCustomCategory('CUSTOM');
       setCustomCategoryInput(art.category);
     }
-    setPublishSuccess(`✏️ Currently modifying "${art.title}". Make your edits below and click "Update & Save Article".`);
+    setPublishSuccess(`Currently modifying "${art.title}". Make your edits below and click "Update & Save Article".`);
     window.scrollTo({ top: 100, behavior: 'smooth' });
   };
 
@@ -1375,7 +1375,7 @@ export default function AdminPortal() {
     if (window.confirm(`Are you sure you want to delete "${title}"? This will remove it from the website.`)) {
       const updated = articles.filter(a => a.id !== id);
       setArticles(updated);
-      setPublishSuccess(`🗑️ Article "${title}" deleted successfully.`);
+      setPublishSuccess(`Article "${title}" deleted.`);
       if (editingArticleId === id) {
         handleCancelEdit();
       }
@@ -1405,7 +1405,7 @@ export default function AdminPortal() {
         return art;
       });
       setArticles(updated);
-      setPublishSuccess(`🎉 Article "${customTitle}" updated live on Website Blog!`);
+      setPublishSuccess(`Article "${customTitle}" updated live on Website Blog.`);
       setEditingArticleId(null);
       setCustomTitle('');
       setCustomContent('');
@@ -1430,7 +1430,7 @@ export default function AdminPortal() {
 
     const updated = [newArticle, ...articles];
     setArticles(updated);
-    setPublishSuccess(`🎉 Custom Article & Newsletter Digest published live to Website Blog ${postToFB ? '& Official Facebook Page!' : '!'}`);
+    setPublishSuccess(`Custom Article & Newsletter Digest published to Website Blog${postToFB ? ' and Official Facebook Page' : ''}.`);
     if (postToFB) {
       setPreviewFBArticle(newArticle);
     }
@@ -1442,22 +1442,16 @@ export default function AdminPortal() {
 
   if (!isAuthenticated) {
     return (
-      <div className="min-h-screen relative overflow-hidden bg-[radial-gradient(ellipse_at_top,_#0E4D45_0%,_#062522_48%,_#020D0C_100%)] text-white flex flex-col items-center justify-between px-4 py-10">
-        {/* Atmospheric Radial Glow Halo */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[520px] h-[520px] rounded-full bg-gradient-to-b from-[#2DD4BF]/20 via-[#10B981]/10 to-transparent blur-3xl"
-        />
-
+      <div className="min-h-screen relative overflow-hidden bg-[#062522] text-white flex flex-col items-center justify-between px-4 py-10">
         {/* Top Brand Crest */}
         <div className="relative z-10 text-center space-y-2 pt-2">
-          <div className="w-14 h-14 mx-auto rounded-2xl bg-white/10 backdrop-blur-md border border-white/25 flex items-center justify-center shadow-lg">
+          <div className="w-14 h-14 mx-auto rounded-2xl bg-white/10 border border-white/20 flex items-center justify-center shadow-lg">
             <img src="/mgc-logo-icon.png" alt="Mission Gastrocare" className="w-9 h-9 object-contain" />
           </div>
-          <p className="text-[11px] font-bold uppercase tracking-[0.25em] text-emerald-200/80 pt-1">
-            Welcome Back To
+          <p className="text-xs font-medium text-emerald-200/80 pt-1">
+            Staff Portal
           </p>
-          <h1 className="text-3xl sm:text-4xl font-black tracking-tight text-white">
+          <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-white">
             MISSION <span className="text-[#5EEAD4]">GASTROCARE</span>
           </h1>
           <p className="text-xs text-emerald-100/75 max-w-sm mx-auto">
@@ -1467,7 +1461,7 @@ export default function AdminPortal() {
 
         {/* Centered Frosted Glass Login Card */}
         <div className="relative z-10 w-full max-w-md my-8">
-          <div className="bg-white/10 backdrop-blur-xl border border-white/25 rounded-3xl p-7 sm:p-8 shadow-2xl space-y-5">
+          <div className="bg-white/10 border border-white/20 rounded-3xl p-7 sm:p-8 shadow-xl space-y-5">
             <form onSubmit={handleLogin} className="space-y-4">
               <div>
                 <label htmlFor="admin-login-email" className="sr-only">Account Email / Username</label>
@@ -2877,7 +2871,7 @@ export default function AdminPortal() {
                         ) : (
                           <>
                             <Sparkles className="w-3.5 h-3.5" />
-                            <span>Create Drafts 🪄</span>
+                            <span>Create Drafts</span>
                           </>
                         )}
                       </button>
@@ -3027,10 +3021,10 @@ export default function AdminPortal() {
                       <Send className="w-4 h-4" />
                       <span>
                         {editingArticleId
-                          ? 'Update & Save Article ✏️'
+                          ? 'Update & Save Article'
                           : broadcastNewsletter
-                            ? 'Publish Article & Save Newsletter Draft 🚀'
-                            : 'Publish Article 🚀'}
+                            ? 'Publish Article & Save Newsletter Draft'
+                            : 'Publish Article'}
                       </span>
                     </button>
                   </div>
@@ -3140,10 +3134,10 @@ export default function AdminPortal() {
                   {/* Dual Publish Button */}
                   <button
                     onClick={handlePublish}
-                    className="w-full bg-[#10B981] hover:bg-[#059669] text-slate-950 font-black py-3.5 rounded-xl transition-all shadow-xl text-sm flex items-center justify-center gap-2"
+                    className="w-full bg-[#10B981] hover:bg-[#059669] text-slate-950 font-semibold py-3.5 rounded-xl transition-colors shadow-sm text-sm flex items-center justify-center gap-2"
                   >
                     <Send className="w-4 h-4" />
-                    <span>Publish to Website Blog &amp; Facebook Page 🚀</span>
+                    <span>Publish to Website Blog &amp; Facebook Page</span>
                   </button>
                 </div>
               )}
@@ -3630,7 +3624,7 @@ export default function AdminPortal() {
                         <span className="w-3.5 h-3.5 rounded-full bg-blue-500 text-white flex items-center justify-center text-[8px] font-black">✓</span>
                       </div>
                       <p className="text-[11px] text-slate-500 font-medium mt-0.5">
-                        Just now • 🌍 Official Hospital Page
+                        Just now • Official Hospital Page
                       </p>
                     </div>
                   </div>
@@ -3640,7 +3634,7 @@ export default function AdminPortal() {
                 <p className="text-xs text-slate-800 leading-relaxed font-normal whitespace-pre-line">
                   {previewFBArticle.summary}
                   {"\n\n"}
-                  🩺 <span className="font-semibold">By {previewFBArticle.author}</span>
+                  <span className="font-semibold">By {previewFBArticle.author}</span>
                   {"\n"}
                   #MissionGastrocare #{previewFBArticle.category.replace(/\s+/g, '')} #DrJitendraMistry #Vadodara #GIHealth
                 </p>
@@ -3663,17 +3657,17 @@ export default function AdminPortal() {
                 </div>
 
                 {/* Facebook Action Bar */}
-                <div className="pt-2 border-t border-slate-200 flex items-center justify-between text-xs text-slate-600 font-bold px-2">
-                  <span className="hover:text-blue-600 cursor-pointer flex items-center gap-1">👍 Like</span>
-                  <span className="hover:text-blue-600 cursor-pointer flex items-center gap-1">💬 Comment</span>
-                  <span className="hover:text-blue-600 cursor-pointer flex items-center gap-1">↪️ Share</span>
+                <div className="pt-2 border-t border-slate-200 flex items-center justify-between text-xs text-slate-600 font-semibold px-2">
+                  <span className="hover:text-blue-600 cursor-pointer flex items-center gap-1">Like</span>
+                  <span className="hover:text-blue-600 cursor-pointer flex items-center gap-1">Comment</span>
+                  <span className="hover:text-blue-600 cursor-pointer flex items-center gap-1">Share</span>
                 </div>
               </div>
 
               <div className="flex flex-col sm:flex-row items-center justify-between gap-3 text-xs bg-slate-950 p-4 rounded-2xl border border-slate-800">
                 <div className="space-y-0.5 text-left">
-                  <div className="text-emerald-400 font-bold flex items-center gap-1.5">
-                    <span>✅ Meta Graph API Sandbox Preview</span>
+                  <div className="text-emerald-400 font-semibold flex items-center gap-1.5">
+                    <span>Meta Graph API Sandbox Preview</span>
                   </div>
                   <p className="text-[11px] text-slate-400">
                     Cross-posting active for <code className="text-emerald-300">facebook.com/missiongastrocare</code>
@@ -3688,12 +3682,12 @@ export default function AdminPortal() {
                     onClick={() => {
                       const text = `${previewFBArticle.title}\n\n${previewFBArticle.summary}\n\nBy ${previewFBArticle.author}\n#MissionGastrocare #${previewFBArticle.category.replace(/\s+/g, '')}`;
                       navigator.clipboard.writeText(text);
-                      alert('📋 Post caption copied to clipboard! Opening Official Hospital Facebook Page...');
+                      alert('Post caption copied to clipboard. Opening Official Hospital Facebook Page.');
                     }}
-                    className="w-full sm:w-auto bg-blue-600 hover:bg-blue-500 text-white font-extrabold px-4 py-2 rounded-xl text-xs flex items-center justify-center gap-1.5 transition-all shadow-md"
+                    className="w-full sm:w-auto bg-blue-600 hover:bg-blue-500 text-white font-semibold px-4 py-2 rounded-xl text-xs flex items-center justify-center gap-1.5 transition-colors shadow-sm"
                   >
                     <Facebook className="w-3.5 h-3.5 fill-current" />
-                    <span>Copy &amp; Open Facebook 🚀</span>
+                    <span>Copy &amp; Open Facebook</span>
                   </a>
 
                   <button

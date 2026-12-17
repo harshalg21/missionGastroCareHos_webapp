@@ -100,7 +100,7 @@ const mediaArticles = [
     title: "Advanced 4K Laparoscopic & Endoscopy Suite Inaugurated",
     source: "Medical Times Gujarat",
     date: "November 10, 2025",
-    summary: "Mission Gastrocare expands its surgical capacity with state-of-the-art 4K Ultra-HD endoscopic towers and dedicated day-care procedure rooms.",
+    summary: "Mission Gastrocare expands its surgical capacity with 4K Ultra-HD endoscopic towers and dedicated day-care procedure rooms.",
     category: "Infrastructure Expansion"
   }
 ];
@@ -127,7 +127,7 @@ export const SCRAPED_GALLERY_IMAGES: CategorizedGalleryImage[] = [
     id: "gal-2",
     title: "Advanced Surgical ICU & Critical Care",
     category: "Infrastructure",
-    desc: "State-of-the-art 24x7 Surgical ICU with multi-para monitors, mechanical ventilators & continuous intensivist care.",
+    desc: "Dedicated 24x7 Surgical ICU with multi-para monitors, mechanical ventilators & continuous intensivist care.",
     url: "https://www.missiongastrocare.com/admin/image/upload/gallery/image/37140.icu_.jpg",
     tags: ["icu", "intensive care", "ventilator", "emergency", "infrastructure", "critical care"]
   },
@@ -584,7 +584,7 @@ export default function Media() {
             Patient Health Guides, News &amp; Hospital Gallery
           </h1>
           <p className="text-emerald-100 text-sm sm:text-base leading-relaxed">
-            Explore digestive health advisories by Dr. Jitendra Mistry, medical breakthroughs, newspaper features, and state-of-the-art surgical infrastructure at Mission Gastrocare.
+            Explore digestive health advisories by Dr. Jitendra Mistry, medical breakthroughs, newspaper features, and surgical infrastructure at Mission Gastrocare.
           </p>
         </div>
       </div>

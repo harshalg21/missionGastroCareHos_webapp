@@ -136,10 +136,10 @@ export default function Facilities() {
       
       {/* Header Banner */}
       <div className="text-center max-w-3xl mx-auto space-y-4">
-        <span className="text-[#1D5E54] font-extrabold text-xs uppercase tracking-wider bg-[#E1F2EE] px-3 py-1 rounded-full border border-[#BDE3DB]">
-          World-Class Medical Infrastructure
+        <span className="text-[#1D5E54] font-semibold text-xs tracking-wide bg-[#E1F2EE] px-3 py-1 rounded-full border border-[#BDE3DB]">
+          Tertiary GI Infrastructure
         </span>
-        <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-[#0F172A]">
+        <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-[#0F172A]">
           Hospital Facilities &amp; In-Patient Infrastructure
         </h1>
         <p className="text-sm sm:text-base text-[#334155] leading-relaxed font-medium">
@@ -231,7 +231,7 @@ export default function Facilities() {
       {/* CTA Box */}
       <div className="bg-white border border-[#A9C3C9] p-8 rounded-3xl text-center space-y-4 shadow-md">
         <h3 className="text-xl font-extrabold text-[#0F172A]">Schedule a Visit or OPD Consultation</h3>
-        <p className="text-xs text-[#475569] font-medium">Experience world-class GI care in Vadodara, Gujarat.</p>
+        <p className="text-xs text-[#475569] font-medium">Experience specialized GI care in Vadodara, Gujarat.</p>
         <div className="flex justify-center gap-4 pt-2">
           <Link to="/book-appointment" className="px-6 py-3 rounded-xl text-white pastel-emerald-gradient font-bold text-xs shadow-md">
             Book Appointment Now

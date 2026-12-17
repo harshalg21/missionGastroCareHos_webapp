@@ -8,9 +8,9 @@ export default function EmergencyBanner() {
       <div className="max-w-[1560px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-12 flex flex-col md:flex-row items-center justify-between gap-2">
         <div className="flex items-center gap-4 flex-wrap justify-center md:justify-start">
           <span className="flex items-center gap-1.5 font-semibold text-white">
-            <ShieldAlert className="w-4 h-4 text-[#FDE047] animate-pulse" />
+            <ShieldAlert className="w-4 h-4 text-[#FDE047]" />
             24x7 Emergency GI Hotline:
-            <a href="tel:+919925329142" className="hover:underline text-[#FDE047] font-extrabold ml-1">
+            <a href="tel:+919925329142" className="hover:underline text-[#FDE047] font-bold ml-1 tabular-nums">
               (+91) 99253 29142
             </a>
           </span>
@@ -40,7 +40,7 @@ export default function EmergencyBanner() {
               href="https://wa.me/919925329142?text=Namaste%20Mission%20Gastrocare,%20I%20would%20like%20to%20book%20an%20OPD%20appointment."
               target="_blank"
               rel="noopener noreferrer"
-              className="w-6 h-6 rounded-full bg-[#25D366] hover:bg-[#20BD5A] flex items-center justify-center text-white shadow-sm hover:scale-110 active:scale-95 transition-all shrink-0"
+              className="w-6 h-6 rounded-full bg-[#25D366] hover:bg-[#20BD5A] flex items-center justify-center text-white shadow-sm active:scale-95 transition-colors shrink-0"
               title="WhatsApp Quick Booking (+91 99253 29142)"
               aria-label="WhatsApp Quick Booking"
             >
@@ -51,7 +51,7 @@ export default function EmergencyBanner() {
 
             <a
               href="tel:+919925329142"
-              className="w-6 h-6 rounded-full bg-[#FCC032] hover:bg-[#F5B41E] flex items-center justify-center text-black shadow-sm hover:scale-110 active:scale-95 transition-all shrink-0"
+              className="w-6 h-6 rounded-full bg-[#FCC032] hover:bg-[#F5B41E] flex items-center justify-center text-black shadow-sm active:scale-95 transition-colors shrink-0"
               title="Call 24x7 Emergency Line (+91 99253 29142)"
               aria-label="Call Emergency Line"
             >

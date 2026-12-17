@@ -41,7 +41,7 @@ const allServices = [
     id: "endoscopy",
     title: "Medical Gastroenterology & Endoscopy",
     category: "Diagnostic & Therapeutic",
-    description: "State-of-the-art diagnostic and therapeutic endoscopy suite for GI bleeding control, polyp removal, stenting, foreign body removal, and capsule endoscopy.",
+    description: "Advanced diagnostic and therapeutic endoscopy suite for GI bleeding control, polyp removal, stenting, foreign body removal, and capsule endoscopy.",
     procedures: ["Diagnostic Upper GI Endoscopy", "High-Definition Colonoscopy", "Endoscopic Mucosal Resection (EMR)", "GI Bleed Banding & Injection"],
     icon: <Microscope className="w-6 h-6 text-[#1D5E54]" />
   },

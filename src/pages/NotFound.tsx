@@ -41,7 +41,7 @@ export default function NotFound() {
         <div className="relative z-10 pt-2 flex justify-center">
           <Link
             to="/"
-            className="bg-emerald-500 hover:bg-emerald-400 text-[#0A1F1C] font-black text-xs sm:text-sm px-8 py-3.5 rounded-2xl transition-all shadow-xl hover:scale-105 flex items-center gap-2"
+            className="bg-emerald-500 hover:bg-emerald-400 text-[#0A1F1C] font-bold text-xs sm:text-sm px-8 py-3.5 rounded-2xl transition-colors shadow-md active:scale-95 flex items-center gap-2"
           >
             <ArrowLeft className="w-4 h-4" />
             <span>Return to Home Page</span>

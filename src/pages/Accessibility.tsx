@@ -96,7 +96,7 @@ export default function Accessibility() {
               <h3 className="text-sm font-bold text-[#0F172A]">Zoom &amp; Responsive Fluidity</h3>
             </div>
             <p className="text-xs text-[#64748B] leading-relaxed">
-              Our layouts scale seamlessly up to 200% zoom without horizontal clipping, overlap, or loss of functionality across mobile smartphones, tablets, and desktop displays.
+              Our layouts scale reliably up to 200% zoom without horizontal clipping, overlap, or loss of functionality across mobile smartphones, tablets, and desktop displays.
             </p>
           </div>
 
