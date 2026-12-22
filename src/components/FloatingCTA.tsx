@@ -1,5 +1,5 @@
 import React from 'react';
-import { MessageSquare, PhoneCall } from 'lucide-react';
+import { ChatText as MessageSquare, PhoneCall } from '@phosphor-icons/react';
 
 export default function FloatingCTA() {
   return (

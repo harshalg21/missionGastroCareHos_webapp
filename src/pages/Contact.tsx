@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Phone, Mail, MapPin, Clock, Send, CheckCircle2, MessageSquare } from 'lucide-react';
+import { Phone, Envelope as Mail, MapPin, Clock, PaperPlaneTilt as Send, CheckCircle as CheckCircle2, ChatText as MessageSquare } from '@phosphor-icons/react';
 import GoogleMapLocation from '@/components/GoogleMapLocation';
 
 export default function Contact() {
@@ -23,11 +23,11 @@ export default function Contact() {
       {/* Header Banner */}
       <div className="bg-gradient-to-r from-[#164E43] via-[#1D5E54] to-[#2E7D72] text-white rounded-3xl p-8 sm:p-12 shadow-xl relative overflow-hidden">
         <div className="max-w-3xl space-y-4 relative z-10">
-          <span className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/20 backdrop-blur-md text-emerald-100 text-xs font-bold uppercase tracking-wider">
-            <Phone className="w-4 h-4" />
-            24x7 Help Desk &amp; Appointments
-          </span>
-          <h1 className="text-3xl sm:text-5xl font-black tracking-tight leading-tight">
+          <div className="flex items-center gap-2.5 text-emerald-200 text-xs font-semibold">
+            <span className="w-5 h-0.5 bg-emerald-300 rounded-full" />
+            <span>24x7 Help Desk &amp; Appointments</span>
+          </div>
+          <h1 className="text-3xl sm:text-5xl font-bold tracking-tight leading-tight">
             Contact Mission Gastrocare Institute
           </h1>
           <p className="text-emerald-100 text-sm sm:text-base leading-relaxed">
@@ -111,11 +111,8 @@ export default function Contact() {
         <div className="lg:col-span-7">
           <div className="bg-white border border-[#A9C3C9] rounded-3xl p-7 sm:p-8 shadow-md space-y-6">
             <div>
-              <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#1D5E54] bg-[#E1F2EE] px-2.5 py-1 rounded-full border border-[#BDE3DB]">
-                Send a Message
-              </span>
-              <h2 className="text-2xl font-black text-[#0F172A] mt-2">Patient Inquiry Form</h2>
-              <p className="text-xs text-[#64748B]">We respond to all online inquiries within 2 hours during OPD hours.</p>
+              <h2 className="text-2xl font-bold text-[#0F172A]">Patient Inquiry Form</h2>
+              <p className="text-xs text-[#64748B] mt-1">We respond to all online inquiries within 2 hours during OPD hours.</p>
             </div>
 
             {submitted ? (

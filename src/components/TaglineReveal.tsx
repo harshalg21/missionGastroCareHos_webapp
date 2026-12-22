@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ShieldCheck } from 'lucide-react';
+import { ShieldCheck } from '@phosphor-icons/react';
 import ClinicalHorizonWave, { ClinicalHorizonDockNodes } from './ClinicalHorizonWave';
 
 const TAGLINE_TEXT = "Precision gastrointestinal surgery, therapeutic ERCP, and compassionate digestive care — engineered for faster recovery, zero hospital infections, and pain-free healing.";

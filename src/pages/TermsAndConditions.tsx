@@ -1,5 +1,5 @@
 import React from 'react';
-import { FileCheck, AlertTriangle, Stethoscope, Phone, Shield, ExternalLink } from 'lucide-react';
+import { ClipboardText as FileCheck, Warning as AlertTriangle, Stethoscope, Phone, Shield, ArrowSquareOut as ExternalLink } from '@phosphor-icons/react';
 import { Link } from 'react-router-dom';
 
 export default function TermsAndConditions() {
@@ -8,11 +8,11 @@ export default function TermsAndConditions() {
       
       {/* Header Banner */}
       <div className="bg-gradient-to-r from-[#164E43] via-[#1D5E54] to-[#2E7D72] text-white rounded-3xl p-8 sm:p-12 shadow-xl space-y-4">
-        <span className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/20 backdrop-blur-md text-emerald-100 text-xs font-bold uppercase tracking-wider">
-          <FileCheck className="w-4 h-4 text-emerald-300" />
-          Hospital Portal Terms of Service
-        </span>
-        <h1 className="text-3xl sm:text-4xl font-black tracking-tight leading-tight">
+        <div className="flex items-center gap-2.5 text-emerald-200 text-xs font-semibold">
+          <span className="w-5 h-0.5 bg-emerald-300 rounded-full" />
+          <span>Hospital Portal Terms of Service</span>
+        </div>
+        <h1 className="text-3xl sm:text-4xl font-bold tracking-tight leading-tight">
           Terms &amp; Conditions
         </h1>
         <p className="text-emerald-100 text-xs sm:text-sm max-w-2xl leading-relaxed">

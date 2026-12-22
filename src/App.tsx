@@ -1,5 +1,6 @@
 import React, { useEffect, Suspense, lazy } from 'react';
 import { Routes, Route, useLocation } from 'react-router-dom';
+import { IconContext } from '@phosphor-icons/react';
 import { Agentation } from 'agentation';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
@@ -26,6 +27,7 @@ const Blog = lazy(() => import('@/pages/Blog'));
 const Careers = lazy(() => import('@/pages/Careers'));
 const Contact = lazy(() => import('@/pages/Contact'));
 const Media = lazy(() => import('@/pages/Media'));
+const Research = lazy(() => import('@/pages/Research'));
 const AdminPortal = lazy(() => import('@/pages/AdminPortal'));
 const PatientRights = lazy(() => import('@/pages/PatientRights'));
 const PrivacyPolicy = lazy(() => import('@/pages/PrivacyPolicy'));
@@ -117,7 +119,8 @@ function ScrollToTop() {
 export default function App() {
   const { pathname } = useLocation();
   return (
-    <div className="min-h-screen flex flex-col bg-[#BFD4D9] text-[#1E293B] antialiased">
+    <IconContext.Provider value={{ weight: 'duotone' }}>
+      <div className="min-h-screen flex flex-col bg-[#BFD4D9] text-[#1E293B] antialiased">
       <BrandPreloader />
       <ScrollToTop />
       <EmergencyBanner />
@@ -138,7 +141,8 @@ export default function App() {
               <Route path="/careers" element={<Careers />} />
               <Route path="/contact" element={<Contact />} />
               <Route path="/media" element={<Media />} />
-              <Route path="/admin" element={<AdminPortal />} />
+              <Route path="/research" element={<Research />} />
+              <Route path="/mgc-clinic-desk" element={<AdminPortal />} />
               <Route path="/patient-rights" element={<PatientRights />} />
               <Route path="/privacy-policy" element={<PrivacyPolicy />} />
               <Route path="/terms-and-conditions" element={<TermsAndConditions />} />
@@ -156,6 +160,7 @@ export default function App() {
       <GlobalSearchModal />
       <BackToTopButton />
       <Agentation />
-    </div>
+      </div>
+    </IconContext.Provider>
   );
 }

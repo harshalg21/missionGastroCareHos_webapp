@@ -7,7 +7,8 @@ interface LiquidPageLoaderProps {
 }
 
 const ROUTE_LABELS: Record<string, string> = {
-  '/admin': 'Loading Doctor Admin Portal...',
+  '/mgc-clinic-desk': 'Loading Doctor Admin Portal...',
+  '/research': 'Loading Research & Development...',
   '/book-appointment': 'Loading OPD Booking Wizard...',
   '/doctors': 'Loading Surgical Faculty...',
   '/services': 'Loading Clinical Services...',
@@ -216,10 +217,10 @@ function LiquidMedallion({
 
       {/* Live XX% Readout + Route Label */}
       <div className="mt-5 flex flex-col items-center">
-        <span className="text-2xl font-black tracking-tight text-[#164E43] tabular-nums">
+        <span className="text-2xl font-bold tracking-tight text-[#164E43] tabular-nums">
           {percent}%
         </span>
-        <span className="text-xs font-bold uppercase tracking-[0.14em] text-[#1D5E54]/80 mt-1">
+        <span className="text-xs font-semibold text-[#1D5E54]/80 mt-1">
           {label}
         </span>
       </div>

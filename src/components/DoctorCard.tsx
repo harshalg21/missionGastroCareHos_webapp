@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Award, RefreshCw, CheckCircle2, User, Globe, ExternalLink } from 'lucide-react';
+import { Medal as Award, ArrowsClockwise as RefreshCw, CheckCircle as CheckCircle2, User, Globe, ArrowSquareOut as ExternalLink } from '@phosphor-icons/react';
 
 export interface Doctor {
   id: string;
@@ -55,7 +55,7 @@ export default function DoctorCard({ doctor }: { doctor: Doctor }) {
                   src={doctor.photoUrl}
                   alt={doctor.name}
                   onError={() => setImgError(true)}
-                  className={`w-full h-full object-cover ${getImagePositionClass(doctor.photoUrl)} hover:scale-105 transition-transform duration-500`}
+                  className={`w-full h-full object-cover ${getImagePositionClass(doctor.photoUrl)}`}
                 />
               ) : (
                 <div className="w-full h-full flex items-center justify-center bg-[#E1F2EE] text-[#1D5E54] font-extrabold text-2xl">
@@ -64,7 +64,7 @@ export default function DoctorCard({ doctor }: { doctor: Doctor }) {
               )}
 
               {/* Experience Badge */}
-              <div className="absolute top-3 right-3 bg-white/95 backdrop-blur-md px-3 py-1 rounded-full border border-[#BDE3DB] text-[#1D5E54] text-[10px] font-extrabold uppercase tracking-wider shadow-sm flex items-center gap-1">
+              <div className="absolute top-3 right-3 bg-white/95 px-3 py-1 rounded-full border border-[#BDE3DB] text-[#1D5E54] text-xs font-semibold shadow-sm flex items-center gap-1">
                 <Award className="w-3.5 h-3.5 text-[#1D5E54]" />
                 <span>{doctor.experience} Exp</span>
               </div>
@@ -72,19 +72,19 @@ export default function DoctorCard({ doctor }: { doctor: Doctor }) {
 
             {/* Doctor Info */}
             <div>
-              <h3 className="text-lg font-extrabold text-[#0F172A] leading-tight">
+              <h3 className="text-lg font-bold text-[#0F172A] leading-tight">
                 {doctor.name}
               </h3>
               <p className="text-xs font-semibold text-[#1D5E54] mt-0.5">{doctor.role}</p>
-              <p className="text-[11px] text-[#64748B] font-medium">{doctor.qualifications}</p>
+              <p className="text-xs text-[#64748B] font-medium">{doctor.qualifications}</p>
             </div>
 
             {/* Specialties Chips */}
             <div className="space-y-1.5 pt-1">
-              <span className="text-[10px] font-extrabold text-[#334155] uppercase tracking-wider block">Specialties:</span>
+              <span className="text-xs font-semibold text-[#334155] block">Specialties</span>
               <div className="flex flex-wrap gap-1">
                 {doctor.specialties.slice(0, 3).map((spec, i) => (
-                  <span key={i} className="text-[10px] font-semibold text-[#334155] bg-[#EBF0F5] border border-[#CFDAE6] px-2 py-0.5 rounded-lg">
+                  <span key={i} className="text-xs font-medium text-[#334155] bg-[#EBF0F5] border border-[#CFDAE6] px-2 py-0.5 rounded-lg">
                     {spec}
                   </span>
                 ))}
@@ -132,7 +132,7 @@ export default function DoctorCard({ doctor }: { doctor: Doctor }) {
 
             {/* About / Bio Section */}
             <div className="space-y-2">
-              <span className="text-[10px] font-extrabold uppercase tracking-wider text-emerald-200 bg-white/10 px-2.5 py-0.5 rounded-full border border-white/20">
+              <span className="text-xs font-semibold text-emerald-200 block">
                 About Specialist
               </span>
               <p className="text-xs text-emerald-50 leading-relaxed font-medium">
@@ -142,7 +142,7 @@ export default function DoctorCard({ doctor }: { doctor: Doctor }) {
 
             {/* Specialties & Clinical Focus */}
             <div className="space-y-1.5 pt-2 border-t border-white/10">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-200 block">Clinical Expertise:</span>
+              <span className="text-xs font-semibold text-emerald-200 block">Clinical Expertise</span>
               <div className="space-y-1">
                 {doctor.specialties.map((spec, i) => (
                   <div key={i} className="flex items-center gap-2 text-xs text-white font-medium">

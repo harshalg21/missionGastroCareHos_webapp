@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { ShieldCheck, Cookie, X, Settings2 } from 'lucide-react';
+import { ShieldCheck, Cookie, X, SlidersHorizontal as Settings2 } from '@phosphor-icons/react';
 
 export default function CookieBanner() {
   const [visible, setVisible] = useState(false);

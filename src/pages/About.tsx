@@ -1,29 +1,7 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import ClinicalHorizonWave from '@/components/ClinicalHorizonWave';
-import { 
-  Award, 
-  ShieldCheck, 
-  HeartPulse, 
-  Users, 
-  GraduationCap, 
-  Building2, 
-  Globe, 
-  Heart,
-  Quote,
-  Sparkles,
-  BookOpen,
-  CheckCircle2,
-  Clock,
-  ChevronRight,
-  Building,
-  Sparkle,
-  Layers,
-  FileCheck2,
-  HandHeart,
-  Compass,
-  ExternalLink
-} from 'lucide-react';
+import { Medal as Award, ShieldCheck, Heartbeat as HeartPulse, Users, GraduationCap, Buildings as Building2, Globe, Heart, Quotes as Quote, Sparkle as Sparkles, BookOpen, CheckCircle as CheckCircle2, Clock, CaretRight as ChevronRight, Building, Sparkle, Stack as Layers, ClipboardText as FileCheck2, HandHeart, Compass, ArrowSquareOut as ExternalLink } from '@phosphor-icons/react';
 
 export default function About() {
   const [activeChapter, setActiveChapter] = useState(0);
@@ -176,10 +154,11 @@ export default function About() {
       
       {/* Header Banner */}
       <div className="text-center max-w-3xl mx-auto space-y-4">
-        <span className="text-[#1D5E54] font-extrabold text-xs uppercase tracking-wider bg-[#E1F2EE] px-3 py-1 rounded-full border border-[#BDE3DB]">
-          About Mission Gastrocare
-        </span>
-        <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-[#0F172A]">
+        <div className="flex items-center justify-center gap-2.5 text-[#1D5E54] text-xs font-semibold">
+          <span className="w-5 h-0.5 bg-[#1D5E54] rounded-full" />
+          <span>About Mission Gastrocare</span>
+        </div>
+        <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-[#0F172A]">
           Pioneering Digestive &amp; Liver Care in Vadodara
         </h1>
         <p className="text-sm sm:text-base text-[#334155] leading-relaxed font-medium">
@@ -244,15 +223,15 @@ export default function About() {
               <img 
                 src="/doctors/Dr_Jitendra_Mistry.jpg" 
                 alt="Dr. Jitendra Mistry - Managing Director" 
-                className="w-full h-full object-cover object-[50%_32%] group-hover:scale-105 transition-transform duration-700 filter brightness-105 contrast-105"
+                className="w-full h-full object-cover object-[50%_32%] filter brightness-105 contrast-105"
               />
               
               {/* Overlay Glass Title Card */}
               <div className="absolute bottom-0 inset-x-0 bg-gradient-to-t from-[#061815] via-[#061815]/80 to-transparent p-6 space-y-1">
-                <span className="text-[10px] font-extrabold uppercase tracking-widest text-[#4DE2D1] block">
+                <span className="text-xs font-semibold text-[#4DE2D1] block">
                   Visionary Healthcare Leader
                 </span>
-                <p className="text-xl font-extrabold text-white leading-tight">Dr. Jitendra Mistry</p>
+                <p className="text-xl font-bold text-white leading-tight">Dr. Jitendra Mistry</p>
                 <p className="text-xs text-slate-300 font-medium">MS, DNB (GI Surgery), DM Gastroenterology</p>
               </div>
             </div>
@@ -302,9 +281,9 @@ export default function About() {
 
             {/* Interactive Biopic Chapters Accordion / Tab Bar */}
             <div className="space-y-3 pt-2">
-              <div className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-[#4DE2D1]">
+              <div className="flex items-center gap-2 text-xs font-semibold text-[#4DE2D1]">
                 <BookOpen className="w-4 h-4" />
-                <span>Explore Life Chapters:</span>
+                <span>Explore Life Chapters</span>
               </div>
 
               {/* Chapter Buttons */}
@@ -412,15 +391,15 @@ export default function About() {
               <img 
                 src="/hospital-building.jpg" 
                 alt="Mission Gastrocare Hospital Headquarters" 
-                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 filter brightness-105 contrast-105"
+                className="w-full h-full object-cover filter brightness-105 contrast-105"
               />
               
               {/* Overlay Glass Title Card */}
               <div className="absolute bottom-0 inset-x-0 bg-gradient-to-t from-[#061815] via-[#061815]/80 to-transparent p-6 space-y-1">
-                <span className="text-[10px] font-extrabold uppercase tracking-widest text-[#4DE2D1] block">
+                <span className="text-xs font-semibold text-[#4DE2D1] block">
                   Vadodara Landmark Facility
                 </span>
-                <p className="text-xl font-extrabold text-white leading-tight">Mission Gastrocare Headquarters</p>
+                <p className="text-xl font-bold text-white leading-tight">Mission Gastrocare Headquarters</p>
                 <p className="text-xs text-slate-300 font-medium">Doctor House, Jetalpur Road, Vadodara</p>
               </div>
             </div>
@@ -470,9 +449,9 @@ export default function About() {
 
             {/* Interactive Hospital Pillars Accordion / Tab Bar */}
             <div className="space-y-3 pt-2">
-              <div className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-[#4DE2D1]">
+              <div className="flex items-center gap-2 text-xs font-semibold text-[#4DE2D1]">
                 <Compass className="w-4 h-4" />
-                <span>Explore Institutional Pillars:</span>
+                <span>Explore Institutional Pillars</span>
               </div>
 
               {/* Pillar Buttons */}

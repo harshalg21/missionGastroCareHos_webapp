@@ -1,5 +1,5 @@
 import React from 'react';
-import { ShieldCheck, PhoneCall, FileText } from 'lucide-react';
+import { ShieldCheck, PhoneCall, FileText } from '@phosphor-icons/react';
 
 const insurancePartners = [
   { name: "Star Health & Allied Insurance", type: "Cashless Empanelled", code: "STAR-01" },
@@ -21,12 +21,12 @@ export default function InsurancePartners() {
       {/* Header */}
       <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 border-b border-slate-100 group-hover/ins-sec:border-[#164E43] pb-6 transition-colors">
         <div>
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full pastel-teal-badge text-xs font-bold uppercase tracking-wider mb-2">
-            <ShieldCheck className="w-4 h-4 text-[#1D5E54]" />
+          <div className="flex items-center gap-2 text-xs font-semibold tracking-wide text-[#1D5E54] group-hover/ins-sec:text-[#5EEAD4] mb-1.5 transition-colors">
+            <span className="w-5 h-0.5 bg-[#1D5E54] group-hover/ins-sec:bg-[#5EEAD4] shrink-0 transition-colors" />
             <span>Cashless Mediclaim &amp; Insurance Desk</span>
           </div>
-          <h2 className="text-2xl sm:text-3xl font-extrabold text-[#0F172A] group-hover/ins-sec:text-white transition-colors tracking-tight">
-            Empanelled <span className="font-serif italic font-normal text-[#164E43] group-hover/ins-sec:text-[#5EEAD4]">Insurance</span> &amp; TPA Partners<span className="text-[#2E7D72] group-hover/ins-sec:text-[#5EEAD4]">.</span>
+          <h2 className="text-2xl sm:text-3xl font-bold text-[#0F172A] group-hover/ins-sec:text-white transition-colors tracking-tight">
+            Empanelled <span className="font-serif font-normal text-[#164E43] group-hover/ins-sec:text-[#5EEAD4]">Insurance</span> &amp; TPA Partners
           </h2>
           <p className="text-xs text-[#475569] group-hover/ins-sec:text-[#A7F3D0] mt-1 font-medium transition-colors">
             Hassle-free 100% cashless pre-authorization for surgical admissions and ERCP procedures.

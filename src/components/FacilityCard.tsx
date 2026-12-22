@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { CheckCircle2, ArrowUpRight } from 'lucide-react';
+import { CheckCircle as CheckCircle2, ArrowUpRight } from '@phosphor-icons/react';
 
 export interface FacilityCardProps {
   id: string;

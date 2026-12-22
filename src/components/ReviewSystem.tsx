@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Star, MessageSquare, Plus, CheckCircle, ThumbsUp, X } from 'lucide-react';
+import { Star, ChatText as MessageSquare, Plus, CheckCircle, ThumbsUp, X } from '@phosphor-icons/react';
 import { apiRequest, ApiClientError } from '@/lib/api';
 
 interface ApiPatientReview {
@@ -205,12 +205,12 @@ export default function ReviewSystem() {
       {/* Header */}
       <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 border-b border-slate-100 group-hover/review-sec:border-[#164E43] pb-6 transition-colors">
         <div>
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full pastel-teal-badge text-xs font-bold uppercase tracking-wider mb-2">
-            <Star className="w-4 h-4 text-amber-500 fill-current" />
+          <div className="flex items-center gap-2 text-xs font-semibold tracking-wide text-[#1D5E54] group-hover/review-sec:text-[#5EEAD4] mb-1.5 transition-colors">
+            <span className="w-5 h-0.5 bg-[#1D5E54] group-hover/review-sec:bg-[#5EEAD4] shrink-0 transition-colors" />
             <span>Verified Patient Experience &amp; Google Reviews</span>
           </div>
-          <h2 className="text-2xl sm:text-3xl font-extrabold text-[#0F172A] group-hover/review-sec:text-white transition-colors tracking-tight">
-            Patient Ratings &amp; <span className="font-serif italic font-normal text-[#164E43] group-hover/review-sec:text-[#5EEAD4]">Clinical Feedback</span> System<span className="text-[#2E7D72] group-hover/review-sec:text-[#5EEAD4]">.</span>
+          <h2 className="text-2xl sm:text-3xl font-bold text-[#0F172A] group-hover/review-sec:text-white transition-colors tracking-tight">
+            Patient Ratings &amp; <span className="font-serif font-normal text-[#164E43] group-hover/review-sec:text-[#5EEAD4]">Clinical Feedback</span> System
           </h2>
           <p className="text-xs text-[#475569] group-hover/review-sec:text-[#A7F3D0] mt-1 font-medium transition-colors">
             Real reviews from patients treated at Mission Gastrocare Vadodara.
@@ -328,7 +328,7 @@ export default function ReviewSystem() {
                           onClick={() => handleRateCard(rev.id, star)}
                           onMouseEnter={() => setHoverCardStar({ id: rev.id, star })}
                           aria-label={`Rate ${star} stars`}
-                          className="p-0.5 hover:scale-125 transition-transform cursor-pointer focus:outline-none"
+                          className="p-0.5 cursor-pointer focus:outline-none"
                         >
                           <Star 
                             className={`w-3.5 h-3.5 transition-colors ${
@@ -349,7 +349,7 @@ export default function ReviewSystem() {
                 </div>
               </div>
 
-              <span className="inline-block text-[10px] font-bold uppercase tracking-wider text-[#1D5E54] group-hover/review-sec:text-[#A7F3D0] bg-[#E1F2EE] group-hover/review-sec:bg-[#164E43] px-2.5 py-0.5 rounded border border-[#BDE3DB] group-hover/review-sec:border-[#2E7D72] transition-colors">
+              <span className="inline-block text-xs font-medium text-[#1D5E54] group-hover/review-sec:text-[#A7F3D0] bg-[#E1F2EE] group-hover/review-sec:bg-[#164E43] px-2.5 py-0.5 rounded border border-[#BDE3DB] group-hover/review-sec:border-[#2E7D72] transition-colors">
                 {rev.procedure}
               </span>
 
@@ -431,7 +431,7 @@ export default function ReviewSystem() {
                             onClick={() => setNewRating(star)}
                             onMouseEnter={() => setHoverRating(star)}
                             aria-label={`Rate ${star} star${star > 1 ? 's' : ''}`}
-                            className="p-1 hover:scale-125 active:scale-95 transition-transform cursor-pointer focus:outline-none disabled:opacity-60 disabled:cursor-not-allowed"
+                            className="p-1 active:scale-95 transition-transform cursor-pointer focus:outline-none disabled:opacity-60 disabled:cursor-not-allowed"
                           >
                             <Star
                               className={`w-5 h-5 transition-colors ${

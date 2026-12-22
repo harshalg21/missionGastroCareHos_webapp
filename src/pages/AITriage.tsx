@@ -1,5 +1,5 @@
 import React from 'react';
-import { Bot, ShieldAlert, Sparkles, CheckCircle2 } from 'lucide-react';
+import { Robot as Bot, ShieldWarning as ShieldAlert, Sparkle as Sparkles, CheckCircle as CheckCircle2 } from '@phosphor-icons/react';
 
 export default function AITriage() {
   return (
@@ -7,11 +7,11 @@ export default function AITriage() {
       
       {/* Header Banner */}
       <div className="text-center max-w-2xl mx-auto space-y-3">
-        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#EBF0F5] border border-[#CFDAE6] text-[#2C4A6F] text-xs font-bold uppercase tracking-wider shadow-sm">
-          <Sparkles className="w-4 h-4 text-[#2C4A6F]" />
+        <div className="flex items-center justify-center gap-2.5 text-[#2C4A6F] text-xs font-semibold">
+          <span className="w-5 h-0.5 bg-[#2C4A6F] rounded-full" />
           <span>Interactive AI Medical Assistant</span>
         </div>
-        <h1 className="text-3xl sm:text-4xl font-extrabold text-[#0F172A]">
+        <h1 className="text-3xl sm:text-4xl font-bold text-[#0F172A]">
           GastroCare AI Symptom Triage Tool
         </h1>
         <p className="text-xs sm:text-sm text-[#334155] font-medium">

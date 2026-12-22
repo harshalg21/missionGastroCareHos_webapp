@@ -1,5 +1,5 @@
 import React from 'react';
-import { ShieldCheck, FileText, CheckCircle2, AlertCircle, Heart, Lock, UserCheck } from 'lucide-react';
+import { ShieldCheck, FileText, CheckCircle as CheckCircle2, WarningCircle as AlertCircle, Heart, Lock, UserCheck } from '@phosphor-icons/react';
 
 export default function PatientRights() {
   return (
@@ -8,11 +8,11 @@ export default function PatientRights() {
       {/* Header Banner */}
       <div className="bg-gradient-to-r from-[#164E43] via-[#1D5E54] to-[#2E7D72] text-white rounded-3xl p-8 sm:p-12 shadow-xl relative overflow-hidden">
         <div className="max-w-3xl space-y-4 relative z-10">
-          <span className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/20 backdrop-blur-md text-emerald-100 text-xs font-bold uppercase tracking-wider">
-            <ShieldCheck className="w-4 h-4" />
-            NABH Clinical Quality Charter
-          </span>
-          <h1 className="text-3xl sm:text-5xl font-black tracking-tight leading-tight">
+          <div className="flex items-center gap-2.5 text-emerald-200 text-xs font-semibold">
+            <span className="w-5 h-0.5 bg-emerald-300 rounded-full" />
+            <span>NABH Clinical Quality Charter</span>
+          </div>
+          <h1 className="text-3xl sm:text-5xl font-bold tracking-tight leading-tight">
             Patient Rights &amp; Responsibilities
           </h1>
           <p className="text-emerald-100 text-sm sm:text-base leading-relaxed">

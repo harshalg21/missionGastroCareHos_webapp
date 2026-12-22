@@ -2,17 +2,7 @@ import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import FacilityCard from '@/components/FacilityCard';
 import ClinicalHorizonWave from '@/components/ClinicalHorizonWave';
-import { 
-  Building2, 
-  Microscope, 
-  Activity, 
-  ShieldCheck, 
-  CheckCircle2, 
-  Bed, 
-  Users, 
-  Stethoscope,
-  ArrowRight
-} from 'lucide-react';
+import { Buildings as Building2, Microscope, Pulse as Activity, ShieldCheck, CheckCircle as CheckCircle2, Bed, Users, Stethoscope, ArrowRight } from '@phosphor-icons/react';
 
 const facilitiesList = [
   {
@@ -165,11 +155,11 @@ export default function Facilities() {
         
         <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 border-b border-slate-100 pb-6">
           <div>
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full pastel-teal-badge text-xs font-bold uppercase tracking-wider mb-2">
-              <Bed className="w-4 h-4 text-[#1D5E54]" />
+            <div className="flex items-center gap-2.5 text-[#1D5E54] text-xs font-semibold mb-2">
+              <span className="w-5 h-0.5 bg-[#1D5E54] rounded-full" />
               <span>In-Patient Accommodations</span>
             </div>
-            <h2 className="text-2xl font-extrabold text-[#0F172A]">Patient Rooms &amp; Ward Options</h2>
+            <h2 className="text-2xl font-bold text-[#0F172A]">Patient Rooms &amp; Ward Options</h2>
             <p className="text-xs text-[#475569] mt-1 font-medium">Choose from Deluxe Executive Suites, Semi-Private Twin sharing, or General Ward beds.</p>
           </div>
 
@@ -194,13 +184,13 @@ export default function Facilities() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center bg-[#FAFBFB] border border-[#A9C3C9] p-6 rounded-2xl">
           <div className="lg:col-span-7 space-y-4">
             <div className="flex items-center gap-3">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-[#1D5E54] bg-[#E1F2EE] px-2.5 py-1 rounded border border-[#BDE3DB]">
+              <span className="text-xs font-medium text-[#1D5E54] bg-[#E1F2EE] px-2.5 py-0.5 rounded border border-[#BDE3DB]">
                 {activeWard.tag}
               </span>
-              <span className="text-xs font-extrabold text-[#1D5E54]">{activeWard.fee}</span>
+              <span className="text-xs font-bold text-[#1D5E54]">{activeWard.fee}</span>
             </div>
 
-            <h3 className="text-xl font-extrabold text-[#0F172A]">{activeWard.name}</h3>
+            <h3 className="text-xl font-bold text-[#0F172A]">{activeWard.name}</h3>
             <p className="text-xs text-[#475569] leading-relaxed font-medium">{activeWard.desc}</p>
 
             <div className="space-y-2 pt-2 border-t border-slate-200">

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Stethoscope, ArrowRight, ShieldAlert, ChevronRight } from 'lucide-react';
+import { Stethoscope, ArrowRight, ShieldWarning as ShieldAlert, CaretRight as ChevronRight } from '@phosphor-icons/react';
 
 const symptomOptions = [
   {
@@ -53,11 +53,11 @@ export default function SymptomChecker() {
       
       <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 border-b border-slate-100 pb-6">
         <div>
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full pastel-teal-badge text-xs font-bold uppercase tracking-wider mb-2">
-            <Stethoscope className="w-4 h-4 text-[#1D5E54]" />
+          <div className="flex items-center gap-2 text-xs font-semibold tracking-wide text-[#1D5E54] mb-1.5">
+            <span className="w-5 h-0.5 bg-[#1D5E54] shrink-0" />
             <span>Interactive Symptom Guidance</span>
           </div>
-          <h2 className="text-2xl font-extrabold text-[#0F172A]">Find the Right Gastro Department</h2>
+          <h2 className="text-2xl font-bold text-[#0F172A]">Find the Right Gastro Department</h2>
           <p className="text-xs text-[#475569] mt-1 font-medium">Select your primary symptom below to view recommended specialist care and procedures.</p>
         </div>
 
@@ -96,8 +96,8 @@ export default function SymptomChecker() {
         {/* Selected Symptom Recommendation Panel */}
         <div className="lg:col-span-6 bg-[#FAFBFB] border border-[#A9C3C9] p-6 rounded-2xl space-y-4">
           <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-            <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#64748B]">Clinical Recommendation</span>
-            <span className={`text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded border ${
+            <span className="text-xs font-semibold text-[#64748B]">Clinical Recommendation</span>
+            <span className={`text-xs font-semibold px-2.5 py-0.5 rounded border ${
               selectedSymptom.urgency.includes('EMERGENCY')
                 ? 'bg-rose-100 text-rose-800 border-rose-200'
                 : 'bg-[#E1F2EE] text-[#1D5E54] border-[#BDE3DB]'

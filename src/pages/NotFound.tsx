@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowLeft, Home, AlertTriangle, Search, Phone, FileX } from 'lucide-react';
+import { ArrowLeft, House as Home, Warning as AlertTriangle, MagnifyingGlass as Search, Phone, FileX } from '@phosphor-icons/react';
 
 export default function NotFound() {
   return (
@@ -14,12 +14,10 @@ export default function NotFound() {
           404
         </div>
 
-        {/* Warning Badge */}
-        <div className="relative z-10 flex justify-center">
-          <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-300 text-xs font-black uppercase tracking-widest backdrop-blur-md shadow-sm">
-            <AlertTriangle className="w-4 h-4 text-amber-400" />
-            <span>HTTP 404 • Page Not Found</span>
-          </span>
+        {/* Warning Label */}
+        <div className="relative z-10 flex items-center justify-center gap-2 text-amber-300 text-xs font-semibold">
+          <AlertTriangle className="w-4 h-4 text-amber-400" />
+          <span>HTTP 404 • Page Not Found</span>
         </div>
 
         {/* Hero Visual Icon */}
@@ -50,14 +48,14 @@ export default function NotFound() {
 
         {/* Subtle Quick Links Grid */}
         <div className="relative z-10 pt-6 border-t border-emerald-900/60 text-left space-y-3">
-          <span className="text-[11px] font-bold text-emerald-400 uppercase tracking-wider block text-center sm:text-left">
+          <span className="text-xs font-semibold text-emerald-400 block text-center sm:text-left">
             Need help finding something?
           </span>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
-            <Link to="/about" className="p-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-slate-200 text-center font-bold transition-all">
+            <Link to="/about" className="p-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-slate-200 text-center font-semibold transition-colors">
               About Us
             </Link>
-            <Link to="/services" className="p-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-slate-200 text-center font-bold transition-all">
+            <Link to="/services" className="p-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-slate-200 text-center font-semibold transition-colors">
               Specialties
             </Link>
             <Link to="/doctors" className="p-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-slate-200 text-center font-bold transition-all">

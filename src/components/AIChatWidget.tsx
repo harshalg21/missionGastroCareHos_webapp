@@ -1,10 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { 
-  Bot, 
-  X, 
-  Send
-} from 'lucide-react';
+import { Robot as Bot, X, PaperPlaneTilt as Send } from '@phosphor-icons/react';
 
 interface Message {
   id: string;

@@ -1,7 +1,7 @@
 import React, { Suspense } from 'react';
 import { useSearchParams, useLocation } from 'react-router-dom';
 import AppointmentForm from '@/components/AppointmentForm';
-import { Calendar, ShieldCheck } from 'lucide-react';
+import { CalendarBlank as Calendar, ShieldCheck } from '@phosphor-icons/react';
 
 function AppointmentContent() {
   const [searchParams] = useSearchParams();
@@ -29,11 +29,11 @@ export default function BookAppointment() {
       
       {/* Header Banner */}
       <div className="text-center max-w-2xl mx-auto space-y-3 print:hidden">
-        <span className="text-[#1D5E54] font-extrabold text-xs uppercase tracking-wider bg-[#E1F2EE] px-3 py-1 rounded-full border border-[#BDE3DB] inline-flex items-center gap-1.5">
-          <Calendar className="w-3.5 h-3.5 text-[#1D5E54]" />
-          Online Doctor Appointment Scheduling
-        </span>
-        <h1 className="text-3xl sm:text-4xl font-extrabold text-[#0F172A]">
+        <div className="flex items-center justify-center gap-2.5 text-[#1D5E54] text-xs font-semibold">
+          <span className="w-5 h-0.5 bg-[#1D5E54] rounded-full" />
+          <span>Online Doctor Appointment Scheduling</span>
+        </div>
+        <h1 className="text-3xl sm:text-4xl font-bold text-[#0F172A]">
           Book OPD Consultation
         </h1>
         <p className="text-xs sm:text-sm text-[#334155] font-medium">

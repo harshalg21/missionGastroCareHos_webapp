@@ -1,17 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import {
-  Compass,
-  Stethoscope,
-  Activity,
-  Building2,
-  Users,
-  ShieldCheck,
-  FileText,
-  Calendar,
-  HelpCircle,
-  ArrowRight
-} from 'lucide-react';
+import { Compass, Stethoscope, Pulse as Activity, Buildings as Building2, Users, ShieldCheck, FileText, CalendarBlank as Calendar, Question as HelpCircle, ArrowRight } from '@phosphor-icons/react';
 
 interface SiteMapSection {
   title: string;
@@ -46,7 +35,6 @@ const sitemapData: SiteMapSection[] = [
     links: [
       { label: 'Specialist Doctors & Faculty Directory', path: '/doctors', description: 'Credentials, fellowship training, and OPD consultation schedules' },
       { label: 'Dr. Jitendra Mistry (Chief GI & Bariatric Surgeon)', path: '/doctors', badge: 'Chief Surgeon', description: 'Over 20+ years of high-volume surgical excellence in Vadodara' },
-      { label: 'Doctor Admin & OPD Schedule Portal', path: '/admin', badge: 'Staff Only', description: 'Secure hospital scheduling and clinical schedule management' },
     ],
   },
   {
@@ -97,11 +85,11 @@ export default function SiteMap() {
       
       {/* Header Banner */}
       <div className="bg-gradient-to-r from-[#164E43] via-[#1D5E54] to-[#2E7D72] text-white rounded-3xl p-8 sm:p-12 shadow-xl space-y-4">
-        <span className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/20 backdrop-blur-md text-emerald-100 text-xs font-bold uppercase tracking-wider">
-          <Compass className="w-4 h-4 text-emerald-300" />
-          Hospital Navigation Directory
-        </span>
-        <h1 className="text-3xl sm:text-5xl font-black tracking-tight leading-tight">
+        <div className="flex items-center gap-2.5 text-emerald-200 text-xs font-semibold">
+          <span className="w-5 h-0.5 bg-emerald-300 rounded-full" />
+          <span>Hospital Navigation Directory</span>
+        </div>
+        <h1 className="text-3xl sm:text-5xl font-bold tracking-tight leading-tight">
           Website Site Map
         </h1>
         <p className="text-emerald-100 text-xs sm:text-base max-w-2xl leading-relaxed">

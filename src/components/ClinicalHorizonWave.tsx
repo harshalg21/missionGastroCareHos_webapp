@@ -53,6 +53,7 @@ export default function ClinicalHorizonWave({
 }: ClinicalHorizonWaveProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const badgeRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const container = containerRef.current;
@@ -99,6 +100,33 @@ export default function ClinicalHorizonWave({
       }
     };
 
+    const eraseCenterGap = () => {
+      const badgeEl = badgeRef.current;
+      if (!badgeEl || !width || !height) return;
+      const bWidth = badgeEl.getBoundingClientRect().width;
+      if (bWidth <= 0) return;
+
+      const cx = width / 2;
+      const halfGap = bWidth / 2 + 14;
+      const fade = 26;
+      const x0 = Math.max(0, cx - halfGap - fade);
+      const x1 = Math.max(0, cx - halfGap);
+      const x2 = Math.min(width, cx + halfGap);
+      const x3 = Math.min(width, cx + halfGap + fade);
+
+      ctx.save();
+      ctx.globalCompositeOperation = 'destination-out';
+      const maskGrad = ctx.createLinearGradient(x0, 0, x3, 0);
+      const span = Math.max(1, x3 - x0);
+      maskGrad.addColorStop(0, 'rgba(0,0,0,0)');
+      maskGrad.addColorStop(Math.min(1, (x1 - x0) / span), 'rgba(0,0,0,1)');
+      maskGrad.addColorStop(Math.min(1, (x2 - x0) / span), 'rgba(0,0,0,1)');
+      maskGrad.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = maskGrad;
+      ctx.fillRect(x0, 0, x3 - x0, height);
+      ctx.restore();
+    };
+
     const drawStatic = () => {
       if (!width || !height) return;
       ctx.clearRect(0, 0, width, height);
@@ -115,6 +143,7 @@ export default function ClinicalHorizonWave({
       ctx.strokeStyle = grad;
       ctx.lineWidth = strokeWidth;
       ctx.stroke();
+      eraseCenterGap();
     };
 
     const computePoints = (
@@ -226,6 +255,8 @@ export default function ClinicalHorizonWave({
         ctx.lineWidth = strokeWidth;
         ctx.lineCap = 'round';
         ctx.stroke();
+
+        eraseCenterGap();
       }
 
       rafId = requestAnimationFrame(draw);
@@ -293,7 +324,7 @@ export default function ClinicalHorizonWave({
       container.removeEventListener('mouseleave', onMouseLeave);
       reducedMotion.removeEventListener('change', startLoop);
     };
-  }, [variant, thickness, idleBreath]);
+  }, [variant, thickness, idleBreath, badge]);
 
   return (
     <div ref={containerRef} className={`relative overflow-hidden ${className}`}>
@@ -303,10 +334,13 @@ export default function ClinicalHorizonWave({
         className="pointer-events-none absolute inset-0 h-full w-full z-0"
       />
       {badge && (
-        <div className="relative z-10 flex justify-center">
-          <span className="px-4 py-1.5 rounded-full bg-white/95 border border-[#1D5E54]/25 text-[11px] font-bold uppercase tracking-widest text-[#1D5E54] shadow-sm">
-            {badge}
-          </span>
+        <div className="relative z-10 flex items-center justify-center">
+          <div
+            ref={badgeRef}
+            className="inline-flex items-center justify-center px-4 py-1 text-xs sm:text-sm font-semibold text-[#164E43] whitespace-nowrap"
+          >
+            <span>{badge}</span>
+          </div>
         </div>
       )}
       {children ? <div className="relative z-10">{children}</div> : null}

@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import DoctorCard, { Doctor } from '@/components/DoctorCard';
 import ClinicalHorizonWave from '@/components/ClinicalHorizonWave';
-import { Stethoscope, Calendar, ShieldCheck, Users } from 'lucide-react';
+import { Stethoscope, CalendarBlank as Calendar, ShieldCheck, Users } from '@phosphor-icons/react';
 
 const doctors: Doctor[] = [
   {
@@ -89,10 +89,11 @@ export default function Doctors() {
       
       {/* Header Banner */}
       <div className="text-center max-w-3xl mx-auto space-y-4">
-        <span className="text-[#1D5E54] font-extrabold text-xs uppercase tracking-wider bg-[#E1F2EE] px-3 py-1 rounded-full border border-[#BDE3DB]">
-          Multidisciplinary Medical Faculty
-        </span>
-        <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-[#0F172A]">
+        <div className="flex items-center justify-center gap-2.5 text-[#1D5E54] text-xs font-semibold">
+          <span className="w-5 h-0.5 bg-[#1D5E54] rounded-full" />
+          <span>Multidisciplinary Medical Faculty</span>
+        </div>
+        <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-[#0F172A]">
           Meet Our Specialist Doctors &amp; Tumor Board
         </h1>
         <p className="text-sm sm:text-base text-[#334155] leading-relaxed font-medium">
@@ -142,10 +143,10 @@ export default function Doctors() {
           </div>
 
           <div className="space-y-2 text-center md:text-left">
-            <span className="text-xs font-extrabold uppercase tracking-wider text-[#1D5E54] bg-[#E1F2EE] px-2.5 py-0.5 rounded border border-[#BDE3DB]">
+            <span className="text-xs font-semibold text-[#1D5E54] block">
               Multidisciplinary Protocol
             </span>
-            <h2 className="text-2xl font-extrabold text-[#0F172A]">Joint GI Tumor Board &amp; Complex Care Panel</h2>
+            <h2 className="text-2xl font-bold text-[#0F172A]">Joint GI Tumor Board &amp; Complex Care Panel</h2>
             <p className="text-xs text-[#475569] leading-relaxed max-w-3xl font-medium">
               Complex GI cases, liver tumors, pancreatic lesions, and gastrointestinal cancers are routinely evaluated by our joint panel comprising GI Surgeons, Medical Gastroenterologists, Radiologists, and Critical Care Specialists to determine the optimal therapeutic path.
             </p>

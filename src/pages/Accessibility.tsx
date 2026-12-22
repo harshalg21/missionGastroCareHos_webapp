@@ -1,18 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import {
-  ShieldCheck,
-  Eye,
-  Keyboard,
-  Volume2,
-  CheckCircle2,
-  Phone,
-  Mail,
-  MapPin,
-  Sparkles,
-  HelpCircle,
-  Laptop
-} from 'lucide-react';
+import { ShieldCheck, Eye, Keyboard, SpeakerHigh as Volume2, CheckCircle as CheckCircle2, Phone, Envelope as Mail, MapPin, Sparkle as Sparkles, Question as HelpCircle, Laptop } from '@phosphor-icons/react';
 
 export default function Accessibility() {
   return (
@@ -20,11 +8,11 @@ export default function Accessibility() {
       
       {/* Header Banner */}
       <div className="bg-gradient-to-r from-[#164E43] via-[#1D5E54] to-[#2E7D72] text-white rounded-3xl p-8 sm:p-12 shadow-xl space-y-4">
-        <span className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/20 backdrop-blur-md text-emerald-100 text-xs font-bold uppercase tracking-wider">
-          <ShieldCheck className="w-4 h-4 text-emerald-300" />
-          WCAG 2.1 Level AA Conformance
-        </span>
-        <h1 className="text-3xl sm:text-5xl font-black tracking-tight leading-tight">
+        <div className="flex items-center gap-2.5 text-emerald-200 text-xs font-semibold">
+          <span className="w-5 h-0.5 bg-emerald-300 rounded-full" />
+          <span>WCAG 2.1 Level AA Conformance</span>
+        </div>
+        <h1 className="text-3xl sm:text-5xl font-bold tracking-tight leading-tight">
           Digital Accessibility Statement
         </h1>
         <p className="text-emerald-100 text-xs sm:text-base max-w-2xl leading-relaxed">

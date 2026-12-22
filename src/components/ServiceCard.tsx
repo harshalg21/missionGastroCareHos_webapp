@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, CheckCircle2 } from 'lucide-react';
+import { ArrowRight, CheckCircle as CheckCircle2 } from '@phosphor-icons/react';
 
 interface ServiceCardProps {
   id: string;
@@ -68,11 +68,11 @@ export default function ServiceCard({ id, title, category, description, procedur
 
           {/* Key Procedures Checklist - Highlights on hover */}
           <div className="space-y-2 pt-3 border-t border-white/20">
-            <span className="text-[11px] font-extrabold text-[#BDE3DB] uppercase tracking-wider block drop-shadow-sm">Key Procedures:</span>
+            <span className="text-[11px] font-semibold text-[#BDE3DB] block">Key Procedures:</span>
             <div className="space-y-2">
               {procedures.map((proc, i) => (
                 <div key={i} className="flex items-center gap-2 text-xs text-white font-semibold drop-shadow-sm">
-                  <CheckCircle2 className="w-4 h-4 text-[#3A9D8F] shrink-0 group-hover:scale-110 group-hover:text-[#4DE2D1] transition-transform" />
+                  <CheckCircle2 className="w-4 h-4 text-[#3A9D8F] shrink-0 group-hover:text-[#4DE2D1] transition-colors" />
                   <span className="line-clamp-1">{proc}</span>
                 </div>
               ))}

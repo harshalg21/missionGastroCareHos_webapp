@@ -1,10 +1,11 @@
 import React from 'react';
-import { Phone, MapPin, ShieldAlert, Award } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { Phone, MapPin, ShieldWarning as ShieldAlert, Briefcase, Envelope } from '@phosphor-icons/react';
 import QRCodeModal from './QRCodeModal';
 
 export default function EmergencyBanner() {
   return (
-    <div className="bg-[#1D5E54] text-slate-100 text-xs py-2 border-b border-[#164E43] shadow-inner print:hidden">
+    <div className="bg-[#246E63] text-slate-100 text-xs py-2 border-b border-[#1D5E54] shadow-inner print:hidden">
       <div className="max-w-[1560px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-12 flex flex-col md:flex-row items-center justify-between gap-2">
         <div className="flex items-center gap-4 flex-wrap justify-center md:justify-start">
           <span className="flex items-center gap-1.5 font-semibold text-white">
@@ -15,23 +16,39 @@ export default function EmergencyBanner() {
             </a>
           </span>
           <span className="hidden sm:inline text-[#14473F]">|</span>
-          <span className="flex items-center gap-1 text-[#E1F2EE]">
-            <Phone className="w-3 h-3 text-[#BDE3DB]" />
-            <a href="tel:02652393766" className="hover:underline">Landline: 0265-2393766</a>
-          </span>
-          <span className="hidden sm:inline text-[#14473F]">|</span>
-          <span className="flex items-center gap-1 text-[#E1F2EE]">
-            <MapPin className="w-3 h-3 text-[#FDE047]" />
+          <a
+            href="https://www.google.com/maps/search/?api=1&query=Doctor+house+19+Windward+Business+Park+Jetalpur+Road+Anandnagar+Haripura+Vadodara+Gujarat+390020"
+            target="_blank"
+            rel="noopener noreferrer"
+            title="Open Mission Gastrocare location & directions in Google Maps"
+            className="flex items-center gap-1 text-[#E1F2EE] hover:text-white hover:underline transition-colors"
+          >
+            <MapPin className="w-3 h-3 text-[#FDE047] shrink-0" />
             <span>Jetalpur, Vadodara, Gujarat</span>
+          </a>
+          <span className="hidden sm:inline text-[#14473F]">|</span>
+          <span className="flex items-center gap-1.5 text-[#E1F2EE]">
+            <img src="/nabh-logo.png" alt="NABH Accredited" className="w-4 h-4 rounded-full object-contain shrink-0" />
+            <span>NABH Accredited Hospital</span>
           </span>
         </div>
 
         <div className="flex items-center gap-3 text-[11px] font-medium text-[#E1F2EE]">
-          <span className="flex items-center gap-1 bg-[#164E43] px-2 py-0.5 rounded text-[#BDE3DB] border border-[#2E7D72]">
-            <Award className="w-3 h-3 text-[#FDE047]" />
-            NABH Accredited Hospital
-          </span>
-
+          <Link
+            to="/careers"
+            className="hidden sm:inline-flex items-center gap-1 text-[#E1F2EE] hover:text-white hover:underline transition-colors"
+          >
+            <Briefcase className="w-3.5 h-3.5 text-[#BDE3DB] shrink-0" />
+            <span>Careers</span>
+          </Link>
+          <span className="hidden sm:inline text-[#14473F] select-none">|</span>
+          <Link
+            to="/contact"
+            className="hidden sm:inline-flex items-center gap-1 text-[#E1F2EE] hover:text-white hover:underline transition-colors"
+          >
+            <Envelope className="w-3.5 h-3.5 text-[#BDE3DB] shrink-0" />
+            <span>Contact</span>
+          </Link>
           <span className="hidden sm:inline text-white/30 select-none">|</span>
 
           {/* Apollo-Style Circular WhatsApp & Telephone Buttons (Balanced Size & Symmetrical Padding) */}

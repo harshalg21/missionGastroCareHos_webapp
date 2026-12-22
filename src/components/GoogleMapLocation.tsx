@@ -1,5 +1,5 @@
 import React from 'react';
-import { MapPin, Navigation, Phone, Clock, Mail, ShieldAlert } from 'lucide-react';
+import { MapPin, NavigationArrow as Navigation, Phone, Clock, Envelope as Mail, ShieldWarning as ShieldAlert } from '@phosphor-icons/react';
 
 export default function GoogleMapLocation() {
   const mapSearchUrl = "https://www.google.com/maps/search/?api=1&query=Doctor+house+19+Windward+Business+Park+Jetalpur+Road+Anandnagar+Haripura+Vadodara+Gujarat+390020";
@@ -10,12 +10,12 @@ export default function GoogleMapLocation() {
       {/* Header */}
       <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 border-b border-slate-100 group-hover/map-sec:border-[#164E43] pb-6 transition-colors">
         <div>
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full pastel-teal-badge text-xs font-bold uppercase tracking-wider mb-2">
-            <MapPin className="w-4 h-4 text-[#1D5E54]" />
+          <div className="flex items-center gap-2 text-xs font-semibold tracking-wide text-[#1D5E54] group-hover/map-sec:text-[#5EEAD4] mb-1.5 transition-colors">
+            <span className="w-5 h-0.5 bg-[#1D5E54] group-hover/map-sec:bg-[#5EEAD4] shrink-0 transition-colors" />
             <span>Hospital Location &amp; Directions</span>
           </div>
-          <h2 className="text-2xl sm:text-3xl font-extrabold text-[#0F172A] group-hover/map-sec:text-white transition-colors tracking-tight">
-            Visit <span className="font-serif italic font-normal text-[#164E43] group-hover/map-sec:text-[#5EEAD4]">Mission Gastrocare</span> Vadodara<span className="text-[#2E7D72] group-hover/map-sec:text-[#5EEAD4]">.</span>
+          <h2 className="text-2xl sm:text-3xl font-bold text-[#0F172A] group-hover/map-sec:text-white transition-colors tracking-tight">
+            Visit <span className="font-serif font-normal text-[#164E43] group-hover/map-sec:text-[#5EEAD4]">Mission Gastrocare</span> Vadodara
           </h2>
           <p className="text-xs text-[#475569] group-hover/map-sec:text-[#A7F3D0] mt-1 font-medium transition-colors">
             Located in central Vadodara on Jetalpur Road with dedicated emergency ambulance bay &amp; parking.

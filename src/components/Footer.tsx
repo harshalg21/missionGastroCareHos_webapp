@@ -1,17 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import {
-  MapPin,
-  Phone,
-  Clock,
-  ShieldCheck,
-  Instagram,
-  Facebook,
-  Linkedin,
-  Youtube,
-  Send,
-  Lock
-} from 'lucide-react';
+import { MapPin, Phone, Clock, ShieldCheck, InstagramLogo as Instagram, FacebookLogo as Facebook, LinkedinLogo as Linkedin, YoutubeLogo as Youtube, PaperPlaneTilt as Send, Lock } from '@phosphor-icons/react';
 
 export default function Footer() {
   return (
@@ -101,7 +90,7 @@ export default function Footer() {
 
         {/* Col 2: Quick Links */}
         <div>
-          <h5 className="text-white font-bold text-sm uppercase tracking-wider mb-4 border-b border-[#334155] pb-2">
+          <h5 className="text-white font-semibold text-sm mb-4 border-b border-[#334155] pb-2">
             Quick Navigation
           </h5>
           <ul className="space-y-2 text-xs font-medium">
@@ -133,7 +122,7 @@ export default function Footer() {
               <Link to="/sitemap" className="hover:text-[#5EEAD4] transition-colors text-[#5EEAD4]">Hospital Site Map</Link>
             </li>
             <li>
-              <Link to="/admin" className="hover:text-[#5EEAD4] transition-colors text-emerald-400 font-semibold flex items-center gap-1.5">
+              <Link to="/mgc-clinic-desk" className="hover:text-[#5EEAD4] transition-colors text-emerald-400 font-semibold flex items-center gap-1.5">
                 <Lock className="w-3.5 h-3.5 shrink-0" />
                 <span>Doctor Admin Portal</span>
               </Link>
@@ -143,7 +132,7 @@ export default function Footer() {
 
         {/* Col 3: Key Clinical Services */}
         <div>
-          <h5 className="text-white font-bold text-sm uppercase tracking-wider mb-4 border-b border-[#334155] pb-2">
+          <h5 className="text-white font-semibold text-sm mb-4 border-b border-[#334155] pb-2">
             Clinical Specialties
           </h5>
           <ul className="space-y-2.5 text-xs font-medium">
@@ -170,7 +159,7 @@ export default function Footer() {
 
         {/* Col 4: Contact & Hospital Address */}
         <div className="space-y-3 font-medium">
-          <h5 className="text-white font-bold text-sm uppercase tracking-wider border-b border-[#334155] pb-2">
+          <h5 className="text-white font-semibold text-sm border-b border-[#334155] pb-2">
             Hospital Contact
           </h5>
 

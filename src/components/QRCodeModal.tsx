@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { X, Smartphone, Share2, Check } from 'lucide-react';
+import { X, DeviceMobile as Smartphone, ShareNetwork as Share2, Check } from '@phosphor-icons/react';
 import QrcodeIcon from './icons/qrcode-icon';
 
 interface QRCodeModalProps {
@@ -47,12 +47,12 @@ export default function QRCodeModal({ variant = 'default' }: QRCodeModalProps) {
       {variant === 'banner' ? (
         <button
           onClick={() => setIsOpen(true)}
-          className="flex items-center gap-1.5 bg-[#164E43] hover:bg-[#0B2E28] text-[#FDE047] hover:text-white px-2.5 py-0.5 rounded border border-[#2E7D72] text-[11px] font-extrabold transition-all shadow-sm hover:scale-105 active:scale-95 cursor-pointer group"
+          className="flex items-center gap-1.5 bg-[#164E43] hover:bg-[#0B2E28] text-[#FDE047] hover:text-white px-2.5 py-0.5 rounded border border-[#2E7D72] text-[11px] font-semibold transition-colors shadow-sm active:scale-95 cursor-pointer group"
           title="Scan QR Code to open Mission Gastrocare on Smartphone"
           aria-haspopup="dialog"
           aria-expanded={isOpen}
         >
-          <QrcodeIcon size={14} color="#FDE047" className="group-hover:scale-110 transition-transform" />
+          <QrcodeIcon size={14} color="#FDE047" />
           <span className="tracking-wide">QR Portal</span>
         </button>
       ) : (
@@ -92,11 +92,11 @@ export default function QRCodeModal({ variant = 'default' }: QRCodeModalProps) {
             </button>
 
             <div className="space-y-2">
-              <span className="text-xs font-extrabold uppercase tracking-wider text-[#1D5E54] bg-[#E1F2EE] px-3 py-1 rounded-full border border-[#BDE3DB] inline-flex items-center gap-1.5">
+              <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#1D5E54]">
                 <Smartphone className="w-3.5 h-3.5" />
-                Scan &amp; Connect On Smartphone
-              </span>
-              <h3 id="qr-modal-title" className="text-xl font-extrabold text-[#0F172A]">
+                <span>Scan &amp; Connect On Smartphone</span>
+              </div>
+              <h3 id="qr-modal-title" className="text-xl font-bold text-[#0F172A]">
                 Mission Gastrocare QR Portal
               </h3>
               <p className="text-xs text-[#475569] font-medium">

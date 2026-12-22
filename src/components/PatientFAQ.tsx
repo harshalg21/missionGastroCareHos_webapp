@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { HelpCircle, ChevronDown } from 'lucide-react';
+import { Question as HelpCircle, CaretDown as ChevronDown } from '@phosphor-icons/react';
 
 interface FAQItem {
   question: string;
@@ -47,12 +47,12 @@ export default function PatientFAQ() {
       
       {/* Header */}
       <div className="border-b border-slate-100 group-hover/faq-sec:border-[#164E43] pb-6 transition-colors">
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full pastel-teal-badge text-xs font-bold uppercase tracking-wider mb-2">
-          <HelpCircle className="w-4 h-4 text-[#1D5E54]" />
+        <div className="flex items-center gap-2 text-xs font-semibold tracking-wide text-[#1D5E54] group-hover/faq-sec:text-[#5EEAD4] mb-1.5 transition-colors">
+          <span className="w-5 h-0.5 bg-[#1D5E54] group-hover/faq-sec:bg-[#5EEAD4] shrink-0 transition-colors" />
           <span>Patient Guidance &amp; Information</span>
         </div>
-        <h2 className="text-2xl sm:text-3xl font-extrabold text-[#0F172A] group-hover/faq-sec:text-white transition-colors tracking-tight">
-          Frequently Asked <span className="font-serif italic font-normal text-[#164E43] group-hover/faq-sec:text-[#5EEAD4]">Patient Questions</span><span className="text-[#2E7D72] group-hover/faq-sec:text-[#5EEAD4]">.</span>
+        <h2 className="text-2xl sm:text-3xl font-bold text-[#0F172A] group-hover/faq-sec:text-white transition-colors tracking-tight">
+          Frequently Asked <span className="font-serif font-normal text-[#164E43] group-hover/faq-sec:text-[#5EEAD4]">Patient Questions</span>
         </h2>
         <p className="text-xs text-[#475569] group-hover/faq-sec:text-[#A7F3D0] mt-1 font-medium transition-colors">
           Clear answers regarding procedures, fasting guidelines, OPD visits, and insurance claims.
@@ -77,10 +77,10 @@ export default function PatientFAQ() {
                 className="w-full p-4 text-left flex items-center justify-between gap-4 focus:outline-none"
               >
                 <div className="flex items-center gap-3">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-[#1D5E54] group-hover/faq-sec:text-[#A7F3D0] bg-[#E1F2EE] group-hover/faq-sec:bg-[#164E43] px-2.5 py-1 rounded border border-[#BDE3DB] group-hover/faq-sec:border-[#2E7D72] transition-colors">
+                  <span className="text-xs font-medium text-[#1D5E54] group-hover/faq-sec:text-[#A7F3D0] bg-[#E1F2EE] group-hover/faq-sec:bg-[#164E43] px-2.5 py-0.5 rounded border border-[#BDE3DB] group-hover/faq-sec:border-[#2E7D72] transition-colors">
                     {faq.category}
                   </span>
-                  <h3 className="font-extrabold text-sm text-[#0F172A] group-hover/faq-sec:text-white transition-colors">
+                  <h3 className="font-semibold text-sm text-[#0F172A] group-hover/faq-sec:text-white transition-colors">
                     {faq.question}
                   </h3>
                 </div>

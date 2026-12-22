@@ -1,11 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { 
-  Newspaper, Heart, Award, Image, Sparkles, ExternalLink, 
-  Calendar, Search, BookOpen, User, ArrowRight, Share2, 
-  CheckCircle2, X, MessageSquare, Clock, Filter, ShieldAlert,
-  ShieldCheck, Eye, EyeOff, KeyRound
-} from 'lucide-react';
+import { Newspaper, Heart, Medal as Award, Image, ArrowSquareOut as ExternalLink, CalendarBlank as Calendar, MagnifyingGlass as Search, BookOpen, User, ArrowRight, ShareNetwork as Share2, CheckCircle as CheckCircle2, X, ChatText as MessageSquare, Clock, Funnel as Filter, ShieldWarning as ShieldAlert, ShieldCheck, Eye, EyeSlash as EyeOff, Copy, Check, WhatsappLogo } from '@phosphor-icons/react';
 import { PublishedArticle } from './AdminPortal';
 import { apiRequest } from '../lib/api';
 
@@ -385,6 +380,8 @@ export default function Media() {
   });
   const [apiArticles, setApiArticles] = useState<PublishedArticle[]>([]);
   const [articlesLoaded, setArticlesLoaded] = useState(false);
+  const [shareMenuOpen, setShareMenuOpen] = useState(false);
+  const [copiedArticleId, setCopiedArticleId] = useState<string | null>(null);
 
   const healthArticles = useMemo(() => {
     const seen = new Set(apiArticles.map((a) => a.id));
@@ -487,6 +484,7 @@ export default function Media() {
 
   const handleOpenArticle = (art: PublishedArticle) => {
     setSelectedArticle(art);
+    setShareMenuOpen(false);
     const next = new URLSearchParams(searchParams);
     next.set('tab', 'health-articles');
     next.set('article', art.id);
@@ -509,6 +507,7 @@ export default function Media() {
 
   const closeArticleReader = () => {
     setSelectedArticle(null);
+    setShareMenuOpen(false);
     if (searchParams.has('article')) {
       const next = new URLSearchParams(searchParams);
       next.delete('article');
@@ -576,11 +575,11 @@ export default function Media() {
       {/* Header Banner */}
       <div className="bg-gradient-to-r from-[#164E43] via-[#1D5E54] to-[#2E7D72] text-white rounded-3xl p-8 sm:p-12 shadow-xl relative overflow-hidden flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
         <div className="max-w-3xl space-y-4 relative z-10">
-          <span className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/20 backdrop-blur-md text-emerald-100 text-xs font-bold uppercase tracking-wider">
-            <Newspaper className="w-4 h-4" />
-            Media &amp; Health Hub
-          </span>
-          <h1 className="text-3xl sm:text-5xl font-black tracking-tight leading-tight">
+          <div className="flex items-center gap-2 text-xs font-semibold tracking-wide text-emerald-200">
+            <span className="w-5 h-0.5 bg-emerald-300 shrink-0" />
+            <span>Media &amp; Health Hub</span>
+          </div>
+          <h1 className="text-3xl sm:text-5xl font-bold tracking-tight leading-tight">
             Patient Health Guides, News &amp; Hospital Gallery
           </h1>
           <p className="text-emerald-100 text-sm sm:text-base leading-relaxed">
@@ -671,20 +670,20 @@ export default function Media() {
               <div
                 key={art.id}
                 onClick={() => handleOpenArticle(art)}
-                className="bg-white border border-[#A9C3C9] rounded-3xl p-6 hover:border-[#1D5E54] hover:shadow-xl transition-all space-y-4 cursor-pointer flex flex-col justify-between group"
+                className="bg-white border border-[#A9C3C9] rounded-3xl p-6 hover:border-[#1D5E54] hover:shadow-lg transition-[border-color,box-shadow] space-y-4 cursor-pointer flex flex-col justify-between group"
               >
                 <div className="space-y-3">
                   <div className="flex items-center justify-between">
-                    <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#1D5E54] bg-[#E1F2EE] px-2.5 py-0.5 rounded-full border border-[#BDE3DB]">
+                    <span className="text-xs font-medium text-[#1D5E54] bg-[#E1F2EE] px-2.5 py-0.5 rounded-full">
                       {art.category}
                     </span>
-                    <span className="text-[11px] text-[#64748B] flex items-center gap-1 font-medium">
+                    <span className="text-xs text-[#64748B] flex items-center gap-1 font-medium">
                       <Clock className="w-3 h-3 text-[#2E7D72]" />
                       {art.readTime}
                     </span>
                   </div>
 
-                  <h3 className="text-lg font-extrabold text-[#0F172A] leading-snug group-hover:text-[#1D5E54] transition-colors">
+                  <h3 className="text-lg font-bold text-[#0F172A] leading-snug group-hover:text-[#1D5E54] transition-colors">
                     {art.title}
                   </h3>
 
@@ -702,7 +701,7 @@ export default function Media() {
                   </div>
 
                   <span className="text-xs font-bold text-[#1D5E54] flex items-center gap-1 group-hover:translate-x-1 transition-transform">
-                    <span>Read Guide</span>
+                    <span>Read</span>
                     <ArrowRight className="w-3.5 h-3.5" />
                   </span>
                 </div>
@@ -733,13 +732,13 @@ export default function Media() {
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {mediaArticles.map((article) => (
-              <div key={article.id} className="bg-white border border-[#A9C3C9] rounded-3xl p-6 hover:border-[#2E7D72] hover:shadow-lg transition-all space-y-3 flex flex-col justify-between">
+              <div key={article.id} className="bg-white border border-[#A9C3C9] rounded-3xl p-6 hover:border-[#2E7D72] hover:shadow-lg transition-[border-color,box-shadow] space-y-3 flex flex-col justify-between">
                 <div className="space-y-3">
                   <div className="flex items-center justify-between">
-                    <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#1D5E54] bg-[#E1F2EE] px-2.5 py-0.5 rounded-full border border-[#BDE3DB]">
+                    <span className="text-xs font-medium text-[#1D5E54] bg-[#E1F2EE] px-2.5 py-0.5 rounded-full">
                       {article.category}
                     </span>
-                    <span className="text-[11px] text-[#64748B] flex items-center gap-1 font-medium">
+                    <span className="text-xs text-[#64748B] flex items-center gap-1 font-medium">
                       <Calendar className="w-3 h-3 text-[#2E7D72]" />
                       {article.date}
                     </span>
@@ -773,10 +772,9 @@ export default function Media() {
                 Explore authentic high-resolution infrastructure, 4K UHD OT suites, emergency ICUs, and complex surgical case photos.
               </p>
             </div>
-            <div className="inline-flex items-center gap-2 bg-[#E1F2EE] border border-[#BDE3DB] px-3.5 py-1.5 rounded-2xl text-xs font-extrabold text-[#1D5E54]">
-              <Sparkles className="w-3.5 h-3.5 text-[#2E7D72]" />
-              <span>{filteredGalleryImages.length} Photos Listed</span>
-            </div>
+            <span className="text-xs font-medium text-[#64748B] tabular-nums shrink-0">
+              {filteredGalleryImages.length} photos
+            </span>
           </div>
 
           {/* Medical Discretion Guard Banner */}
@@ -888,7 +886,7 @@ export default function Media() {
                     className={`w-full h-full object-cover transition-all duration-700 ${
                       img.category === 'Surgery' && blurSensitivePhotos && !revealedPhotoIds[img.id]
                         ? 'filter blur-xl scale-110 brightness-50 select-none'
-                        : 'group-hover:scale-108'
+                        : ''
                     }`}
                     loading="lazy"
                     decoding="async"
@@ -901,7 +899,7 @@ export default function Media() {
                   
                   {/* Category Pill Tag Overlay */}
                   <div className="absolute top-3 left-3 z-20">
-                    <span className={`text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-full border shadow-sm backdrop-blur-md ${
+                    <span className={`text-xs font-medium px-2.5 py-0.5 rounded-full border shadow-sm ${
                       img.category === 'Surgery' 
                         ? 'bg-rose-950/90 border-rose-400/50 text-rose-200' 
                         : img.category === 'Infrastructure'
@@ -922,10 +920,10 @@ export default function Media() {
                         <ShieldAlert className="w-5 h-5" />
                       </div>
                       <div className="space-y-0.5">
-                        <span className="text-[11px] font-black uppercase tracking-wider text-rose-300 block">
+                        <span className="text-xs font-semibold text-rose-300 block">
                           Sensitive Clinical Photo
                         </span>
-                        <p className="text-[10px] text-slate-300 font-medium max-w-[200px]">
+                        <p className="text-xs text-slate-300 font-medium max-w-[200px]">
                           Contains intraoperative surgical organ imagery
                         </p>
                       </div>
@@ -934,7 +932,7 @@ export default function Media() {
                           e.stopPropagation();
                           toggleRevealPhoto(img.id);
                         }}
-                        className="bg-rose-600 hover:bg-rose-500 text-white font-black text-[11px] px-3.5 py-1.5 rounded-xl shadow-lg flex items-center gap-1.5 transition-all active:scale-95"
+                        className="bg-rose-600 hover:bg-rose-500 text-white font-semibold text-xs px-3.5 py-1.5 rounded-xl shadow-md flex items-center gap-1.5 transition-colors active:scale-95"
                       >
                         <Eye className="w-3.5 h-3.5" />
                         <span>Tap to Reveal Photo</span>
@@ -1023,12 +1021,12 @@ export default function Media() {
             <div className="p-6 bg-slate-900 border-b border-slate-800 flex items-center justify-between gap-4 text-white sticky top-0 z-20">
               <div className="space-y-1">
                 <div className="flex items-center gap-2">
-                  <span className="text-[10px] font-extrabold uppercase tracking-wider bg-[#1D5E54] text-emerald-200 px-2.5 py-0.5 rounded-full">
+                  <span className="text-xs font-medium bg-[#1D5E54] text-emerald-200 px-2.5 py-0.5 rounded-full">
                     {selectedGalleryImage.category}
                   </span>
                   <span className="text-xs text-slate-400 font-semibold">• Mission Gastrocare Vault</span>
                 </div>
-                <h2 className="text-lg sm:text-xl font-black text-white leading-snug">
+                <h2 className="text-lg sm:text-xl font-bold text-white leading-snug">
                   {selectedGalleryImage.title}
                 </h2>
               </div>
@@ -1067,7 +1065,7 @@ export default function Media() {
                     <ShieldAlert className="w-6 h-6" />
                   </div>
                   <div className="space-y-1">
-                    <span className="text-xs font-black uppercase tracking-wider text-rose-300 block">
+                    <span className="text-xs font-semibold text-rose-300 block">
                       Intraoperative Clinical Photography Notice
                     </span>
                     <p className="text-xs text-slate-300 font-medium max-w-md">
@@ -1130,14 +1128,14 @@ export default function Media() {
             <div className="p-6 sm:p-8 bg-slate-50 border-b border-slate-200 flex items-start justify-between gap-4 sticky top-0 z-20">
               <div className="space-y-2">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-xs font-extrabold uppercase tracking-wider text-[#1D5E54] bg-[#E1F2EE] px-3 py-1 rounded-full border border-[#BDE3DB]">
+                  <span className="text-xs font-medium text-[#1D5E54] bg-[#E1F2EE] px-2.5 py-0.5 rounded-full">
                     {selectedArticle.category}
                   </span>
                   <span className="text-xs text-[#64748B] font-semibold">{selectedArticle.date}</span>
                   <span className="text-xs text-[#64748B] font-semibold">• {selectedArticle.readTime}</span>
                 </div>
 
-                <h2 className="text-xl sm:text-2xl font-black text-[#0F172A] leading-snug">
+                <h2 className="text-xl sm:text-2xl font-bold text-[#0F172A] leading-snug">
                   {selectedArticle.title}
                 </h2>
 
@@ -1166,36 +1164,64 @@ export default function Media() {
                 {renderFormattedContent(selectedArticle.content)}
               </div>
 
-              <div className="pt-6 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-4 bg-[#E1F2EE]/50 p-4 rounded-2xl border border-[#BDE3DB]">
-                <div className="text-xs">
-                  <span className="font-extrabold text-[#0F172A] block">Have symptoms or questions?</span>
-                  <span className="text-[#64748B]">Consult Dr. Jitendra Mistry at Mission Gastrocare, Vadodara.</span>
-                </div>
+              <div className="pt-4 border-t border-slate-100 flex justify-end">
+                <div className="relative">
+                  <button
+                    type="button"
+                    onClick={() => setShareMenuOpen((prev) => !prev)}
+                    aria-label="Share this blog article"
+                    title="Share article"
+                    className="w-10 h-10 rounded-xl bg-[#1D5E54] hover:bg-[#164E43] text-white flex items-center justify-center shadow-sm transition-colors cursor-pointer"
+                  >
+                    <Share2 className="w-5 h-5" />
+                  </button>
 
-                <a
-                  href="#appointment"
-                  onClick={closeArticleReader}
-                  className="w-full sm:w-auto bg-[#1D5E54] hover:bg-[#164E43] text-white font-black px-6 py-2.5 rounded-xl text-xs flex items-center justify-center gap-2 shadow-md transition-all"
-                >
-                  <span>Book OPD Consultation</span>
-                  <ArrowRight className="w-4 h-4" />
-                </a>
+                  {shareMenuOpen && (() => {
+                    const shareUrl = `${window.location.origin}/media?tab=health-articles&article=${encodeURIComponent(selectedArticle.id)}`;
+                    const waShareUrl = `https://wa.me/?text=${encodeURIComponent(`${selectedArticle.title}\n\nRead this guide by ${selectedArticle.author} at Mission Gastrocare:\n${shareUrl}`)}`;
+                    const isCopied = copiedArticleId === selectedArticle.id;
+                    return (
+                      <div className="absolute right-0 bottom-12 w-48 bg-white border border-[#A9C3C9] rounded-2xl shadow-xl p-1.5 space-y-1 z-30">
+                        <a
+                          href={waShareUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          onClick={() => setShareMenuOpen(false)}
+                          className="w-full px-3 py-2 rounded-xl hover:bg-[#E1F2EE] text-xs font-semibold text-[#0F172A] flex items-center gap-2.5 transition-colors"
+                        >
+                          <WhatsappLogo className="w-4 h-4 text-[#25D366] shrink-0" />
+                          <span>WhatsApp</span>
+                        </a>
+
+                        <button
+                          type="button"
+                          onClick={async () => {
+                            try {
+                              await navigator.clipboard.writeText(shareUrl);
+                              setCopiedArticleId(selectedArticle.id);
+                              setTimeout(() => setCopiedArticleId(null), 2000);
+                            } catch {
+                              // Clipboard fallback ignored if blocked
+                            }
+                          }}
+                          className="w-full px-3 py-2 rounded-xl hover:bg-[#E1F2EE] text-xs font-semibold text-[#0F172A] flex items-center gap-2.5 transition-colors text-left"
+                        >
+                          {isCopied ? (
+                            <Check className="w-4 h-4 text-[#1D5E54] shrink-0" />
+                          ) : (
+                            <Copy className="w-4 h-4 text-[#1D5E54] shrink-0" />
+                          )}
+                          <span>{isCopied ? 'Link Copied' : 'Copy Link'}</span>
+                        </button>
+                      </div>
+                    );
+                  })()}
+                </div>
               </div>
             </div>
           </div>
         </div>
       )}
-
-      {/* Discreet Staff Access Trigger (bottom-right corner) */}
-      <Link
-        to="/admin"
-        aria-label="Clinical Staff Portal"
-        title="Staff Access"
-        className="fixed bottom-3 right-3 z-30 p-2 rounded-full text-slate-600/80 bg-white/85 border border-slate-200/80 shadow-xs hover:text-[#1D5E54] hover:border-[#1D5E54]/40 hover:bg-white transition-all"
-      >
-        <KeyRound className="w-3.5 h-3.5" />
-      </Link>
-
     </div>
   );
 }

@@ -1,14 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { 
-  Briefcase, 
-  Clock, 
-  Send, 
-  CheckCircle2, 
-  Upload, 
-  UserCheck, 
-  Building2, 
-  HeartHandshake
-} from 'lucide-react';
+import { Briefcase, Clock, PaperPlaneTilt as Send, CheckCircle as CheckCircle2, UploadSimple as Upload, UserCheck, Buildings as Building2, Handshake as HeartHandshake } from '@phosphor-icons/react';
 import { apiRequest } from '../lib/api';
 
 interface JobOpening {
@@ -114,11 +105,11 @@ export default function Careers() {
       {/* Hero Header */}
       <div className="bg-gradient-to-r from-[#164E43] via-[#1D5E54] to-[#2E7D72] text-white rounded-3xl p-8 sm:p-12 shadow-xl relative overflow-hidden">
         <div className="max-w-3xl space-y-4 relative z-10">
-          <span className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/20 backdrop-blur-md text-emerald-100 text-xs font-bold uppercase tracking-wider">
-            <Briefcase className="w-4 h-4" />
-            Careers at Mission Gastrocare
-          </span>
-          <h1 className="text-3xl sm:text-5xl font-black tracking-tight leading-tight">
+          <div className="flex items-center gap-2.5 text-emerald-200 text-xs font-semibold">
+            <span className="w-5 h-0.5 bg-emerald-300 rounded-full" />
+            <span>Careers at Mission Gastrocare</span>
+          </div>
+          <h1 className="text-3xl sm:text-5xl font-bold tracking-tight leading-tight">
             Build Your Career with Gujarat’s Leading GI Specialty Hospital
           </h1>
           <p className="text-emerald-100 text-sm sm:text-base leading-relaxed">
@@ -207,7 +198,7 @@ export default function Careers() {
             <div key={job.id} className="bg-white border border-[#A9C3C9] rounded-3xl p-6 hover:border-[#2E7D72] hover:shadow-lg transition-all space-y-4 flex flex-col justify-between">
               <div className="space-y-3">
                 <div className="flex items-center justify-between">
-                  <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#1D5E54] bg-[#E1F2EE] px-2.5 py-1 rounded-full border border-[#BDE3DB]">
+                  <span className="text-xs font-medium text-[#1D5E54] bg-[#E1F2EE] px-2.5 py-0.5 rounded-full">
                     {job.department}
                   </span>
                   <span className="text-xs font-semibold text-[#64748B] flex items-center gap-1">
@@ -216,7 +207,7 @@ export default function Careers() {
                   </span>
                 </div>
 
-                <h3 className="text-xl font-extrabold text-[#0F172A]">{job.title}</h3>
+                <h3 className="text-xl font-bold text-[#0F172A]">{job.title}</h3>
                 
                 <div className="space-y-1 text-xs text-[#334155]">
                   <p className="font-semibold"><strong>Experience:</strong> {job.experience}</p>
@@ -334,13 +325,10 @@ export default function Careers() {
             ) : (
               <>
                 <div>
-                  <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#1D5E54] bg-[#E1F2EE] px-2.5 py-1 rounded-full border border-[#BDE3DB]">
-                    Apply Online
-                  </span>
-                  <h3 className="text-xl font-extrabold text-[#0F172A] mt-2">
+                  <h3 className="text-xl font-bold text-[#0F172A]">
                     Application for {selectedJob.title}
                   </h3>
-                  <p className="text-xs text-[#64748B]">{selectedJob.department} • {selectedJob.jobType} • {selectedJob.experience}</p>
+                  <p className="text-xs text-[#64748B] mt-1">{selectedJob.department} • {selectedJob.jobType} • {selectedJob.experience}</p>
                 </div>
 
                 <form onSubmit={handleSubmit} className="space-y-3.5">

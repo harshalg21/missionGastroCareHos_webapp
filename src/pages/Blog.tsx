@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Calendar, Clock, ArrowRight, User } from 'lucide-react';
+import { CalendarBlank as Calendar, Clock, ArrowRight, User } from '@phosphor-icons/react';
 
 const articles = [
   {
@@ -65,10 +65,11 @@ export default function Blog() {
       
       {/* Header Banner */}
       <div className="text-center max-w-3xl mx-auto space-y-4">
-        <span className="text-[#1D5E54] font-extrabold text-xs uppercase tracking-wider bg-[#E1F2EE] px-3 py-1 rounded-full border border-[#BDE3DB]">
-          Medical Insights &amp; Articles
-        </span>
-        <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-[#0F172A]">
+        <div className="flex items-center justify-center gap-2.5 text-[#1D5E54] text-xs font-semibold">
+          <span className="w-5 h-0.5 bg-[#1D5E54] rounded-full" />
+          <span>Medical Insights &amp; Articles</span>
+        </div>
+        <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-[#0F172A]">
           Health Corner &amp; GI Educational Blog
         </h1>
         <p className="text-sm sm:text-base text-[#334155] leading-relaxed font-medium">
@@ -79,11 +80,11 @@ export default function Blog() {
       {/* Blog Cards Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
         {articles.map((article) => (
-          <div key={article.id} className="bg-white border border-[#A9C3C9] rounded-3xl p-6 hover:border-[#3A9D8F] hover:shadow-xl transition-all card-hover-effect flex flex-col justify-between group shadow-sm">
+          <div key={article.id} className="bg-white border border-[#A9C3C9] rounded-3xl p-6 hover:border-[#3A9D8F] hover:shadow-lg transition-[border-color,box-shadow] card-hover-effect flex flex-col justify-between group shadow-sm">
             <div className="space-y-4">
               
               <div className="flex items-center justify-between">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-[#1D5E54] bg-[#E1F2EE] px-2.5 py-1 rounded-full border border-[#BDE3DB]">
+                <span className="text-xs font-medium text-[#1D5E54] bg-[#E1F2EE] px-2.5 py-0.5 rounded-full">
                   {article.category}
                 </span>
                 <span className="text-[11px] text-[#64748B] font-medium flex items-center gap-1">

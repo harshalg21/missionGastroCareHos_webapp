@@ -16,7 +16,7 @@ export default function BrandPreloader() {
   const wordmarkRef = useRef<HTMLDivElement>(null);
   const [wordmarkWidth, setWordmarkWidth] = useState(330);
   const [phase, setPhase] = useState<LoaderPhase>(() =>
-    pathname.startsWith('/admin') ? 'done' : 'crest'
+    pathname.startsWith('/mgc-clinic-desk') ? 'done' : 'crest'
   );
 
   useEffect(() => {

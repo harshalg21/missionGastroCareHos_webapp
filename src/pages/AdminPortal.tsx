@@ -1,11 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { apiRequest, ApiClientError } from '@/lib/api';
-import { 
-  Lock, Sparkles, Send, Facebook, CheckCircle2, RefreshCw, 
-  FileText, Users, Eye, Zap, ArrowRight, ShieldCheck, 
-  Edit3, LayoutDashboard, Share2, Layers, AlertCircle, BookOpen, X, Trash2, Calendar, BarChart3, Briefcase, Plus
-} from 'lucide-react';
+import { Lock, Sparkle as Sparkles, PaperPlaneTilt as Send, FacebookLogo as Facebook, CheckCircle as CheckCircle2, ArrowsClockwise as RefreshCw, FileText, Users, Eye, Lightning as Zap, ArrowRight, ShieldCheck, PencilSimple as Edit3, SquaresFour as LayoutDashboard, ShareNetwork as Share2, Stack as Layers, WarningCircle as AlertCircle, BookOpen, X, Trash as Trash2, CalendarBlank as Calendar, ChartBar as BarChart3, Briefcase, Plus } from '@phosphor-icons/react';
 
 type AdminTab = 'overview' | 'appointments' | 'doctors' | 'staff' | 'leaves' | 'newsletter' | 'analytics' | 'careers';
 
@@ -124,6 +120,23 @@ const DEFAULT_ARTICLES: PublishedArticle[] = [
 ];
 
 export default function AdminPortal() {
+  useEffect(() => {
+    let meta = document.querySelector('meta[name="robots"]') as HTMLMetaElement | null;
+    const created = !meta;
+    const prevContent = meta?.content || '';
+    if (!meta) {
+      meta = document.createElement('meta');
+      meta.name = 'robots';
+      document.head.appendChild(meta);
+    }
+    meta.content = 'noindex, nofollow';
+    return () => {
+      if (!meta) return;
+      if (created) meta.remove();
+      else meta.content = prevContent;
+    };
+  }, []);
+
   // Always default to LOCKED (false) on every page visit/mount
   const [isAuthenticated, setIsAuthenticated] = useState<boolean>(false);
   const [isLoggingIn, setIsLoggingIn] = useState<boolean>(false);
@@ -1524,7 +1537,7 @@ export default function AdminPortal() {
                 <button
                   type="submit"
                   disabled={isLoggingIn}
-                  className="px-8 py-3 rounded-full bg-gradient-to-r from-[#10B981] to-[#0D9488] hover:from-[#059669] hover:to-[#0F766E] text-white font-black text-xs uppercase tracking-wider shadow-lg transition-all active:scale-95 disabled:opacity-60"
+                  className="px-8 py-3 rounded-full bg-gradient-to-r from-[#10B981] to-[#0D9488] hover:from-[#059669] hover:to-[#0F766E] text-white font-semibold text-xs shadow-lg transition-colors active:scale-95 disabled:opacity-60"
                 >
                   {isLoggingIn ? 'Signing In...' : 'Log In'}
                 </button>
@@ -1546,22 +1559,22 @@ export default function AdminPortal() {
               <div className="w-10 h-10 mx-auto rounded-xl bg-white/10 border border-white/20 flex items-center justify-center text-[#5EEAD4]">
                 <ShieldCheck className="w-5 h-5" />
               </div>
-              <p className="text-lg sm:text-xl font-black text-white">15,000+</p>
-              <p className="text-[10px] uppercase tracking-wider text-emerald-200/70 font-bold">Endoscopies Done</p>
+              <p className="text-lg sm:text-xl font-bold text-white tabular-nums">15,000+</p>
+              <p className="text-xs text-emerald-200/70 font-medium">Endoscopies Done</p>
             </div>
             <div className="space-y-1">
               <div className="w-10 h-10 mx-auto rounded-xl bg-white/10 border border-white/20 flex items-center justify-center text-[#5EEAD4]">
                 <Users className="w-5 h-5" />
               </div>
-              <p className="text-lg sm:text-xl font-black text-white">18+ Years</p>
-              <p className="text-[10px] uppercase tracking-wider text-emerald-200/70 font-bold">GI Excellence</p>
+              <p className="text-lg sm:text-xl font-bold text-white tabular-nums">18+ Years</p>
+              <p className="text-xs text-emerald-200/70 font-medium">GI Excellence</p>
             </div>
             <div className="space-y-1">
               <div className="w-10 h-10 mx-auto rounded-xl bg-white/10 border border-white/20 flex items-center justify-center text-[#5EEAD4]">
                 <Calendar className="w-5 h-5" />
               </div>
-              <p className="text-lg sm:text-xl font-black text-white">24×7</p>
-              <p className="text-[10px] uppercase tracking-wider text-emerald-200/70 font-bold">GI ICU &amp; ER</p>
+              <p className="text-lg sm:text-xl font-bold text-white tabular-nums">24×7</p>
+              <p className="text-xs text-emerald-200/70 font-medium">GI ICU &amp; ER</p>
             </div>
           </div>
           <p className="text-[10px] text-emerald-200/50">
@@ -1946,11 +1959,11 @@ export default function AdminPortal() {
               <div className="space-y-6">
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                   <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-xs">
-                    <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Total OPD Bookings</p>
-                    <p className="text-2xl font-black text-slate-900 mt-1">
+                    <p className="text-xs font-semibold text-slate-500">Total OPD Bookings</p>
+                    <p className="text-2xl font-bold text-slate-900 mt-1 tabular-nums">
                       {appointmentsLoaded && !appointmentsError ? appointments.length : '—'}
                     </p>
-                    <p className="text-[11px] text-emerald-700 mt-1 font-semibold">
+                    <p className="text-xs text-emerald-700 mt-1 font-medium">
                       {appointmentsLoaded && !appointmentsError
                         ? `${statusCounts.PENDING} pending • ${statusCounts.CONFIRMED} confirmed`
                         : appointmentsError
@@ -1959,11 +1972,11 @@ export default function AdminPortal() {
                     </p>
                   </div>
                   <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-xs">
-                    <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Completed Visits</p>
-                    <p className="text-2xl font-black text-slate-900 mt-1">
+                    <p className="text-xs font-semibold text-slate-500">Completed Visits</p>
+                    <p className="text-2xl font-bold text-slate-900 mt-1 tabular-nums">
                       {appointmentsLoaded && !appointmentsError ? statusCounts.COMPLETED : '—'}
                     </p>
-                    <p className="text-[11px] text-sky-700 mt-1 font-semibold">
+                    <p className="text-xs text-sky-700 mt-1 font-medium">
                       {appointmentsLoaded && !appointmentsError
                         ? `${Math.round((statusCounts.COMPLETED / totalAptCount) * 100)}% completion rate`
                         : appointmentsError
@@ -1972,18 +1985,18 @@ export default function AdminPortal() {
                     </p>
                   </div>
                   <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-xs">
-                    <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Local Browser Articles</p>
-                    <p className="text-2xl font-black text-slate-900 mt-1">{articles.length}</p>
-                    <p className="text-[11px] text-indigo-700 mt-1 font-semibold">
+                    <p className="text-xs font-semibold text-slate-500">Local Browser Articles</p>
+                    <p className="text-2xl font-bold text-slate-900 mt-1 tabular-nums">{articles.length}</p>
+                    <p className="text-xs text-indigo-700 mt-1 font-medium">
                       Stored in this browser (server posts separate)
                     </p>
                   </div>
                   <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-xs">
-                    <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Active Doctors &amp; Jobs</p>
-                    <p className="text-2xl font-black text-slate-900 mt-1">
+                    <p className="text-xs font-semibold text-slate-500">Active Doctors &amp; Jobs</p>
+                    <p className="text-2xl font-bold text-slate-900 mt-1 tabular-nums">
                       {adminDoctors.filter((d) => d.isActive).length} / {jobOpenings.filter((j) => j.isActive).length}
                     </p>
-                    <p className="text-[11px] text-amber-700 mt-1 font-semibold">Doctors active • Open roles</p>
+                    <p className="text-xs text-amber-700 mt-1 font-medium">Doctors active • Open roles</p>
                   </div>
                 </div>
 
@@ -2847,7 +2860,7 @@ export default function AdminPortal() {
                 <div className="space-y-6">
                   {/* Topic Input */}
                   <div className="space-y-3">
-                    <label className="block text-xs font-bold text-slate-300 uppercase tracking-wider">
+                    <label className="block text-xs font-semibold text-slate-300">
                       What health topic or patient tip would you like to share?
                     </label>
                     <div className="relative">
@@ -2903,7 +2916,7 @@ export default function AdminPortal() {
               {creationMode === 'custom' && (
                 <form onSubmit={handlePublishCustom} className="space-y-4">
                   <div className="space-y-1.5">
-                    <label className="block text-xs font-bold text-slate-300 uppercase tracking-wider">
+                    <label className="block text-xs font-semibold text-slate-300">
                       Article / Newsletter Headline
                     </label>
                     <input
@@ -2917,7 +2930,7 @@ export default function AdminPortal() {
                   </div>
 
                   <div className="space-y-2">
-                    <label className="block text-xs font-bold text-slate-300 uppercase tracking-wider">
+                    <label className="block text-xs font-semibold text-slate-300">
                       Category
                     </label>
                     <select
@@ -2947,7 +2960,7 @@ export default function AdminPortal() {
 
                   <div className="space-y-1.5">
                     <div className="flex items-center justify-between">
-                      <label className="block text-xs font-bold text-slate-300 uppercase tracking-wider">
+                      <label className="block text-xs font-semibold text-slate-300">
                         Full Article Body Content
                       </label>
                       <span className="text-[11px] text-emerald-400 font-semibold">
@@ -2966,7 +2979,7 @@ export default function AdminPortal() {
 
                   {/* Publishing Destinations Checkboxes */}
                   <div className="bg-slate-900 p-4 rounded-2xl space-y-2 border border-slate-700 text-xs">
-                    <span className="block text-[11px] font-bold text-emerald-400 uppercase tracking-wider mb-2">
+                    <span className="block text-xs font-semibold text-emerald-400 mb-2">
                       Where would you like to publish this post?
                     </span>
                     <label className="flex items-center gap-2 text-slate-200 font-semibold cursor-pointer">
@@ -3035,7 +3048,7 @@ export default function AdminPortal() {
               {generatedDrafts && (
                 <div className="space-y-4 pt-4 border-t border-slate-700/80">
                   <div className="flex items-center justify-between">
-                    <h3 className="text-xs font-bold text-slate-300 uppercase tracking-wider">
+                    <h3 className="text-xs font-semibold text-slate-300">
                       Select Your Preferred Draft Option
                     </h3>
                     <span className="text-[11px] text-emerald-400 font-semibold">3 AI Options Ready</span>
@@ -3055,7 +3068,7 @@ export default function AdminPortal() {
                           }`}
                         >
                           <div className="flex items-center justify-between">
-                            <span className="text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-slate-800 text-emerald-300 border border-slate-700">
+                            <span className="text-xs font-medium px-2.5 py-0.5 rounded-full bg-slate-800 text-emerald-300 border border-slate-700">
                               {draft.type}
                             </span>
                             {isSelected && <CheckCircle2 className="w-4 h-4 text-[#10B981]" />}
@@ -3073,7 +3086,7 @@ export default function AdminPortal() {
               {generatedDrafts && selectedDraftId && (
                 <div className="bg-slate-900 border border-slate-700 rounded-2xl p-5 space-y-4">
                   <div className="flex items-center justify-between border-b border-slate-800 pb-3">
-                    <span className="text-xs font-bold text-emerald-400 uppercase tracking-wider flex items-center gap-1.5">
+                    <span className="text-xs font-semibold text-emerald-400 flex items-center gap-1.5">
                       <Edit3 className="w-3.5 h-3.5" />
                       Review &amp; Edit Selected Post
                     </span>

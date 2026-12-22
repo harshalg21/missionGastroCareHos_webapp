@@ -1,12 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { 
-  Menu, 
-  X, 
-  ChevronDown, 
-  Calendar, 
-  Stethoscope
-} from 'lucide-react';
+import { List as Menu, X, CaretDown as ChevronDown, CalendarBlank as Calendar, Stethoscope, Newspaper, Microscope, Info } from '@phosphor-icons/react';
 
 // Bespoke Custom Non-Lucide SVG Icons for Navbar Navigation
 const NavHomeIcon = () => (
@@ -39,31 +33,11 @@ const NavMediaIcon = () => (
   </svg>
 );
 
-const NavCareersIcon = () => (
-  <svg className="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-    <rect x="3" y="7" width="18" height="13" rx="2.5" />
-    <path d="M8.5 7V5a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v2" />
-    <path d="M3 12.5h18" />
-  </svg>
-);
-
-const NavContactIcon = () => (
-  <svg className="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-    <rect x="2.5" y="5" width="19" height="14" rx="2.5" />
-    <path d="m3.5 7 7.5 5.5a1.8 1.8 0 0 0 2 0L20.5 7" />
-  </svg>
-);
-
 const mediaMenuList = [
   {
     title: "Hospital Campus Gallery",
     href: "/media?tab=campus-gallery",
     desc: "OT Suites, ICU, Endoscopy & Surgical Infrastructure Photos"
-  },
-  {
-    title: "Doctor's Health Advisories & Blog",
-    href: "/media?tab=health-articles",
-    desc: "Digestive health guides & GI tips by Dr. Jitendra Mistry"
   },
   {
     title: "Press Coverage & News",
@@ -83,11 +57,15 @@ const servicesList = [
 
 export default function Navbar() {
   const [isScrolled, setIsScrolled] = useState(false);
+  const [isHovered, setIsHovered] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [servicesOpen, setServicesOpen] = useState(false);
   const [mediaOpen, setMediaOpen] = useState(false);
   const location = useLocation();
   const pathname = location.pathname;
+  const isBlogTab = pathname === '/media' && location.search.includes('health-articles');
+  const isHome = pathname === '/';
+  const isSolid = !isHome || isScrolled || isHovered || servicesOpen || mediaOpen || mobileMenuOpen;
 
   useEffect(() => {
     const handleScroll = () => {
@@ -98,11 +76,17 @@ export default function Navbar() {
   }, []);
 
   return (
-    <header className={`sticky top-0 z-40 transition-all duration-300 print:hidden ${
-      isScrolled 
-        ? 'bg-[#0B151D]/90 backdrop-blur-xl shadow-xl border-b border-white/10' 
-        : 'bg-[#0E1B24]/85 backdrop-blur-md border-b border-white/10'
-    }`}>
+    <header
+      onMouseEnter={() => setIsHovered(true)}
+      onMouseLeave={() => setIsHovered(false)}
+      className={`sticky top-0 z-40 transition-colors duration-300 print:hidden ${
+        isHome ? '-mb-20 ' : ''
+      }${
+        isSolid
+          ? 'bg-[#0B151D]/95 backdrop-blur-xl shadow-xl border-b border-white/10'
+          : 'bg-gradient-to-b from-black/55 via-black/25 to-transparent border-b border-white/10'
+      }`}
+    >
       <div className="max-w-[1560px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-12">
         <div className="flex items-center justify-between h-20 gap-2 sm:gap-4 xl:gap-8">
           
@@ -114,7 +98,7 @@ export default function Navbar() {
               className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl shadow-md shrink-0 object-contain bg-white p-0.5 border border-white/20"
             />
             <div className="flex flex-col min-w-0">
-              <span className="font-extrabold text-base sm:text-lg xl:text-xl tracking-tight text-white group-hover:text-teal-300 transition-colors leading-tight whitespace-nowrap truncate">
+              <span className="font-bold text-base sm:text-lg xl:text-xl tracking-tight text-white group-hover:text-teal-300 transition-colors leading-tight whitespace-nowrap truncate">
                 MISSION GASTROCARE
               </span>
               <span className="text-[9px] sm:text-[10px] xl:text-[11px] text-slate-300 tracking-wide font-semibold mt-0.5 whitespace-nowrap truncate">
@@ -123,11 +107,11 @@ export default function Navbar() {
             </div>
           </Link>
 
-          {/* Desktop Navigation Links - Sleek Frosted Glass Capsule Bar with Bold Typography */}
-          <nav className="hidden lg:flex items-center gap-1 xl:gap-1.5 bg-white/5 backdrop-blur-md border border-white/10 rounded-full px-2 py-1.5 shadow-inner shrink-0">
+          {/* Desktop Navigation Links */}
+          <nav className="hidden lg:flex items-center gap-1 xl:gap-1.5 px-1 py-1 shrink-0">
             <Link 
               to="/" 
-              className={`px-2.5 xl:px-3.5 py-1.5 rounded-full text-xs xl:text-sm font-bold whitespace-nowrap transition-all flex items-center gap-1.5 ${
+              className={`px-2.5 xl:px-3.5 py-1.5 rounded-full text-xs xl:text-sm font-semibold whitespace-nowrap transition-colors flex items-center gap-1.5 ${
                 pathname === '/' 
                   ? 'text-white bg-white/20 border border-white/25 shadow-inner' 
                   : 'text-slate-200 hover:text-white hover:bg-white/10'
@@ -139,13 +123,13 @@ export default function Navbar() {
 
             <Link 
               to="/about" 
-              className={`px-2.5 xl:px-3.5 py-1.5 rounded-full text-xs xl:text-sm font-bold whitespace-nowrap transition-all flex items-center gap-1.5 ${
+              className={`px-2.5 xl:px-3.5 py-1.5 rounded-full text-xs xl:text-sm font-semibold whitespace-nowrap transition-colors flex items-center gap-1.5 ${
                 pathname === '/about' 
                   ? 'text-white bg-white/20 border border-white/25 shadow-inner' 
                   : 'text-slate-200 hover:text-white hover:bg-white/10'
               }`}
             >
-              <span className="w-1.5 h-1.5 rounded-full bg-slate-300 shrink-0" />
+              <Info className="w-3.5 h-3.5 shrink-0" />
               <span>About</span>
             </Link>
 
@@ -168,20 +152,20 @@ export default function Navbar() {
                 onKeyDown={(e) => {
                   if (e.key === 'Escape') setServicesOpen(false);
                 }}
-                className={`px-2.5 xl:px-3.5 py-1.5 rounded-full text-xs xl:text-sm font-bold whitespace-nowrap transition-all flex items-center gap-1.5 ${
+                className={`px-2.5 xl:px-3.5 py-1.5 rounded-full text-xs xl:text-sm font-semibold whitespace-nowrap transition-colors flex items-center gap-1.5 ${
                   pathname?.startsWith('/services') 
                     ? 'text-white bg-white/20 border border-white/25 shadow-inner' 
                     : 'text-slate-200 hover:text-white hover:bg-white/10'
                 }`}
               >
-                <span className="w-1.5 h-1.5 rounded-xs bg-slate-300 shrink-0" />
+                <Stethoscope className="w-3.5 h-3.5 shrink-0" />
                 <span>Services</span>
                 <ChevronDown className={`w-3.5 h-3.5 transition-transform duration-200 shrink-0 ${servicesOpen ? 'rotate-180 text-teal-300' : 'text-slate-300'}`} />
               </Link>
 
               {servicesOpen && (
                 <div className="absolute top-full left-0 mt-2 w-96 bg-[#0B151D]/95 backdrop-blur-2xl border border-white/15 rounded-2xl shadow-2xl p-3 grid grid-cols-1 gap-1 z-50 animate-in fade-in slide-in-from-top-2 duration-200">
-                  <div className="px-3 py-1.5 text-xs font-bold text-teal-300 uppercase tracking-wider border-b border-white/10 mb-1 flex items-center justify-between">
+                  <div className="px-3 py-1.5 text-xs font-semibold text-teal-300 border-b border-white/10 mb-1 flex items-center justify-between">
                     <span>Clinical Departments</span>
                     <Stethoscope className="w-3.5 h-3.5 text-teal-300" />
                   </div>
@@ -216,7 +200,7 @@ export default function Navbar() {
 
             <Link 
               to="/doctors" 
-              className={`px-2.5 xl:px-3.5 py-1.5 rounded-full text-xs xl:text-sm font-bold whitespace-nowrap transition-all flex items-center gap-1.5 ${
+              className={`px-2.5 xl:px-3.5 py-1.5 rounded-full text-xs xl:text-sm font-semibold whitespace-nowrap transition-colors flex items-center gap-1.5 ${
                 pathname === '/doctors' 
                   ? 'text-white bg-white/20 border border-white/25 shadow-inner' 
                   : 'text-slate-200 hover:text-white hover:bg-white/10'
@@ -228,7 +212,7 @@ export default function Navbar() {
 
             <Link 
               to="/facilities" 
-              className={`px-2.5 xl:px-3.5 py-1.5 rounded-full text-xs xl:text-sm font-bold whitespace-nowrap transition-all flex items-center gap-1.5 ${
+              className={`px-2.5 xl:px-3.5 py-1.5 rounded-full text-xs xl:text-sm font-semibold whitespace-nowrap transition-colors flex items-center gap-1.5 ${
                 pathname === '/facilities' 
                   ? 'text-white bg-white/20 border border-white/25 shadow-inner' 
                   : 'text-slate-200 hover:text-white hover:bg-white/10'
@@ -257,8 +241,8 @@ export default function Navbar() {
                 onKeyDown={(e) => {
                   if (e.key === 'Escape') setMediaOpen(false);
                 }}
-                className={`px-2.5 xl:px-3.5 py-1.5 rounded-full text-xs xl:text-sm font-bold whitespace-nowrap transition-all flex items-center gap-1.5 ${
-                  pathname?.startsWith('/media') 
+                className={`px-2.5 xl:px-3.5 py-1.5 rounded-full text-xs xl:text-sm font-semibold whitespace-nowrap transition-colors flex items-center gap-1.5 ${
+                  pathname?.startsWith('/media') && !isBlogTab
                     ? 'text-white bg-white/20 border border-white/25 shadow-inner' 
                     : 'text-slate-200 hover:text-white hover:bg-white/10'
                 }`}
@@ -270,7 +254,7 @@ export default function Navbar() {
 
               {mediaOpen && (
                 <div className="absolute top-full left-0 mt-2 w-80 bg-[#0B151D]/95 backdrop-blur-2xl border border-white/15 rounded-2xl shadow-2xl p-3 grid grid-cols-1 gap-1 z-50 animate-in fade-in slide-in-from-top-2 duration-200">
-                  <div className="px-3 py-1.5 text-xs font-bold text-teal-300 uppercase tracking-wider border-b border-white/10 mb-1 flex items-center justify-between">
+                  <div className="px-3 py-1.5 text-xs font-semibold text-teal-300 border-b border-white/10 mb-1 flex items-center justify-between">
                     <span>Media &amp; Health Hub</span>
                     <NavMediaIcon />
                   </div>
@@ -295,27 +279,27 @@ export default function Navbar() {
             </div>
 
             <Link 
-              to="/careers" 
-              className={`px-2.5 xl:px-3.5 py-1.5 rounded-full text-xs xl:text-sm font-bold whitespace-nowrap transition-all flex items-center gap-1.5 ${
-                pathname === '/careers' 
+              to="/media?tab=health-articles" 
+              className={`px-2.5 xl:px-3.5 py-1.5 rounded-full text-xs xl:text-sm font-semibold whitespace-nowrap transition-colors flex items-center gap-1.5 ${
+                isBlogTab || pathname === '/blog'
                   ? 'text-white bg-white/20 border border-white/25 shadow-inner' 
                   : 'text-slate-200 hover:text-white hover:bg-white/10'
               }`}
             >
-              <NavCareersIcon />
-              <span>Careers</span>
+              <Newspaper className="w-3.5 h-3.5 shrink-0" />
+              <span>Blog</span>
             </Link>
 
             <Link 
-              to="/contact" 
-              className={`px-2.5 xl:px-3.5 py-1.5 rounded-full text-xs xl:text-sm font-bold whitespace-nowrap transition-all flex items-center gap-1.5 ${
-                pathname === '/contact' 
+              to="/research" 
+              className={`px-2.5 xl:px-3.5 py-1.5 rounded-full text-xs xl:text-sm font-semibold whitespace-nowrap transition-colors flex items-center gap-1.5 ${
+                pathname === '/research' 
                   ? 'text-white bg-white/20 border border-white/25 shadow-inner' 
                   : 'text-slate-200 hover:text-white hover:bg-white/10'
               }`}
             >
-              <NavContactIcon />
-              <span>Contact</span>
+              <Microscope className="w-3.5 h-3.5 shrink-0" />
+              <span>Research</span>
             </Link>
           </nav>
 
@@ -334,7 +318,7 @@ export default function Navbar() {
           <div className="flex lg:hidden items-center gap-1.5 sm:gap-2 shrink-0">
             <Link
               to="/book-appointment"
-              className="px-3 py-1.5 rounded-full text-xs font-bold text-white bg-gradient-to-r from-[#FF5E5B] to-[#FF4545] shadow-sm"
+              className="px-3 py-1.5 rounded-full text-xs font-semibold text-white bg-[#FF4D4D] hover:bg-[#E63E3E] transition-colors shadow-sm"
             >
               Book
             </Link>
@@ -395,6 +379,20 @@ export default function Navbar() {
             Media &amp; News
           </Link>
           <Link
+            to="/media?tab=health-articles"
+            className={`block px-3.5 py-2.5 rounded-xl text-base font-bold ${isBlogTab ? 'text-white bg-white/20 border border-white/25' : 'text-slate-200'}`}
+            onClick={() => setMobileMenuOpen(false)}
+          >
+            Blog
+          </Link>
+          <Link
+            to="/research"
+            className={`block px-3.5 py-2.5 rounded-xl text-base font-bold ${pathname === '/research' ? 'text-white bg-white/20 border border-white/25' : 'text-slate-200'}`}
+            onClick={() => setMobileMenuOpen(false)}
+          >
+            Research &amp; Development
+          </Link>
+          <Link
             to="/careers"
             className={`block px-3.5 py-2.5 rounded-xl text-base font-bold ${pathname === '/careers' ? 'text-white bg-white/20 border border-white/25' : 'text-slate-200'}`}
             onClick={() => setMobileMenuOpen(false)}
@@ -412,7 +410,7 @@ export default function Navbar() {
           <div className="pt-4 border-t border-white/10">
             <Link
               to="/book-appointment"
-              className="flex items-center justify-center gap-2 w-full py-3 rounded-full font-bold text-white bg-gradient-to-r from-[#FF5E5B] to-[#FF4545] shadow-lg"
+              className="flex items-center justify-center gap-2 w-full py-3 rounded-full font-semibold text-white bg-[#FF4D4D] hover:bg-[#E63E3E] transition-colors shadow-md"
               onClick={() => setMobileMenuOpen(false)}
             >
               <Calendar className="w-5 h-5" />

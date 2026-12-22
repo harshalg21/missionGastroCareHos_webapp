@@ -1,18 +1,7 @@
 import React, { useEffect, useState, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { apiRequest, ApiClientError } from '@/lib/api';
-import { 
-  CheckCircle2, 
-  ArrowRight, 
-  ArrowLeft,
-  Upload,
-  Lock,
-  CreditCard,
-  FileText,
-  X,
-  Home,
-  Printer
-} from 'lucide-react';
+import { CheckCircle as CheckCircle2, ArrowRight, ArrowLeft, UploadSimple as Upload, Lock, CreditCard, FileText, X, House as Home, Printer } from '@phosphor-icons/react';
 
 interface ApiDoctor {
   id: string;
@@ -384,7 +373,7 @@ export default function AppointmentForm({
       {/* Progress Header Bar */}
       {!isBooked && (
         <div className="space-y-4 border-b border-slate-100 pb-6 print:hidden">
-          <div className="flex items-center justify-between text-xs font-extrabold uppercase tracking-wider text-[#64748B]">
+          <div className="flex items-center justify-between text-xs font-semibold text-[#64748B]">
             <span className={step >= 1 ? 'text-[#1D5E54]' : ''}>1. Select Doctor &amp; Slot</span>
             <span className={step >= 2 ? 'text-[#1D5E54]' : ''}>2. Patient Details</span>
             <span className={step >= 3 ? 'text-[#1D5E54]' : ''}>3. Reservation &amp; Payment Preference</span>
@@ -392,7 +381,7 @@ export default function AppointmentForm({
 
           <div className="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
             <div
-              className="h-full pastel-emerald-gradient transition-all duration-300"
+              className="h-full pastel-emerald-gradient transition-[width] duration-300"
               style={{ width: `${(step / 3) * 100}%` }}
             ></div>
           </div>
@@ -413,7 +402,7 @@ export default function AppointmentForm({
               </div>
             </div>
             <div className="text-right text-[10px] text-[#334155] space-y-0.5">
-              <p className="font-extrabold text-[#1D5E54] text-xs uppercase tracking-wider">Official OPD Slip</p>
+              <p className="font-bold text-[#1D5E54] text-xs">Official OPD Slip</p>
               <p>24x7 Helpline: (+91) 99253 29142</p>
               <p>Landline: 0265-2393766</p>
               <p>OPD Hours: 3:00 PM – 6:00 PM (Mon–Fri)</p>
@@ -425,10 +414,10 @@ export default function AppointmentForm({
           </div>
 
           <div className="space-y-2">
-            <span className="text-xs font-extrabold uppercase tracking-wider text-[#1D5E54] bg-[#E1F2EE] px-3 py-1 rounded-full border border-[#BDE3DB]">
+            <span className="text-xs font-semibold text-[#1D5E54] bg-[#E1F2EE] px-3 py-1 rounded-full border border-[#BDE3DB] tabular-nums">
               Booking Ref: {confirmedDetails?.bookingRef || bookingRef || 'MGC-849201'} • {confirmedDetails?.status || 'PENDING'}
             </span>
-            <h2 className="text-2xl font-extrabold text-[#0F172A]">
+            <h2 className="text-2xl font-bold text-[#0F172A]">
               {confirmedDetails?.status === 'CONFIRMED'
                 ? 'Consultation Appointment Confirmed!'
                 : 'Appointment Slot Reserved (Confirmation Pending)'}
@@ -483,8 +472,8 @@ export default function AppointmentForm({
           </div>
 
           {/* Highlighted Clinical Timing Disclaimer (Visible on screen & printed receipt) */}
-          <div className="bg-amber-50 border border-amber-200/90 rounded-xl p-3.5 max-w-md mx-auto text-left flex items-start gap-2.5 text-[11px] text-amber-950 print:max-w-full">
-            <span className="font-extrabold text-amber-800 bg-amber-200/70 px-1.5 py-0.5 rounded uppercase tracking-wider text-[9px] shrink-0 mt-0.5">
+          <div className="bg-amber-50 border border-amber-200/90 rounded-xl p-3.5 max-w-md mx-auto text-left flex items-start gap-2.5 text-xs text-amber-950 print:max-w-full">
+            <span className="font-semibold text-amber-800 bg-amber-200/70 px-1.5 py-0.5 rounded text-xs shrink-0 mt-0.5">
               Note
             </span>
             <p className="font-medium leading-relaxed">
@@ -736,8 +725,8 @@ export default function AppointmentForm({
                     </p>
                   )}
                   {consultType === 'in-person' && !slotsError && !doctorOnLeave.onLeave && activeSlots.length > 0 && (
-                    <div className="bg-amber-50 border border-amber-200/90 rounded-xl p-3 mt-2 text-left flex items-start gap-2.5 text-[11px] text-amber-950">
-                      <span className="font-extrabold text-amber-800 bg-amber-200/70 px-1.5 py-0.5 rounded uppercase tracking-wider text-[9px] shrink-0 mt-0.5">
+                    <div className="bg-amber-50 border border-amber-200/90 rounded-xl p-3 mt-2 text-left flex items-start gap-2.5 text-xs text-amber-950">
+                      <span className="font-semibold text-amber-800 bg-amber-200/70 px-1.5 py-0.5 rounded text-xs shrink-0 mt-0.5">
                         Note
                       </span>
                       <p className="font-medium leading-relaxed">
@@ -1058,7 +1047,7 @@ export default function AppointmentForm({
 
               {/* Payment Gateway Selector */}
               <div className="space-y-3">
-                <label className="block text-xs font-extrabold uppercase tracking-wider text-[#334155]">Select Payment Method (Razorpay India)</label>
+                <label className="block text-xs font-semibold text-[#334155]">Select Payment Method (Razorpay India)</label>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   <button
                     type="button"

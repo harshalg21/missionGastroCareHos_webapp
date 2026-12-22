@@ -1,11 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { 
-  Facebook, 
-  Linkedin, 
-  Youtube, 
-  Instagram,
-  MessageCircle 
-} from 'lucide-react';
+import { FacebookLogo as Facebook, LinkedinLogo as Linkedin, YoutubeLogo as Youtube, InstagramLogo as Instagram, ChatCircle as MessageCircle } from '@phosphor-icons/react';
 
 interface SocialChannel {
   name: string;
