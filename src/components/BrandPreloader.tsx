@@ -26,6 +26,14 @@ export default function BrandPreloader() {
   }, []);
 
   useEffect(() => {
+    const isRevealed = phase === 'open' || phase === 'done';
+    (window as Window & { __mgcPreloaderOpen?: boolean }).__mgcPreloaderOpen = isRevealed;
+    if (isRevealed) {
+      window.dispatchEvent(new Event('mgc:preloader-open'));
+    }
+  }, [phase]);
+
+  useEffect(() => {
     if (phase === 'done') return;
 
     if (shouldReduceMotion) {

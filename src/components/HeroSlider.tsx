@@ -2,6 +2,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { MagnifyingGlass as Search, Play, Pause, Star } from '@phosphor-icons/react';
 import { openGlobalSearch } from './GlobalSearchModal';
+import OdometerNumber from './OdometerNumber';
 
 const heroContent = {
   subtitle:
@@ -177,7 +178,7 @@ export default function HeroSlider() {
             <div className="px-5 py-4 md:py-1 text-center">
               <div className="mx-auto mb-2.5 w-5 h-0.5 rounded-full bg-[#5EEAD4]/60" />
               <div className="text-3xl sm:text-4xl font-bold tracking-tight text-white tabular-nums">
-                20,000+
+                <OdometerNumber value="20,000+" delayMs={100} />
               </div>
               <p className="mt-1.5 text-xs font-semibold text-emerald-100">Successful GI Surgeries</p>
               <p className="text-[11px] text-slate-300 mt-0.5">Laparoscopic &amp; HPB</p>
@@ -186,7 +187,7 @@ export default function HeroSlider() {
             <div className="px-5 py-4 md:py-1 text-center">
               <div className="mx-auto mb-2.5 w-5 h-0.5 rounded-full bg-[#5EEAD4]/60" />
               <div className="text-3xl sm:text-4xl font-bold tracking-tight text-white tabular-nums">
-                15+ Yrs
+                <OdometerNumber value="15+ Yrs" delayMs={200} />
               </div>
               <p className="mt-1.5 text-xs font-semibold text-emerald-100">Clinical Excellence</p>
               <p className="text-[11px] text-slate-300 mt-0.5">Vadodara &amp; Gujarat</p>
@@ -195,7 +196,7 @@ export default function HeroSlider() {
             <div className="px-5 py-4 md:py-1 text-center">
               <div className="mx-auto mb-2.5 w-5 h-0.5 rounded-full bg-amber-400/70" />
               <div className="text-3xl sm:text-4xl font-bold tracking-tight text-white tabular-nums inline-flex items-center justify-center gap-1">
-                <span>4.8</span>
+                <OdometerNumber value="4.8" delayMs={300} />
                 <Star className="w-6 h-6 text-amber-400 fill-amber-400" />
               </div>
               <p className="mt-1.5 text-xs font-semibold text-emerald-100">Verified Patient Rating</p>
@@ -205,7 +206,7 @@ export default function HeroSlider() {
             <div className="px-5 py-4 md:py-1 text-center">
               <div className="mx-auto mb-2.5 w-5 h-0.5 rounded-full bg-[#5EEAD4]/60" />
               <div className="text-3xl sm:text-4xl font-bold tracking-tight text-white tabular-nums">
-                24×7
+                <OdometerNumber value="24×7" delayMs={400} />
               </div>
               <p className="mt-1.5 text-xs font-semibold text-emerald-100">Emergency &amp; GI ICU</p>
               <p className="text-[11px] text-slate-300 mt-0.5">Round-the-Clock Triage</p>
