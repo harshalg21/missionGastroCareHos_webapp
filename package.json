@@ -18,6 +18,7 @@
     "skill:bundles": "node .agents/skills.cjs bundles"
   },
   "dependencies": {
+    "@phosphor-icons/react": "^2.1.10",
     "agentation": "^3.0.2",
     "clsx": "^2.1.1",
     "framer-motion": "^11.11.17",
