@@ -18,9 +18,11 @@
     "skill:bundles": "node .agents/skills.cjs bundles"
   },
   "dependencies": {
+    "@phosphor-icons/react": "^2.1.10",
     "agentation": "^3.0.2",
     "clsx": "^2.1.1",
     "framer-motion": "^11.11.17",
+    "gastrocare-webapp": "file:../gastrocareWebapp",
     "lucide-react": "^0.454.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
