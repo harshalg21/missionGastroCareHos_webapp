@@ -155,7 +155,7 @@ export default function App() {
       <AIChatWidget />
       <GlobalSearchModal />
       <BackToTopButton />
-      <Agentation />
+      {import.meta.env.DEV && <Agentation />}
     </div>
   );
 }
