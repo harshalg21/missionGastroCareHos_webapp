@@ -68,14 +68,14 @@ export default function BrandPreloader() {
       animate={{ opacity: isOpening ? 0 : 1 }}
       transition={{ duration: 0.72 * SPEED, ease: [0.76, 0, 0.24, 1] }}
       style={{ willChange: 'opacity' }}
-      className="fixed inset-0 z-[100] pointer-events-none select-none print:hidden overflow-hidden bg-gradient-to-br from-[#164E43] via-[#1D5E54] to-[#287366]"
+      className="fixed inset-0 z-[100] pointer-events-none select-none print:hidden overflow-hidden bg-gradient-to-br from-[#9BB6CA] via-[#A4BDB6] to-[#85ADAC]"
     >
-      {/* Soft Mint Radial Glow */}
+      {/* Subtle Sunlight Lemon-Mist Radial Glow */}
       <div
-        className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[580px] h-[580px] rounded-full opacity-35 pointer-events-none"
+        className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[580px] h-[580px] rounded-full opacity-65 pointer-events-none"
         style={{
           background:
-            'radial-gradient(circle, rgba(94,234,212,0.45) 0%, rgba(58,157,143,0.18) 45%, transparent 72%)'
+            'radial-gradient(circle, rgba(246,240,176,0.3) 0%, rgba(214,226,204,0.16) 46%, transparent 72%)'
         }}
       />
 
@@ -85,7 +85,7 @@ export default function BrandPreloader() {
         animate={isOpening ? { scale: 28, opacity: 1 } : { scale: 0, opacity: 0.9 }}
         transition={{ duration: 0.72 * SPEED, ease: [0.76, 0, 0.24, 1] }}
         style={{ willChange: 'transform, opacity' }}
-        className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-24 h-24 rounded-full bg-[#BFD4D9] shadow-[0_0_60px_rgba(94,234,212,0.55)]"
+        className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-24 h-24 rounded-full bg-[#CADBE0] shadow-[0_0_60px_rgba(30,78,121,0.22)]"
       />
 
       {/* Centered Liquid-Fill Crest + Jumping Wordmark Lockup */}
@@ -116,7 +116,7 @@ export default function BrandPreloader() {
                 cy="64"
                 r="58"
                 fill="none"
-                stroke="rgba(255, 255, 255, 0.2)"
+                stroke="rgba(30, 78, 121, 0.16)"
                 strokeWidth="3"
               />
               <motion.circle
@@ -124,7 +124,7 @@ export default function BrandPreloader() {
                 cy="64"
                 r="58"
                 fill="none"
-                stroke="#FFFFFF"
+                stroke="#1E4E79"
                 strokeWidth="3.5"
                 strokeLinecap="round"
                 initial={{ pathLength: 0.15 }}
@@ -143,7 +143,7 @@ export default function BrandPreloader() {
               }}
               transition={{ duration: 0.55 * SPEED, ease: [0.22, 1, 0.36, 1] }}
               style={{ willChange: 'transform, opacity' }}
-              className="relative w-[104px] h-[104px] rounded-full bg-[#13463C]/85 border-[3px] border-white/90 shadow-[0_12px_40px_rgba(14,27,36,0.3)] flex items-center justify-center overflow-hidden"
+              className="relative w-[104px] h-[104px] rounded-full bg-[#E8F2F8]/90 border-[3px] border-[#1E4E79]/25 shadow-[0_12px_36px_rgba(13,34,56,0.14)] flex items-center justify-center overflow-hidden"
             >
               {/* Back Liquid Wave Layer (Translucent Mint-White) */}
               <motion.div
@@ -163,7 +163,7 @@ export default function BrandPreloader() {
                 >
                   <path
                     d="M0,18 Q25,2 50,18 T100,18 T150,18 T200,18 L200,140 L0,140 Z"
-                    fill="rgba(94, 234, 212, 0.45)"
+                    fill="rgba(30, 78, 121, 0.22)"
                   />
                 </motion.svg>
               </motion.div>
@@ -218,7 +218,7 @@ export default function BrandPreloader() {
             className="absolute left-1/2 whitespace-nowrap pointer-events-none"
           >
             <div className="flex flex-col text-left py-2">
-              <div className="text-2xl sm:text-3xl font-black tracking-tight text-white leading-none flex items-center">
+              <div className="text-2xl sm:text-3xl font-black tracking-tight text-[#0D2238] leading-none flex items-center">
                 <span className="inline-flex mr-2">
                   {WORD_1.map((ch, idx) => (
                     <motion.span
@@ -236,7 +236,7 @@ export default function BrandPreloader() {
                     </motion.span>
                   ))}
                 </span>
-                <span className="inline-flex text-[#5EEAD4]">
+                <span className="inline-flex text-[#134E46]">
                   {WORD_2.map((ch, idx) => (
                     <motion.span
                       key={`w2-${idx}`}
@@ -254,7 +254,7 @@ export default function BrandPreloader() {
                   ))}
                 </span>
               </div>
-              <span className="text-[11px] sm:text-xs font-semibold tracking-[0.12em] uppercase text-slate-200 mt-1.5">
+              <span className="text-[11px] sm:text-xs font-semibold tracking-[0.12em] uppercase text-[#1E3446] mt-1.5">
                 Institute of Gastroenterology &amp; GI Surgery
               </span>
               <motion.div
@@ -262,7 +262,7 @@ export default function BrandPreloader() {
                 animate={{ scaleX: showWordmark ? 1 : 0 }}
                 transition={{ duration: 0.45 * SPEED, delay: 0.12 * SPEED, ease: 'easeOut' }}
                 style={{ willChange: 'transform' }}
-                className="h-0.5 w-full bg-gradient-to-r from-[#5EEAD4] via-[#3A9D8F] to-transparent origin-left mt-2 rounded-full"
+                className="h-0.5 w-full bg-gradient-to-r from-[#1E4E79] via-[#1D5E54] to-transparent origin-left mt-2 rounded-full"
               />
             </div>
           </motion.div>
