@@ -144,6 +144,12 @@ function LiquidMedallion({
           transition={{ duration: 2.2, repeat: Infinity, ease: 'linear' }}
           style={{ willChange: 'transform' }}
         >
+          <defs>
+            <linearGradient id="liquidRingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stopColor="#1E4E79" />
+              <stop offset="100%" stopColor="#1D5E54" />
+            </linearGradient>
+          </defs>
           <circle
             cx="58"
             cy="58"
@@ -157,7 +163,7 @@ function LiquidMedallion({
             cy="58"
             r="52"
             fill="none"
-            stroke="#1D5E54"
+            stroke="url(#liquidRingGrad)"
             strokeWidth="3"
             strokeLinecap="round"
             strokeDasharray="88 240"

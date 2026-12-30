@@ -14,24 +14,6 @@ const emergencyKeywords = ['chest pain', 'severe bleeding', 'vomiting blood', 'u
 
 export default function AIChatWidget() {
   const [isOpen, setIsOpen] = useState(false);
-  const [showPromptBubble, setShowPromptBubble] = useState(() => {
-    try {
-      return sessionStorage.getItem('gastrocare_hide_chat_prompt') !== 'true';
-    } catch {
-      return true;
-    }
-  });
-
-  const handleDismissBubble = (e: React.MouseEvent) => {
-    e.stopPropagation();
-    e.preventDefault();
-    setShowPromptBubble(false);
-    try {
-      sessionStorage.setItem('gastrocare_hide_chat_prompt', 'true');
-    } catch {
-      // Ignore storage access errors in restricted browser modes
-    }
-  };
 
   const [input, setInput] = useState('');
   const navigate = useNavigate();
@@ -218,35 +200,22 @@ export default function AIChatWidget() {
         </defs>
       </svg>
 
-      {/* Apollo-Style Floating AI Assistant with Interactive Speech Bubble (Replicating Image 1) */}
+      {/* Floating AI Assistant with Hover-Only Speech Bubble */}
       {!isOpen && (
         <div className="flex flex-col items-end group/assist select-none">
-          {/* Speech Bubble matching Book Appointment CTA (#FF4D4D) */}
-          {showPromptBubble && (
-            <div className="relative mb-2.5 animate-in fade-in slide-in-from-bottom-2 duration-300">
-              <div className="flex items-center gap-2.5 bg-[#FF4D4D] hover:bg-[#E63E3E] text-white pl-4 pr-2 py-2 rounded-2xl shadow-lg transition-colors group select-none">
-                <button
-                  type="button"
-                  onClick={() => setIsOpen(true)}
-                  className="text-xs sm:text-sm font-semibold tracking-tight text-white cursor-pointer text-left focus:outline-none"
-                >
-                  Curious about your health? Ask us
-                </button>
-                <button
-                  type="button"
-                  onClick={handleDismissBubble}
-                  className="w-6 h-6 rounded-full bg-white/20 hover:bg-white/40 flex items-center justify-center text-white transition-colors shrink-0 cursor-pointer active:scale-90"
-                  aria-label="Dismiss prompt"
-                  title="Dismiss message"
-                >
-                  <X className="w-3.5 h-3.5 stroke-[2.5] pointer-events-none" />
-                </button>
-              </div>
+          {/* Speech Bubble matching Book Appointment CTA (#FF4D4D) — shown on hover */}
+          <div className="relative mb-2.5 opacity-0 translate-y-1 pointer-events-none group-hover/assist:opacity-100 group-hover/assist:translate-y-0 group-hover/assist:pointer-events-auto transition-all duration-200">
+            <button
+              type="button"
+              onClick={() => setIsOpen(true)}
+              className="flex items-center gap-2 bg-[#FF4D4D] hover:bg-[#E63E3E] text-white px-4 py-2 rounded-2xl shadow-lg transition-colors cursor-pointer text-xs sm:text-sm font-semibold tracking-tight text-left focus:outline-none whitespace-nowrap"
+            >
+              Curious about your health? Ask us
+            </button>
 
-              {/* Speech Bubble Arrow pointing to the orb */}
-              <div className="absolute -bottom-2 right-6 w-0 h-0 border-l-[7px] border-l-transparent border-r-[7px] border-r-transparent border-t-[8px] border-t-[#FF4D4D]" />
-            </div>
-          )}
+            {/* Speech Bubble Arrow pointing to the orb */}
+            <div className="absolute -bottom-2 right-6 w-0 h-0 border-l-[7px] border-l-transparent border-r-[7px] border-r-transparent border-t-[8px] border-t-[#FF4D4D]" />
+          </div>
 
           {/* 3D Multi-Sphere Assistant Button (with Soft Emerald Gradient Background) */}
           <button

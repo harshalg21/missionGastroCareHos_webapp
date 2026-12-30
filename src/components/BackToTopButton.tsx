@@ -77,8 +77,8 @@ export default function BackToTopButton() {
                 cx="22"
                 cy="22"
                 r={radius}
-                fill="rgba(14,27,36,0.75)"
-                stroke="rgba(29,94,84,0.3)"
+                fill="rgba(11,21,29,0.84)"
+                stroke="rgba(29,94,84,0.45)"
                 strokeWidth="2.75"
               />
               <circle

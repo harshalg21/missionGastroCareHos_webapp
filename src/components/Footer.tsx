@@ -4,7 +4,7 @@ import { MapPin, Phone, Clock, ShieldCheck, InstagramLogo as Instagram, Facebook
 
 export default function Footer() {
   return (
-    <footer id="site-footer" className="bg-[#1E293B] text-[#CBD5E1] text-sm font-mayo print:hidden">
+    <footer id="site-footer" className="bg-[#0B151D] text-[#CBD5E1] text-sm font-mayo print:hidden">
       {/* Top Accreditation & Emergency Banner */}
       <div className="bg-[#E1F2EE] border-b border-[#BDE3DB] py-8 px-4 sm:px-6 lg:px-8">
         <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6">
@@ -53,7 +53,7 @@ export default function Footer() {
               href="https://www.instagram.com/missiongastrocare"
               target="_blank"
               rel="noopener noreferrer"
-              className="w-9 h-9 rounded-lg bg-[#334155] border border-[#475569] flex items-center justify-center text-[#E2E8F0] hover:text-[#5EEAD4] hover:border-[#5EEAD4] transition-colors"
+              className="w-9 h-9 rounded-lg bg-[#13222E] border border-[#1E3342] flex items-center justify-center text-[#E2E8F0] hover:text-[#5EEAD4] hover:border-[#5EEAD4] transition-colors"
               aria-label="Instagram"
             >
               <Instagram className="w-4 h-4" />
@@ -62,7 +62,7 @@ export default function Footer() {
               href="https://www.facebook.com/p/Mission-Gastrocare-100068558808602/"
               target="_blank"
               rel="noopener noreferrer"
-              className="w-9 h-9 rounded-lg bg-[#334155] border border-[#475569] flex items-center justify-center text-[#E2E8F0] hover:text-[#5EEAD4] hover:border-[#5EEAD4] transition-colors"
+              className="w-9 h-9 rounded-lg bg-[#13222E] border border-[#1E3342] flex items-center justify-center text-[#E2E8F0] hover:text-[#5EEAD4] hover:border-[#5EEAD4] transition-colors"
               aria-label="Facebook"
             >
               <Facebook className="w-4 h-4" />
@@ -71,7 +71,7 @@ export default function Footer() {
               href="https://www.linkedin.com/company/mission-gastrocare-vadodara"
               target="_blank"
               rel="noopener noreferrer"
-              className="w-9 h-9 rounded-lg bg-[#334155] border border-[#475569] flex items-center justify-center text-[#E2E8F0] hover:text-[#5EEAD4] hover:border-[#5EEAD4] transition-colors"
+              className="w-9 h-9 rounded-lg bg-[#13222E] border border-[#1E3342] flex items-center justify-center text-[#E2E8F0] hover:text-[#5EEAD4] hover:border-[#5EEAD4] transition-colors"
               aria-label="LinkedIn"
             >
               <Linkedin className="w-4 h-4" />

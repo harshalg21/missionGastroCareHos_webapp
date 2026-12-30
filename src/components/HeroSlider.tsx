@@ -136,7 +136,7 @@ export default function HeroSlider() {
                 </span>
                 <span className="truncate">Search symptoms, ERCP, Dr. Mistry, cashless TPA...</span>
               </span>
-              <span className="px-3.5 py-1.5 rounded-lg bg-[#1D5E54] group-hover:bg-[#164E43] text-white text-[11px] font-bold shrink-0 transition-colors">
+              <span className="px-3.5 py-1.5 rounded-lg emerald-glow-btn text-white text-[11px] font-bold shrink-0 transition-all">
                 Search · ⌘K
               </span>
             </button>
@@ -164,7 +164,7 @@ export default function HeroSlider() {
               <button
                 type="button"
                 onClick={() => navigate('/ai-triage')}
-                className="font-bold text-[#5EEAD4] hover:text-white hover:underline transition-colors whitespace-nowrap"
+                className="px-2.5 py-0.5 rounded-full bg-[#5EEAD4]/15 border border-[#5EEAD4]/35 font-bold text-[#5EEAD4] hover:bg-[#5EEAD4]/25 hover:text-white transition-colors whitespace-nowrap"
               >
                 AI Symptom Triage →
               </button>
