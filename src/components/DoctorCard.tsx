@@ -53,7 +53,9 @@ export default function DoctorCard({ doctor }: { doctor: Doctor }) {
               {!imgError ? (
                 <img
                   src={doctor.photoUrl}
-                  alt={doctor.name}
+                  alt={`${doctor.name} – ${doctor.role} at Mission Gastrocare, Vadodara`}
+                  loading="lazy"
+                  decoding="async"
                   onError={() => setImgError(true)}
                   className={`w-full h-full object-cover ${getImagePositionClass(doctor.photoUrl)}`}
                 />
@@ -115,7 +117,9 @@ export default function DoctorCard({ doctor }: { doctor: Doctor }) {
                 {!imgError ? (
                   <img
                     src={doctor.photoUrl}
-                    alt={doctor.name}
+                    alt={`${doctor.name} – ${doctor.role}`}
+                    loading="lazy"
+                    decoding="async"
                     className={`w-full h-full object-cover ${getImagePositionClass(doctor.photoUrl)} rounded-lg`}
                   />
                 ) : (

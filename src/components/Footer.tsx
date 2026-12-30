@@ -39,6 +39,8 @@ export default function Footer() {
             <img
               src="/mgc-logo-icon.png"
               alt="Mission Gastrocare Official Emblem"
+              loading="lazy"
+              decoding="async"
               className="w-10 h-10 rounded-xl shadow-sm object-contain bg-white p-0.5 border border-[#BDE3DB]"
             />
             <span className="font-extrabold text-lg tracking-tight text-white">

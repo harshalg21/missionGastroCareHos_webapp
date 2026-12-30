@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Robot as Bot, X, PaperPlaneTilt as Send } from '@phosphor-icons/react';
+import NurseMascotIcon from './icons/NurseMascotIcon';
 
 interface Message {
   id: string;
@@ -217,32 +218,19 @@ export default function AIChatWidget() {
             <div className="absolute -bottom-2 right-6 w-0 h-0 border-l-[7px] border-l-transparent border-r-[7px] border-r-transparent border-t-[8px] border-t-[#FF4D4D]" />
           </div>
 
-          {/* 3D Multi-Sphere Assistant Button (with Soft Emerald Gradient Background) */}
+          {/* GastroCare Buddy Clinical Nurse Mascot Button */}
           <button
             onClick={() => setIsOpen(true)}
-            className="w-16 h-16 rounded-full bg-gradient-to-br from-[#E8F6F3] via-[#D1EBE5] to-[#BDE3DB] border-2 border-[#5EEAD4]/60 shadow-lg flex items-center justify-center active:scale-95 transition-transform relative cursor-pointer ring-2 ring-[#E8F6F3]/80"
+            className="w-16 h-16 rounded-full bg-[#E1F2EE] border-2 border-[#5EEAD4]/85 shadow-lg flex items-center justify-center active:scale-95 transition-transform relative cursor-pointer ring-2 ring-white/85 overflow-visible"
             aria-label="GastroCare Buddy"
             title="Curious about your health? Chat with GastroCare Buddy"
           >
             {/* Active Status Indicator */}
-            <span className="absolute top-0 right-0 flex h-3.5 w-3.5 z-10">
+            <span className="absolute -top-0.5 -right-0.5 flex h-3.5 w-3.5 z-10">
               <span className="relative inline-flex rounded-full h-3.5 w-3.5 bg-emerald-500 border-2 border-white"></span>
             </span>
 
-            {/* 3D Multi-Sphere Graphic matching Image 1 */}
-            <svg className="w-12 h-12 transition-transform duration-300 group-hover/assist:rotate-6" viewBox="0 0 72 72" fill="none">
-              {/* Cyan Sphere (Left, largest) */}
-              <circle cx="27" cy="41" r="16" fill="url(#cyanOrb)" filter="url(#orbGlow)" />
-
-              {/* Teal Sphere (Top Middle) */}
-              <circle cx="39" cy="29" r="12" fill="url(#tealOrb)" />
-
-              {/* Deep Blue Sphere (Bottom Right) */}
-              <circle cx="47" cy="46" r="14" fill="url(#deepBlueOrb)" />
-
-              {/* Glowing Orange Sphere (Accent) */}
-              <circle cx="49" cy="31" r="6" fill="url(#orangeOrb)" />
-            </svg>
+            <NurseMascotIcon className="w-full h-full rounded-full transition-transform duration-300 group-hover/assist:scale-105" />
           </button>
         </div>
       )}
@@ -254,13 +242,8 @@ export default function AIChatWidget() {
           {/* Drawer Header */}
           <div className="bg-[#061815] border-b border-[#164E43] px-4 py-3.5 flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-full bg-gradient-to-br from-[#E8F6F3] via-[#D1EBE5] to-[#BDE3DB] flex items-center justify-center p-1 shadow-md ring-2 ring-emerald-400/40">
-                <svg className="w-8 h-8" viewBox="0 0 72 72" fill="none">
-                  <circle cx="27" cy="41" r="16" fill="url(#cyanOrb)" />
-                  <circle cx="39" cy="29" r="12" fill="url(#tealOrb)" />
-                  <circle cx="47" cy="46" r="14" fill="url(#deepBlueOrb)" />
-                  <circle cx="49" cy="31" r="6" fill="url(#orangeOrb)" />
-                </svg>
+              <div className="w-10 h-10 rounded-full bg-[#E1F2EE] flex items-center justify-center shadow-md ring-2 ring-emerald-400/50 overflow-hidden shrink-0">
+                <NurseMascotIcon className="w-full h-full" />
               </div>
               <div>
                 <h3 className="text-white font-bold text-sm flex items-center gap-1.5">

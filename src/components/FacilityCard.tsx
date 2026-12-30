@@ -36,7 +36,9 @@ export default function FacilityCard({
         {/* Default State: Image is vivid, crisp, clear (opacity-85). Hover State: Image dims down into dark background (opacity-20) */}
         <img 
           src={bgImage} 
-          alt={title} 
+          alt={`${title} – Mission Gastrocare Hospital Facility, Vadodara`}
+          loading="lazy"
+          decoding="async"
           className="w-full h-full object-cover opacity-85 group-hover:opacity-20 transition-opacity duration-300 ease-out"
           onError={(e) => {
             (e.target as HTMLElement).style.display = 'none';

@@ -222,7 +222,9 @@ export default function About() {
             <div className="relative w-full h-[450px] rounded-3xl overflow-hidden border-2 border-emerald-400/40 shadow-2xl group bg-slate-900">
               <img 
                 src="/doctors/Dr_Jitendra_Mistry.jpg" 
-                alt="Dr. Jitendra Mistry - Managing Director" 
+                alt="Dr. Jitendra Mistry – Managing Director at Mission Gastrocare, Vadodara" 
+                loading="lazy"
+                decoding="async"
                 className="w-full h-full object-cover object-[50%_32%] filter brightness-105 contrast-105"
               />
               
@@ -390,7 +392,9 @@ export default function About() {
             <div className="relative w-full h-[450px] rounded-3xl overflow-hidden border-2 border-emerald-400/40 shadow-2xl group bg-slate-900">
               <img 
                 src="/hospital-building.jpg" 
-                alt="Mission Gastrocare Hospital Headquarters" 
+                alt="Mission Gastrocare Hospital Building, Jetalpur Road, Vadodara" 
+                loading="lazy"
+                decoding="async"
                 className="w-full h-full object-cover filter brightness-105 contrast-105"
               />
               
