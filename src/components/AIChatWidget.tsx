@@ -221,10 +221,10 @@ export default function AIChatWidget() {
       {/* Apollo-Style Floating AI Assistant with Interactive Speech Bubble (Replicating Image 1) */}
       {!isOpen && (
         <div className="flex flex-col items-end group/assist select-none">
-          {/* Terracotta Speech Bubble in #e07a5f */}
+          {/* Speech Bubble matching Book Appointment CTA (#FF4D4D) */}
           {showPromptBubble && (
             <div className="relative mb-2.5 animate-in fade-in slide-in-from-bottom-2 duration-300">
-              <div className="flex items-center gap-2.5 bg-[#e07a5f] hover:bg-[#d46a4e] text-white pl-4 pr-2 py-2 rounded-2xl shadow-lg transition-colors group select-none">
+              <div className="flex items-center gap-2.5 bg-[#FF4D4D] hover:bg-[#E63E3E] text-white pl-4 pr-2 py-2 rounded-2xl shadow-lg transition-colors group select-none">
                 <button
                   type="button"
                   onClick={() => setIsOpen(true)}
@@ -244,7 +244,7 @@ export default function AIChatWidget() {
               </div>
 
               {/* Speech Bubble Arrow pointing to the orb */}
-              <div className="absolute -bottom-2 right-6 w-0 h-0 border-l-[7px] border-l-transparent border-r-[7px] border-r-transparent border-t-[8px] border-t-[#e07a5f]" />
+              <div className="absolute -bottom-2 right-6 w-0 h-0 border-l-[7px] border-l-transparent border-r-[7px] border-r-transparent border-t-[8px] border-t-[#FF4D4D]" />
             </div>
           )}
 

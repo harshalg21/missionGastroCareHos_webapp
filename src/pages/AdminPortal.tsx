@@ -1,9 +1,20 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { apiRequest, ApiClientError } from '@/lib/api';
+import { TableRowsSkeleton } from '@/components/SkeletonHandoff';
 import { Lock, Sparkle as Sparkles, PaperPlaneTilt as Send, FacebookLogo as Facebook, CheckCircle as CheckCircle2, ArrowsClockwise as RefreshCw, FileText, Users, Eye, Lightning as Zap, ArrowRight, ShieldCheck, PencilSimple as Edit3, SquaresFour as LayoutDashboard, ShareNetwork as Share2, Stack as Layers, WarningCircle as AlertCircle, BookOpen, X, Trash as Trash2, CalendarBlank as Calendar, ChartBar as BarChart3, Briefcase, Plus } from '@phosphor-icons/react';
 
-type AdminTab = 'overview' | 'appointments' | 'doctors' | 'staff' | 'leaves' | 'newsletter' | 'analytics' | 'careers';
+type AdminTab = 'overview' | 'appointments' | 'doctors' | 'staff' | 'leaves' | 'newsletter' | 'analytics' | 'careers' | 'reviews';
+
+interface AdminPatientReview {
+  id: string;
+  patientName: string;
+  rating: number;
+  specialty: string;
+  comment: string;
+  isVerified: boolean;
+  createdAt: string;
+}
 
 interface AdminStaffUser {
   id: string;
@@ -143,6 +154,11 @@ export default function AdminPortal() {
   const [activeTab, setActiveTab] = useState<AdminTab>('overview');
   const [globalSearch, setGlobalSearch] = useState<string>('');
   const [appointmentStatusFilter, setAppointmentStatusFilter] = useState<'ALL' | AdminAppointment['status']>('ALL');
+  const [appointmentDateScope, setAppointmentDateScope] = useState<'UPCOMING' | 'PAST' | 'ALL'>('UPCOMING');
+  const [adminReviews, setAdminReviews] = useState<AdminPatientReview[]>([]);
+  const [reviewsLoading, setReviewsLoading] = useState<boolean>(false);
+  const [reviewsError, setReviewsError] = useState<string | null>(null);
+  const [updatingReviewIds, setUpdatingReviewIds] = useState<Set<string>>(new Set());
   const [jobOpenings, setJobOpenings] = useState<AdminJobOpening[]>([]);
   const [doctorLeaves, setDoctorLeaves] = useState<AdminDoctorLeave[]>([]);
   const [doctorOptions, setDoctorOptions] = useState<AdminDoctorOption[]>([]);
@@ -287,6 +303,117 @@ export default function AdminPortal() {
   useEffect(() => {
     localStorage.setItem('mg_published_articles', JSON.stringify(articles));
   }, [articles]);
+
+  const fetchAdminArticles = async () => {
+    const startSessionEpoch = sessionEpochRef.current;
+    try {
+      const res = await apiRequest<{
+        articles: Array<{
+          id: string;
+          title: string;
+          summary: string;
+          content: string;
+          category: string;
+          readTime: string;
+          publishedToFB: boolean;
+          views: number;
+          publishedAt: string;
+          author?: { name?: string };
+        }>;
+      }>('/admin/articles');
+      if (startSessionEpoch !== sessionEpochRef.current) return;
+      if (res.articles && res.articles.length > 0) {
+        setArticles(
+          res.articles.map((a) => ({
+            id: a.id,
+            title: a.title,
+            summary: a.summary,
+            content: a.content,
+            category: a.category,
+            date: new Date(a.publishedAt).toLocaleDateString('en-US', {
+              month: 'long',
+              day: 'numeric',
+              year: 'numeric'
+            }),
+            readTime: a.readTime,
+            author: a.author?.name || 'Dr. Jitendra Mistry',
+            publishedToFB: a.publishedToFB,
+            publishedToBlog: true,
+            broadcastNewsletter: false,
+            views: a.views
+          }))
+        );
+      }
+    } catch {
+      // Keep local articles fallback if offline
+    }
+  };
+
+  const fetchAdminReviews = async () => {
+    const startSessionEpoch = sessionEpochRef.current;
+    setReviewsLoading(true);
+    setReviewsError(null);
+    try {
+      const res = await apiRequest<{ reviews: AdminPatientReview[] }>('/admin/reviews');
+      if (startSessionEpoch !== sessionEpochRef.current) return;
+      setAdminReviews(res.reviews || []);
+    } catch (err) {
+      if (startSessionEpoch !== sessionEpochRef.current) return;
+      setReviewsError(err instanceof ApiClientError ? err.message : 'Unable to load patient reviews.');
+    } finally {
+      if (startSessionEpoch === sessionEpochRef.current) {
+        setReviewsLoading(false);
+      }
+    }
+  };
+
+  const handleToggleReviewVerify = async (review: AdminPatientReview) => {
+    const startSessionEpoch = sessionEpochRef.current;
+    setUpdatingReviewIds((prev) => new Set(prev).add(review.id));
+    setReviewsError(null);
+    try {
+      const res = await apiRequest<{ review: AdminPatientReview }>(`/admin/reviews/${review.id}`, {
+        method: 'PATCH',
+        body: JSON.stringify({ isVerified: !review.isVerified })
+      });
+      if (startSessionEpoch !== sessionEpochRef.current) return;
+      setAdminReviews((prev) => prev.map((r) => (r.id === review.id ? res.review : r)));
+    } catch (err) {
+      if (startSessionEpoch !== sessionEpochRef.current) return;
+      setReviewsError(err instanceof ApiClientError ? err.message : 'Failed to update review status.');
+    } finally {
+      if (startSessionEpoch === sessionEpochRef.current) {
+        setUpdatingReviewIds((prev) => {
+          const next = new Set(prev);
+          next.delete(review.id);
+          return next;
+        });
+      }
+    }
+  };
+
+  const handleDeleteReview = async (review: AdminPatientReview) => {
+    if (!window.confirm(`Delete review by "${review.patientName}" permanently?`)) return;
+    const startSessionEpoch = sessionEpochRef.current;
+    setUpdatingReviewIds((prev) => new Set(prev).add(review.id));
+    setReviewsError(null);
+    try {
+      await apiRequest(`/admin/reviews/${review.id}`, { method: 'DELETE' });
+      if (startSessionEpoch !== sessionEpochRef.current) return;
+      setAdminReviews((prev) => prev.filter((r) => r.id !== review.id));
+    } catch (err) {
+      if (startSessionEpoch !== sessionEpochRef.current) return;
+      setReviewsError(err instanceof ApiClientError ? err.message : 'Failed to delete review.');
+    } finally {
+      if (startSessionEpoch === sessionEpochRef.current) {
+        setUpdatingReviewIds((prev) => {
+          const next = new Set(prev);
+          next.delete(review.id);
+          return next;
+        });
+      }
+    }
+  };
 
   // CodeRabbit Quality Rule: Lock body scroll & add Escape key listener on FB modal
   useEffect(() => {
@@ -1000,6 +1127,10 @@ export default function AdminPortal() {
         fetchJobOpenings();
         fetchLeavesAndDoctors();
         fetchAdminDoctors();
+        fetchAdminArticles();
+        if (res.user.role === 'SUPER_ADMIN' || res.user.role === 'RECEPTIONIST') {
+          fetchAdminReviews();
+        }
         if (res.user.role === 'SUPER_ADMIN') {
           fetchAdminUsers();
         }
@@ -1178,6 +1309,12 @@ export default function AdminPortal() {
       if (!stillActive()) return;
       await fetchAdminDoctors();
       if (!stillActive()) return;
+      await fetchAdminArticles();
+      if (!stillActive()) return;
+      if (res.user.role === 'SUPER_ADMIN' || res.user.role === 'RECEPTIONIST') {
+        await fetchAdminReviews();
+        if (!stillActive()) return;
+      }
       if (res.user.role === 'SUPER_ADMIN') {
         await fetchAdminUsers();
       }
@@ -1327,34 +1464,59 @@ export default function AdminPortal() {
     setEditedContent(draft.content);
   };
 
-  const handlePublish = () => {
+  const handlePublish = async () => {
     if (!editedTitle.trim()) return;
+    const category = generatedDrafts?.find((d) => d.id === selectedDraftId)?.category || 'Gastroenterology';
+    const summary = editedContent.slice(0, 140) + '...';
 
-    const newArticle: PublishedArticle = {
-      id: `art-${Date.now()}`,
-      title: editedTitle,
-      summary: editedContent.slice(0, 140) + '...',
-      content: editedContent,
-      category: generatedDrafts?.find(d => d.id === selectedDraftId)?.category || "Gastroenterology",
-      date: new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }),
-      readTime: "4 min read",
-      author: "Dr. Jitendra Mistry",
-      publishedToFB: postToFB,
-      publishedToBlog: true,
-      broadcastNewsletter: broadcastNewsletter,
-      views: 0
-    };
-
-    const updated = [newArticle, ...articles];
-    setArticles(updated);
-    setPublishSuccess(`Post published to Website Blog${postToFB ? ' and Official Facebook Page' : ''}.`);
-    if (postToFB) {
-      setPreviewFBArticle(newArticle);
+    try {
+      const res = await apiRequest<{
+        article: {
+          id: string;
+          title: string;
+          summary: string;
+          content: string;
+          category: string;
+          readTime: string;
+          publishedToFB: boolean;
+          views: number;
+          publishedAt: string;
+          author?: { name?: string };
+        };
+      }>('/admin/articles', {
+        method: 'POST',
+        body: JSON.stringify({
+          title: editedTitle.trim(),
+          summary,
+          content: editedContent.trim(),
+          category,
+          readTime: '4 min read',
+          publishedToFB: postToFB,
+          isPublished: true
+        })
+      });
+      const created: PublishedArticle = {
+        id: res.article.id,
+        title: res.article.title,
+        summary: res.article.summary,
+        content: res.article.content,
+        category: res.article.category,
+        date: new Date(res.article.publishedAt).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }),
+        readTime: res.article.readTime,
+        author: res.article.author?.name || adminUserName,
+        publishedToFB: res.article.publishedToFB,
+        publishedToBlog: true,
+        broadcastNewsletter,
+        views: res.article.views
+      };
+      setArticles((prev) => [created, ...prev]);
+      setPublishSuccess(`Post published to Database & Website Blog${postToFB ? ' and Official Facebook Page' : ''}.`);
+      if (postToFB) setPreviewFBArticle(created);
+      setGeneratedDrafts(null);
+      setTopic('');
+    } catch (err) {
+      setPublishSuccess(err instanceof ApiClientError ? `Publish failed: ${err.message}` : 'Unable to publish article.');
     }
-
-    // Reset studio
-    setGeneratedDrafts(null);
-    setTopic('');
   };
 
   const handleStartEdit = (art: PublishedArticle) => {
@@ -1384,40 +1546,62 @@ export default function AdminPortal() {
     setPublishSuccess(null);
   };
 
-  const handleDeleteArticle = (id: string, title: string) => {
-    if (window.confirm(`Are you sure you want to delete "${title}"? This will remove it from the website.`)) {
-      const updated = articles.filter(a => a.id !== id);
-      setArticles(updated);
-      setPublishSuccess(`Article "${title}" deleted.`);
-      if (editingArticleId === id) {
-        handleCancelEdit();
+  const handleDeleteArticle = async (id: string, title: string) => {
+    if (!window.confirm(`Are you sure you want to delete "${title}"? This will remove it from the website.`)) {
+      return;
+    }
+    const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id);
+    if (isUuid) {
+      try {
+        await apiRequest(`/admin/articles/${id}`, { method: 'DELETE' });
+      } catch (err) {
+        setPublishSuccess(err instanceof ApiClientError ? `Delete failed: ${err.message}` : 'Unable to delete article.');
+        return;
       }
+    }
+    setArticles((prev) => prev.filter((a) => a.id !== id));
+    setPublishSuccess(`Article "${title}" deleted.`);
+    if (editingArticleId === id) {
+      handleCancelEdit();
     }
   };
 
-  const handlePublishCustom = (e: React.FormEvent) => {
+  const handlePublishCustom = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!customTitle.trim() || !customContent.trim()) return;
 
     const finalCategory = customCategory === 'CUSTOM' ? (customCategoryInput.trim() || 'General Health') : customCategory;
+    const summary = customContent.trim().slice(0, 140) + '...';
+    const readTime = `${Math.max(3, Math.ceil(customContent.split(' ').length / 40))} min read`;
 
     // Handle EDIT mode update
     if (editingArticleId) {
-      const updated = articles.map(art => {
-        if (art.id === editingArticleId) {
-          return {
-            ...art,
-            title: customTitle,
-            content: customContent,
-            summary: customContent.slice(0, 140) + '...',
-            category: finalCategory,
-            broadcastNewsletter,
-            readTime: `${Math.max(3, Math.ceil(customContent.split(' ').length / 40))} min read`
-          };
+      const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(editingArticleId);
+      if (isUuid) {
+        try {
+          await apiRequest(`/admin/articles/${editingArticleId}`, {
+            method: 'PATCH',
+            body: JSON.stringify({
+              title: customTitle.trim(),
+              summary,
+              content: customContent.trim(),
+              category: finalCategory,
+              readTime,
+              publishedToFB: postToFB
+            })
+          });
+        } catch (err) {
+          setPublishSuccess(err instanceof ApiClientError ? `Update failed: ${err.message}` : 'Unable to update article.');
+          return;
         }
-        return art;
-      });
-      setArticles(updated);
+      }
+      setArticles((prev) =>
+        prev.map((art) =>
+          art.id === editingArticleId
+            ? { ...art, title: customTitle, content: customContent, summary, category: finalCategory, broadcastNewsletter, readTime }
+            : art
+        )
+      );
       setPublishSuccess(`Article "${customTitle}" updated live on Website Blog.`);
       setEditingArticleId(null);
       setCustomTitle('');
@@ -1425,32 +1609,55 @@ export default function AdminPortal() {
       return;
     }
 
-    // Handle NEW article creation
-    const newArticle: PublishedArticle = {
-      id: `art-${Date.now()}`,
-      title: customTitle,
-      summary: customContent.slice(0, 140) + '...',
-      content: customContent,
-      category: finalCategory,
-      date: new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }),
-      readTime: `${Math.max(3, Math.ceil(customContent.split(' ').length / 40))} min read`,
-      author: role === 'superadmin' ? "Dr. Jitendra Mistry" : "Hospital Media Team",
-      publishedToFB: postToFB,
-      publishedToBlog: true,
-      broadcastNewsletter: broadcastNewsletter,
-      views: 0
-    };
-
-    const updated = [newArticle, ...articles];
-    setArticles(updated);
-    setPublishSuccess(`Custom Article & Newsletter Digest published to Website Blog${postToFB ? ' and Official Facebook Page' : ''}.`);
-    if (postToFB) {
-      setPreviewFBArticle(newArticle);
+    // Handle NEW article creation in DB
+    try {
+      const res = await apiRequest<{
+        article: {
+          id: string;
+          title: string;
+          summary: string;
+          content: string;
+          category: string;
+          readTime: string;
+          publishedToFB: boolean;
+          views: number;
+          publishedAt: string;
+          author?: { name?: string };
+        };
+      }>('/admin/articles', {
+        method: 'POST',
+        body: JSON.stringify({
+          title: customTitle.trim(),
+          summary,
+          content: customContent.trim(),
+          category: finalCategory,
+          readTime,
+          publishedToFB: postToFB,
+          isPublished: true
+        })
+      });
+      const newArticle: PublishedArticle = {
+        id: res.article.id,
+        title: res.article.title,
+        summary: res.article.summary,
+        content: res.article.content,
+        category: res.article.category,
+        date: new Date(res.article.publishedAt).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }),
+        readTime: res.article.readTime,
+        author: res.article.author?.name || adminUserName,
+        publishedToFB: res.article.publishedToFB,
+        publishedToBlog: true,
+        broadcastNewsletter,
+        views: res.article.views
+      };
+      setArticles((prev) => [newArticle, ...prev]);
+      setPublishSuccess(`Custom Article & Newsletter Digest published to Database${postToFB ? ' and Official Facebook Page' : ''}.`);
+      if (postToFB) setPreviewFBArticle(newArticle);
+      setCustomTitle('');
+      setCustomContent('');
+    } catch (err) {
+      setPublishSuccess(err instanceof ApiClientError ? `Publish failed: ${err.message}` : 'Unable to publish article.');
     }
-
-    // Reset custom form
-    setCustomTitle('');
-    setCustomContent('');
   };
 
   if (!isAuthenticated) {
@@ -1690,6 +1897,17 @@ export default function AdminPortal() {
                 },
                 { id: 'newsletter', label: 'Blog & Newsletter', icon: Sparkles, color: 'text-violet-400', badge: null },
                 { id: 'analytics', label: 'Published Articles', icon: BarChart3, color: 'text-teal-400', badge: articles.length },
+                ...(userRole === 'SUPER_ADMIN' || userRole === 'RECEPTIONIST'
+                  ? [
+                      {
+                        id: 'reviews' as const,
+                        label: 'Patient Reviews',
+                        icon: CheckCircle2,
+                        color: 'text-amber-400',
+                        badge: adminReviews.filter((r) => !r.isVerified).length || null
+                      }
+                    ]
+                  : []),
                 { id: 'careers', label: 'Careers & Hiring', icon: Briefcase, color: 'text-orange-400', badge: jobOpenings.length || null }
               ] as const
             ).map((item) => {
@@ -2198,21 +2416,43 @@ export default function AdminPortal() {
                 </button>
               </div>
 
-              <div className="flex flex-wrap gap-2">
-                {(['ALL', 'PENDING', 'CONFIRMED', 'COMPLETED', 'CANCELLED'] as const).map((statusOpt) => (
-                  <button
-                    key={statusOpt}
-                    type="button"
-                    onClick={() => setAppointmentStatusFilter(statusOpt)}
-                    className={`px-3 py-1.5 rounded-xl text-[11px] font-bold border transition-all ${
-                      appointmentStatusFilter === statusOpt
-                        ? 'bg-[#10B981] text-slate-950 border-[#10B981]'
-                        : 'bg-slate-900 text-slate-300 border-slate-700 hover:border-slate-500'
-                    }`}
-                  >
-                    {statusOpt}
-                  </button>
-                ))}
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="flex flex-wrap gap-2">
+                  {(['ALL', 'PENDING', 'CONFIRMED', 'COMPLETED', 'CANCELLED'] as const).map((statusOpt) => (
+                    <button
+                      key={statusOpt}
+                      type="button"
+                      onClick={() => setAppointmentStatusFilter(statusOpt)}
+                      className={`px-3 py-1.5 rounded-xl text-[11px] font-bold border transition-colors ${
+                        appointmentStatusFilter === statusOpt
+                          ? 'bg-[#10B981] text-slate-950 border-[#10B981]'
+                          : 'bg-slate-900 text-slate-300 border-slate-700 hover:border-slate-500'
+                      }`}
+                    >
+                      {statusOpt}
+                    </button>
+                  ))}
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  {([
+                    { id: 'UPCOMING', label: 'Today & Upcoming' },
+                    { id: 'PAST', label: 'Past / History' },
+                    { id: 'ALL', label: 'All Dates' }
+                  ] as const).map((scope) => (
+                    <button
+                      key={scope.id}
+                      type="button"
+                      onClick={() => setAppointmentDateScope(scope.id)}
+                      className={`px-3 py-1.5 rounded-xl text-[11px] font-semibold border transition-colors ${
+                        appointmentDateScope === scope.id
+                          ? 'bg-sky-500/20 text-sky-300 border-sky-400/50'
+                          : 'bg-slate-900 text-slate-400 border-slate-700 hover:text-slate-200'
+                      }`}
+                    >
+                      {scope.label}
+                    </button>
+                  ))}
+                </div>
               </div>
 
           {appointmentsError && (
@@ -2228,8 +2468,15 @@ export default function AdminPortal() {
             </div>
           )}
           {(() => {
+            const todayIst = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
             const q = globalSearch.trim().toLowerCase();
             const filteredAppointments = appointments
+              .filter((a) => {
+                const aptDate = a.opdDate.slice(0, 10);
+                if (appointmentDateScope === 'UPCOMING') return aptDate >= todayIst;
+                if (appointmentDateScope === 'PAST') return aptDate < todayIst;
+                return true;
+              })
               .filter((a) => appointmentStatusFilter === 'ALL' || a.status === appointmentStatusFilter)
               .filter((a) => {
                 if (!q) return true;
@@ -2241,9 +2488,13 @@ export default function AdminPortal() {
                 );
               });
             return filteredAppointments.length === 0 ? (
-              <p className="text-xs text-slate-400 py-4 text-center">
-                {appointmentsLoading ? 'Loading appointments from Supabase...' : 'No OPD appointments match this filter.'}
-              </p>
+              appointmentsLoading ? (
+                <TableRowsSkeleton rows={5} dark />
+              ) : (
+                <p className="text-xs text-slate-400 py-4 text-center">
+                  No OPD appointments match this filter.
+                </p>
+              )
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs text-slate-200">
@@ -2296,26 +2547,35 @@ export default function AdminPortal() {
                         </span>
                       </td>
                       <td className="py-3 text-right space-x-1.5 whitespace-nowrap">
-                        {apt.status === 'PENDING' && (
-                          <>
-                            <button
-                              type="button"
-                              disabled={updatingAppointmentIds.has(apt.id)}
-                              onClick={() => handleAppointmentStatusChange(apt.id, 'CONFIRMED')}
-                              className="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-bold disabled:opacity-50"
-                            >
-                              Confirm
-                            </button>
-                            <button
-                              type="button"
-                              disabled={updatingAppointmentIds.has(apt.id)}
-                              onClick={() => handleAppointmentStatusChange(apt.id, 'CANCELLED')}
-                              className="px-2.5 py-1 rounded-lg bg-rose-600/80 hover:bg-rose-600 text-white text-[11px] font-bold disabled:opacity-50"
-                            >
-                              Cancel
-                            </button>
-                          </>
-                        )}
+                        {apt.status === 'PENDING' && (() => {
+                          const isPastDate = apt.opdDate.slice(0, 10) < todayIst;
+                          return (
+                            <>
+                              {!isPastDate ? (
+                                <button
+                                  type="button"
+                                  disabled={updatingAppointmentIds.has(apt.id)}
+                                  onClick={() => handleAppointmentStatusChange(apt.id, 'CONFIRMED')}
+                                  className="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-bold disabled:opacity-50"
+                                >
+                                  Confirm
+                                </button>
+                              ) : (
+                                <span className="px-2 py-0.5 rounded bg-slate-700/70 text-slate-300 text-[10px] font-semibold">
+                                  Past Date
+                                </span>
+                              )}
+                              <button
+                                type="button"
+                                disabled={updatingAppointmentIds.has(apt.id)}
+                                onClick={() => handleAppointmentStatusChange(apt.id, 'CANCELLED')}
+                                className="px-2.5 py-1 rounded-lg bg-rose-600/80 hover:bg-rose-600 text-white text-[11px] font-bold disabled:opacity-50"
+                              >
+                                Cancel
+                              </button>
+                            </>
+                          );
+                        })()}
                         {apt.status === 'CONFIRMED' && (
                           <>
                             <button
@@ -3591,6 +3851,94 @@ export default function AdminPortal() {
                 </div>
               </div>
             )}
+
+            {/* TAB: Patient Reviews Moderation */}
+            {activeTab === 'reviews' && (userRole === 'SUPER_ADMIN' || userRole === 'RECEPTIONIST') && (
+              <div className="bg-slate-800/90 border border-slate-700 rounded-3xl p-6 shadow-xl space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-700/80 pb-4">
+              <div className="flex items-center gap-2.5">
+                <CheckCircle2 className="w-5 h-5 text-amber-400" />
+                <h2 className="text-base sm:text-lg font-bold text-white">Patient Reviews Moderation</h2>
+                <span className="text-xs font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/40 px-2.5 py-0.5 rounded-full tabular-nums">
+                  {adminReviews.filter((r) => !r.isVerified).length} Pending Verification
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={fetchAdminReviews}
+                disabled={reviewsLoading}
+                className="text-xs font-semibold px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-700 text-slate-200 hover:border-emerald-500/50 flex items-center gap-1.5 disabled:opacity-50"
+              >
+                <RefreshCw className={`w-3.5 h-3.5 ${reviewsLoading ? 'animate-spin' : ''}`} />
+                <span>Refresh Reviews</span>
+              </button>
+            </div>
+
+            {reviewsError && (
+              <div className="p-3 rounded-xl bg-rose-950/60 border border-rose-500/40 text-xs text-rose-200">
+                {reviewsError}
+              </div>
+            )}
+
+            {adminReviews.length === 0 ? (
+              <p className="text-xs text-slate-400 py-6 text-center">
+                {reviewsLoading ? 'Loading patient reviews...' : 'No patient reviews found in database.'}
+              </p>
+            ) : (
+              <div className="space-y-3">
+                {adminReviews.map((rev) => (
+                  <div
+                    key={rev.id}
+                    className="bg-slate-900/70 border border-slate-700/80 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+                  >
+                    <div className="space-y-1.5">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="font-bold text-sm text-white">{rev.patientName}</span>
+                        <span className="text-xs font-semibold text-amber-400 tabular-nums">{rev.rating}/5 ★</span>
+                        <span className="text-xs px-2 py-0.5 rounded-full bg-slate-800 text-emerald-300 border border-slate-700">
+                          {rev.specialty}
+                        </span>
+                        <span
+                          className={`text-xs px-2 py-0.5 rounded-full font-semibold border ${
+                            rev.isVerified
+                              ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40'
+                              : 'bg-amber-500/20 text-amber-300 border-amber-500/40'
+                          }`}
+                        >
+                          {rev.isVerified ? 'Verified & Live' : 'Pending Verification'}
+                        </span>
+                      </div>
+                      <p className="text-xs text-slate-300 leading-relaxed">&ldquo;{rev.comment}&rdquo;</p>
+                    </div>
+
+                    <div className="flex items-center gap-2 shrink-0">
+                      <button
+                        type="button"
+                        disabled={updatingReviewIds.has(rev.id)}
+                        onClick={() => handleToggleReviewVerify(rev)}
+                        className={`px-3 py-1.5 rounded-xl text-xs font-semibold border transition-colors disabled:opacity-50 ${
+                          rev.isVerified
+                            ? 'bg-slate-800 hover:bg-slate-700 text-slate-200 border-slate-600'
+                            : 'bg-emerald-600 hover:bg-emerald-500 text-white border-emerald-500'
+                        }`}
+                      >
+                        {rev.isVerified ? 'Hide' : 'Verify & Publish'}
+                      </button>
+                      <button
+                        type="button"
+                        disabled={updatingReviewIds.has(rev.id)}
+                        onClick={() => handleDeleteReview(rev)}
+                        className="px-3 py-1.5 rounded-xl text-xs font-semibold bg-rose-600/80 hover:bg-rose-600 text-white disabled:opacity-50"
+                      >
+                        Delete
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
 
           </div>
         </div>

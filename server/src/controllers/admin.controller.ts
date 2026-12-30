@@ -961,3 +961,199 @@ export async function resetStaffPassword(req: Request, res: Response, next: Next
     return next(err);
   }
 }
+
+const articleCreateSchema = z.object({
+  title: z.string().trim().min(4).max(200),
+  summary: z.string().trim().min(10).max(500),
+  content: z.string().trim().min(20).max(20000),
+  category: z.string().trim().min(2).max(80),
+  readTime: z.string().trim().min(2).max(30).default('4 min read'),
+  publishedToFB: z.boolean().default(false),
+  isPublished: z.boolean().default(true)
+});
+
+const articleUpdateSchema = articleCreateSchema.partial();
+
+function makeArticleSlug(title: string): string {
+  const base = title
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 60) || 'article';
+  const suffix = Math.random().toString(36).slice(2, 7);
+  return `${base}-${suffix}`;
+}
+
+export async function getAdminArticles(_req: Request, res: Response, next: NextFunction) {
+  try {
+    const articles = await prisma.article.findMany({
+      orderBy: { publishedAt: 'desc' },
+      include: { author: { select: { name: true } } }
+    });
+    return sendSuccess(res, { articles });
+  } catch (err) {
+    return next(err);
+  }
+}
+
+export async function createAdminArticle(req: Request, res: Response, next: NextFunction) {
+  try {
+    if (!req.user) throw new AppError('UNAUTHORIZED', 'Authentication required.', 401);
+    const data = articleCreateSchema.parse(req.body);
+
+    const article = await prisma.$transaction(async (tx) => {
+      const created = await tx.article.create({
+        data: {
+          ...data,
+          slug: makeArticleSlug(data.title),
+          authorId: req.user!.userId
+        },
+        include: { author: { select: { name: true } } }
+      });
+      await tx.auditLog.create({
+        data: {
+          userId: req.user!.userId,
+          action: 'ARTICLE_CREATED',
+          entity: 'ARTICLE',
+          entityId: created.id,
+          metadata: { title: created.title, category: created.category }
+        }
+      });
+      return created;
+    });
+
+    return sendSuccess(res, { article }, 'Article published successfully', 201);
+  } catch (err) {
+    return next(err);
+  }
+}
+
+export async function updateAdminArticle(req: Request, res: Response, next: NextFunction) {
+  try {
+    const { id } = z.object({ id: z.string().uuid() }).parse(req.params);
+    const data = articleUpdateSchema.parse(req.body);
+    const existing = await prisma.article.findUnique({ where: { id } });
+    if (!existing) throw new AppError('NOT_FOUND', 'Article not found.', 404);
+
+    const article = await prisma.$transaction(async (tx) => {
+      const updated = await tx.article.update({
+        where: { id },
+        data,
+        include: { author: { select: { name: true } } }
+      });
+      if (req.user) {
+        await tx.auditLog.create({
+          data: {
+            userId: req.user.userId,
+            action: 'ARTICLE_UPDATED',
+            entity: 'ARTICLE',
+            entityId: id,
+            metadata: { title: updated.title, isPublished: updated.isPublished }
+          }
+        });
+      }
+      return updated;
+    });
+
+    return sendSuccess(res, { article }, 'Article updated successfully');
+  } catch (err) {
+    return next(err);
+  }
+}
+
+export async function deleteAdminArticle(req: Request, res: Response, next: NextFunction) {
+  try {
+    const { id } = z.object({ id: z.string().uuid() }).parse(req.params);
+    const existing = await prisma.article.findUnique({ where: { id } });
+    if (!existing) throw new AppError('NOT_FOUND', 'Article not found.', 404);
+
+    await prisma.$transaction(async (tx) => {
+      await tx.article.delete({ where: { id } });
+      if (req.user) {
+        await tx.auditLog.create({
+          data: {
+            userId: req.user.userId,
+            action: 'ARTICLE_DELETED',
+            entity: 'ARTICLE',
+            entityId: id,
+            metadata: { title: existing.title }
+          }
+        });
+      }
+    });
+
+    return sendSuccess(res, { deletedId: id }, 'Article deleted successfully');
+  } catch (err) {
+    return next(err);
+  }
+}
+
+export async function getAdminReviews(_req: Request, res: Response, next: NextFunction) {
+  try {
+    const reviews = await prisma.patientReview.findMany({
+      orderBy: { createdAt: 'desc' }
+    });
+    return sendSuccess(res, { reviews });
+  } catch (err) {
+    return next(err);
+  }
+}
+
+export async function updateAdminReview(req: Request, res: Response, next: NextFunction) {
+  try {
+    const { id } = z.object({ id: z.string().uuid() }).parse(req.params);
+    const { isVerified } = z.object({ isVerified: z.boolean() }).parse(req.body);
+    const existing = await prisma.patientReview.findUnique({ where: { id } });
+    if (!existing) throw new AppError('NOT_FOUND', 'Review not found.', 404);
+
+    const review = await prisma.$transaction(async (tx) => {
+      const updated = await tx.patientReview.update({
+        where: { id },
+        data: { isVerified }
+      });
+      if (req.user) {
+        await tx.auditLog.create({
+          data: {
+            userId: req.user.userId,
+            action: 'REVIEW_MODERATION',
+            entity: 'PATIENT_REVIEW',
+            entityId: id,
+            metadata: { patientName: updated.patientName, isVerified }
+          }
+        });
+      }
+      return updated;
+    });
+
+    return sendSuccess(res, { review }, isVerified ? 'Review verified and published' : 'Review hidden from public list');
+  } catch (err) {
+    return next(err);
+  }
+}
+
+export async function deleteAdminReview(req: Request, res: Response, next: NextFunction) {
+  try {
+    const { id } = z.object({ id: z.string().uuid() }).parse(req.params);
+    const existing = await prisma.patientReview.findUnique({ where: { id } });
+    if (!existing) throw new AppError('NOT_FOUND', 'Review not found.', 404);
+
+    await prisma.$transaction(async (tx) => {
+      await tx.patientReview.delete({ where: { id } });
+      if (req.user) {
+        await tx.auditLog.create({
+          data: {
+            userId: req.user.userId,
+            action: 'REVIEW_DELETED',
+            entity: 'PATIENT_REVIEW',
+            entityId: id,
+            metadata: { patientName: existing.patientName }
+          }
+        });
+      }
+    });
+
+    return sendSuccess(res, { deletedId: id }, 'Review deleted permanently');
+  } catch (err) {
+    return next(err);
+  }
+}

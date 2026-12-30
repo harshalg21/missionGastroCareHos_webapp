@@ -9,21 +9,28 @@ import {
   updateAppointmentStatus
 } from '../controllers/appointments.controller';
 import {
+  createAdminArticle,
   createDoctorLeave,
   createJobOpening,
   createStaffUser,
+  deleteAdminArticle,
   deleteAdminDoctor,
+  deleteAdminReview,
   deleteAdminUser,
   deleteDoctorLeave,
   deleteJobOpening,
+  getAdminArticles,
   getAdminDoctors,
   getAdminJobOpenings,
+  getAdminReviews,
   getAdminUsers,
   getDoctorLeaves,
   onboardDoctor,
   resetStaffPassword,
   toggleDoctorStatus,
   toggleUserStatus,
+  updateAdminArticle,
+  updateAdminReview,
   updateJobOpening,
   updateUserRole
 } from '../controllers/admin.controller';
@@ -183,6 +190,52 @@ router.delete(
   authenticateJwt,
   requireRole(Role.SUPER_ADMIN),
   deleteAdminUser
+);
+
+// Articles CMS routes
+router.get(
+  '/admin/articles',
+  authenticateJwt,
+  requireRole(Role.SUPER_ADMIN, Role.DOCTOR, Role.RECEPTIONIST),
+  getAdminArticles
+);
+router.post(
+  '/admin/articles',
+  authenticateJwt,
+  requireRole(Role.SUPER_ADMIN, Role.DOCTOR),
+  createAdminArticle
+);
+router.patch(
+  '/admin/articles/:id',
+  authenticateJwt,
+  requireRole(Role.SUPER_ADMIN, Role.DOCTOR),
+  updateAdminArticle
+);
+router.delete(
+  '/admin/articles/:id',
+  authenticateJwt,
+  requireRole(Role.SUPER_ADMIN, Role.DOCTOR),
+  deleteAdminArticle
+);
+
+// Patient Reviews moderation routes
+router.get(
+  '/admin/reviews',
+  authenticateJwt,
+  requireRole(Role.SUPER_ADMIN, Role.RECEPTIONIST),
+  getAdminReviews
+);
+router.patch(
+  '/admin/reviews/:id',
+  authenticateJwt,
+  requireRole(Role.SUPER_ADMIN, Role.RECEPTIONIST),
+  updateAdminReview
+);
+router.delete(
+  '/admin/reviews/:id',
+  authenticateJwt,
+  requireRole(Role.SUPER_ADMIN, Role.RECEPTIONIST),
+  deleteAdminReview
 );
 
 export default router;

@@ -1,5 +1,6 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Link, useLocation } from 'react-router-dom';
+import { motion, LayoutGroup, useMotionValue, useSpring, useReducedMotion } from 'framer-motion';
 import { List as Menu, X, CaretDown as ChevronDown, CalendarBlank as Calendar, Stethoscope, Newspaper, Microscope, Info } from '@phosphor-icons/react';
 
 // Bespoke Custom Non-Lucide SVG Icons for Navbar Navigation
@@ -61,6 +62,7 @@ export default function Navbar() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [servicesOpen, setServicesOpen] = useState(false);
   const [mediaOpen, setMediaOpen] = useState(false);
+  const [hoveredNavTab, setHoveredNavTab] = useState<string | null>(null);
   const location = useLocation();
   const pathname = location.pathname;
   const isBlogTab = pathname === '/media' && location.search.includes('health-articles');
@@ -107,36 +109,38 @@ export default function Navbar() {
             </div>
           </Link>
 
-          {/* Desktop Navigation Links */}
-          <nav className="hidden lg:flex items-center gap-1 xl:gap-1.5 px-1 py-1 shrink-0">
+          {/* Desktop Navigation Links with Gliding Active & Hover Pill */}
+          <LayoutGroup id="navbar-desktop-tabs">
+          <nav
+            className="hidden lg:flex items-center gap-1 xl:gap-1.5 px-1 py-1 shrink-0"
+            onMouseLeave={() => setHoveredNavTab(null)}
+          >
             <Link 
               to="/" 
-              className={`px-2.5 xl:px-3.5 py-1.5 rounded-full text-xs xl:text-sm font-semibold whitespace-nowrap transition-colors flex items-center gap-1.5 ${
-                pathname === '/' 
-                  ? 'text-white bg-white/20 border border-white/25 shadow-inner' 
-                  : 'text-slate-200 hover:text-white hover:bg-white/10'
+              onMouseEnter={() => setHoveredNavTab('home')}
+              className={`relative px-2.5 xl:px-3.5 py-1.5 rounded-full text-xs xl:text-sm font-semibold whitespace-nowrap transition-colors flex items-center gap-1.5 ${
+                pathname === '/' ? 'text-white' : 'text-slate-200 hover:text-white'
               }`}
             >
-              <NavHomeIcon />
-              <span>Home</span>
+              <NavTabPills active={pathname === '/'} hovered={hoveredNavTab === 'home'} />
+              <span className="relative z-10 flex items-center gap-1.5"><NavHomeIcon /><span>Home</span></span>
             </Link>
 
             <Link 
               to="/about" 
-              className={`px-2.5 xl:px-3.5 py-1.5 rounded-full text-xs xl:text-sm font-semibold whitespace-nowrap transition-colors flex items-center gap-1.5 ${
-                pathname === '/about' 
-                  ? 'text-white bg-white/20 border border-white/25 shadow-inner' 
-                  : 'text-slate-200 hover:text-white hover:bg-white/10'
+              onMouseEnter={() => setHoveredNavTab('about')}
+              className={`relative px-2.5 xl:px-3.5 py-1.5 rounded-full text-xs xl:text-sm font-semibold whitespace-nowrap transition-colors flex items-center gap-1.5 ${
+                pathname === '/about' ? 'text-white' : 'text-slate-200 hover:text-white'
               }`}
             >
-              <Info className="w-3.5 h-3.5 shrink-0" />
-              <span>About</span>
+              <NavTabPills active={pathname === '/about'} hovered={hoveredNavTab === 'about'} />
+              <span className="relative z-10 flex items-center gap-1.5"><Info className="w-3.5 h-3.5 shrink-0" /><span>About</span></span>
             </Link>
 
             {/* Mega Menu Dropdown for Services */}
             <div 
               className="relative shrink-0"
-              onMouseEnter={() => setServicesOpen(true)}
+              onMouseEnter={() => { setServicesOpen(true); setHoveredNavTab('services'); }}
               onMouseLeave={() => setServicesOpen(false)}
               onFocus={() => setServicesOpen(true)}
               onBlur={(e) => {
@@ -152,15 +156,16 @@ export default function Navbar() {
                 onKeyDown={(e) => {
                   if (e.key === 'Escape') setServicesOpen(false);
                 }}
-                className={`px-2.5 xl:px-3.5 py-1.5 rounded-full text-xs xl:text-sm font-semibold whitespace-nowrap transition-colors flex items-center gap-1.5 ${
-                  pathname?.startsWith('/services') 
-                    ? 'text-white bg-white/20 border border-white/25 shadow-inner' 
-                    : 'text-slate-200 hover:text-white hover:bg-white/10'
+                className={`relative px-2.5 xl:px-3.5 py-1.5 rounded-full text-xs xl:text-sm font-semibold whitespace-nowrap transition-colors flex items-center gap-1.5 ${
+                  pathname?.startsWith('/services') ? 'text-white' : 'text-slate-200 hover:text-white'
                 }`}
               >
-                <Stethoscope className="w-3.5 h-3.5 shrink-0" />
-                <span>Services</span>
-                <ChevronDown className={`w-3.5 h-3.5 transition-transform duration-200 shrink-0 ${servicesOpen ? 'rotate-180 text-teal-300' : 'text-slate-300'}`} />
+                <NavTabPills active={Boolean(pathname?.startsWith('/services'))} hovered={hoveredNavTab === 'services'} />
+                <span className="relative z-10 flex items-center gap-1.5">
+                  <Stethoscope className="w-3.5 h-3.5 shrink-0" />
+                  <span>Services</span>
+                  <ChevronDown className={`w-3.5 h-3.5 transition-transform duration-200 shrink-0 ${servicesOpen ? 'rotate-180 text-teal-300' : 'text-slate-300'}`} />
+                </span>
               </Link>
 
               {servicesOpen && (
@@ -200,32 +205,30 @@ export default function Navbar() {
 
             <Link 
               to="/doctors" 
-              className={`px-2.5 xl:px-3.5 py-1.5 rounded-full text-xs xl:text-sm font-semibold whitespace-nowrap transition-colors flex items-center gap-1.5 ${
-                pathname === '/doctors' 
-                  ? 'text-white bg-white/20 border border-white/25 shadow-inner' 
-                  : 'text-slate-200 hover:text-white hover:bg-white/10'
+              onMouseEnter={() => setHoveredNavTab('doctors')}
+              className={`relative px-2.5 xl:px-3.5 py-1.5 rounded-full text-xs xl:text-sm font-semibold whitespace-nowrap transition-colors flex items-center gap-1.5 ${
+                pathname === '/doctors' ? 'text-white' : 'text-slate-200 hover:text-white'
               }`}
             >
-              <NavDoctorsIcon />
-              <span>Doctors</span>
+              <NavTabPills active={pathname === '/doctors'} hovered={hoveredNavTab === 'doctors'} />
+              <span className="relative z-10 flex items-center gap-1.5"><NavDoctorsIcon /><span>Doctors</span></span>
             </Link>
 
             <Link 
               to="/facilities" 
-              className={`px-2.5 xl:px-3.5 py-1.5 rounded-full text-xs xl:text-sm font-semibold whitespace-nowrap transition-colors flex items-center gap-1.5 ${
-                pathname === '/facilities' 
-                  ? 'text-white bg-white/20 border border-white/25 shadow-inner' 
-                  : 'text-slate-200 hover:text-white hover:bg-white/10'
+              onMouseEnter={() => setHoveredNavTab('facilities')}
+              className={`relative px-2.5 xl:px-3.5 py-1.5 rounded-full text-xs xl:text-sm font-semibold whitespace-nowrap transition-colors flex items-center gap-1.5 ${
+                pathname === '/facilities' ? 'text-white' : 'text-slate-200 hover:text-white'
               }`}
             >
-              <NavFacilitiesIcon />
-              <span>Facilities</span>
+              <NavTabPills active={pathname === '/facilities'} hovered={hoveredNavTab === 'facilities'} />
+              <span className="relative z-10 flex items-center gap-1.5"><NavFacilitiesIcon /><span>Facilities</span></span>
             </Link>
 
             {/* Mega Menu Dropdown for Media */}
             <div 
               className="relative shrink-0"
-              onMouseEnter={() => setMediaOpen(true)}
+              onMouseEnter={() => { setMediaOpen(true); setHoveredNavTab('media'); }}
               onMouseLeave={() => setMediaOpen(false)}
               onFocus={() => setMediaOpen(true)}
               onBlur={(e) => {
@@ -241,15 +244,16 @@ export default function Navbar() {
                 onKeyDown={(e) => {
                   if (e.key === 'Escape') setMediaOpen(false);
                 }}
-                className={`px-2.5 xl:px-3.5 py-1.5 rounded-full text-xs xl:text-sm font-semibold whitespace-nowrap transition-colors flex items-center gap-1.5 ${
-                  pathname?.startsWith('/media') && !isBlogTab
-                    ? 'text-white bg-white/20 border border-white/25 shadow-inner' 
-                    : 'text-slate-200 hover:text-white hover:bg-white/10'
+                className={`relative px-2.5 xl:px-3.5 py-1.5 rounded-full text-xs xl:text-sm font-semibold whitespace-nowrap transition-colors flex items-center gap-1.5 ${
+                  pathname?.startsWith('/media') && !isBlogTab ? 'text-white' : 'text-slate-200 hover:text-white'
                 }`}
               >
-                <NavMediaIcon />
-                <span>Media</span>
-                <ChevronDown className={`w-3.5 h-3.5 transition-transform duration-200 shrink-0 ${mediaOpen ? 'rotate-180 text-teal-300' : 'text-slate-300'}`} />
+                <NavTabPills active={Boolean(pathname?.startsWith('/media') && !isBlogTab)} hovered={hoveredNavTab === 'media'} />
+                <span className="relative z-10 flex items-center gap-1.5">
+                  <NavMediaIcon />
+                  <span>Media</span>
+                  <ChevronDown className={`w-3.5 h-3.5 transition-transform duration-200 shrink-0 ${mediaOpen ? 'rotate-180 text-teal-300' : 'text-slate-300'}`} />
+                </span>
               </Link>
 
               {mediaOpen && (
@@ -280,39 +284,30 @@ export default function Navbar() {
 
             <Link 
               to="/media?tab=health-articles" 
-              className={`px-2.5 xl:px-3.5 py-1.5 rounded-full text-xs xl:text-sm font-semibold whitespace-nowrap transition-colors flex items-center gap-1.5 ${
-                isBlogTab || pathname === '/blog'
-                  ? 'text-white bg-white/20 border border-white/25 shadow-inner' 
-                  : 'text-slate-200 hover:text-white hover:bg-white/10'
+              onMouseEnter={() => setHoveredNavTab('blog')}
+              className={`relative px-2.5 xl:px-3.5 py-1.5 rounded-full text-xs xl:text-sm font-semibold whitespace-nowrap transition-colors flex items-center gap-1.5 ${
+                isBlogTab || pathname === '/blog' ? 'text-white' : 'text-slate-200 hover:text-white'
               }`}
             >
-              <Newspaper className="w-3.5 h-3.5 shrink-0" />
-              <span>Blog</span>
+              <NavTabPills active={Boolean(isBlogTab || pathname === '/blog')} hovered={hoveredNavTab === 'blog'} />
+              <span className="relative z-10 flex items-center gap-1.5"><Newspaper className="w-3.5 h-3.5 shrink-0" /><span>Blog</span></span>
             </Link>
 
             <Link 
               to="/research" 
-              className={`px-2.5 xl:px-3.5 py-1.5 rounded-full text-xs xl:text-sm font-semibold whitespace-nowrap transition-colors flex items-center gap-1.5 ${
-                pathname === '/research' 
-                  ? 'text-white bg-white/20 border border-white/25 shadow-inner' 
-                  : 'text-slate-200 hover:text-white hover:bg-white/10'
+              onMouseEnter={() => setHoveredNavTab('research')}
+              className={`relative px-2.5 xl:px-3.5 py-1.5 rounded-full text-xs xl:text-sm font-semibold whitespace-nowrap transition-colors flex items-center gap-1.5 ${
+                pathname === '/research' ? 'text-white' : 'text-slate-200 hover:text-white'
               }`}
             >
-              <Microscope className="w-3.5 h-3.5 shrink-0" />
-              <span>Research</span>
+              <NavTabPills active={pathname === '/research'} hovered={hoveredNavTab === 'research'} />
+              <span className="relative z-10 flex items-center gap-1.5"><Microscope className="w-3.5 h-3.5 shrink-0" /><span>Research</span></span>
             </Link>
           </nav>
+          </LayoutGroup>
 
-          {/* Action CTAs - Vibrant Pill Button matching Reference */}
-          <div className="hidden lg:flex items-center shrink-0">
-            <Link
-              to="/book-appointment"
-              className="relative overflow-hidden group/cta flex items-center gap-2 px-5 xl:px-6 py-2.5 rounded-full font-semibold text-xs xl:text-sm text-white bg-[#FF4D4D] hover:bg-[#E63E3E] transition-colors duration-200 shadow-md active:scale-95 whitespace-nowrap shrink-0"
-            >
-              <Calendar className="w-4 h-4 stroke-[2] relative z-10 shrink-0" />
-              <span className="relative z-10 tracking-wide whitespace-nowrap">Book Appointment</span>
-            </Link>
-          </div>
+          {/* Action CTAs - Vibrant Pill Button with Magnetic Cursor Pull */}
+          <MagneticBookButton />
 
           {/* Mobile Hamburger Button */}
           <div className="flex lg:hidden items-center gap-1.5 sm:gap-2 shrink-0">
@@ -420,5 +415,76 @@ export default function Navbar() {
         </div>
       )}
     </header>
+  );
+}
+
+function NavTabPills({ active, hovered }: { active: boolean; hovered: boolean }) {
+  const prefersReducedMotion = useReducedMotion();
+  const spring = prefersReducedMotion
+    ? { duration: 0 }
+    : { type: 'spring' as const, stiffness: 420, damping: 32 };
+
+  return (
+    <>
+      {hovered && !active && (
+        <motion.span
+          layoutId="navbar-hover-pill"
+          transition={spring}
+          aria-hidden="true"
+          className="absolute inset-0 rounded-full bg-white/10 pointer-events-none"
+        />
+      )}
+      {active && (
+        <motion.span
+          layoutId="navbar-active-pill"
+          transition={spring}
+          aria-hidden="true"
+          className="absolute inset-0 rounded-full bg-white/20 border border-white/25 shadow-inner pointer-events-none"
+        />
+      )}
+    </>
+  );
+}
+
+function MagneticBookButton() {
+  const ref = useRef<HTMLDivElement>(null);
+  const prefersReducedMotion = useReducedMotion();
+  const rawX = useMotionValue(0);
+  const rawY = useMotionValue(0);
+  const x = useSpring(rawX, { stiffness: 320, damping: 22, mass: 0.45 });
+  const y = useSpring(rawY, { stiffness: 320, damping: 22, mass: 0.45 });
+
+  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (prefersReducedMotion || !ref.current) return;
+    if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+    const rect = ref.current.getBoundingClientRect();
+    const offsetX = e.clientX - (rect.left + rect.width / 2);
+    const offsetY = e.clientY - (rect.top + rect.height / 2);
+    rawX.set(Math.max(-10, Math.min(10, offsetX * 0.28)));
+    rawY.set(Math.max(-7, Math.min(7, offsetY * 0.34)));
+  };
+
+  const handleMouseLeave = () => {
+    rawX.set(0);
+    rawY.set(0);
+  };
+
+  return (
+    <div
+      ref={ref}
+      onMouseMove={handleMouseMove}
+      onMouseLeave={handleMouseLeave}
+      className="hidden lg:flex items-center shrink-0 p-2 -m-2"
+    >
+      <motion.div style={prefersReducedMotion ? undefined : { x, y, willChange: 'transform' }}>
+        <Link
+          to="/book-appointment"
+          className="relative overflow-hidden group/cta flex items-center gap-2 px-5 xl:px-6 py-2.5 rounded-full font-semibold text-xs xl:text-sm text-white bg-[#FF4D4D] hover:bg-[#E63E3E] transition-colors duration-200 shadow-md active:scale-95 whitespace-nowrap shrink-0"
+        >
+          <Calendar className="w-4 h-4 stroke-[2] relative z-10 shrink-0" />
+          <span className="relative z-10 tracking-wide whitespace-nowrap">Book Appointment</span>
+        </Link>
+      </motion.div>
+    </div>
   );
 }

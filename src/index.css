@@ -102,6 +102,57 @@
   box-shadow: 0 18px 28px -4px rgba(46, 125, 114, 0.2), 0 6px 12px -4px rgba(15, 23, 42, 0.08);
 }
 
+/* Glossy Running Shimmer for Skeleton Handoff */
+@keyframes mgc-skeleton-shimmer {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+.skeleton-shimmer-light::after,
+.skeleton-shimmer-dark::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  animation: mgc-skeleton-shimmer 1.5s infinite cubic-bezier(0.4, 0, 0.2, 1);
+  pointer-events: none;
+}
+
+.skeleton-shimmer-light::after {
+  background: linear-gradient(
+    110deg,
+    rgba(255, 255, 255, 0) 15%,
+    rgba(255, 255, 255, 0.45) 38%,
+    rgba(255, 255, 255, 0.85) 50%,
+    rgba(255, 255, 255, 0.45) 62%,
+    rgba(255, 255, 255, 0) 85%
+  );
+}
+
+.skeleton-shimmer-dark::after {
+  background: linear-gradient(
+    110deg,
+    rgba(255, 255, 255, 0) 15%,
+    rgba(255, 255, 255, 0.08) 38%,
+    rgba(255, 255, 255, 0.22) 50%,
+    rgba(255, 255, 255, 0.08) 62%,
+    rgba(255, 255, 255, 0) 85%
+  );
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton-shimmer-light::after,
+  .skeleton-shimmer-dark::after {
+    animation: none;
+    transform: none;
+    opacity: 0.35;
+  }
+}
+
 /* Official Clinical Print / PDF Slip Styles */
 @media print {
   @page {

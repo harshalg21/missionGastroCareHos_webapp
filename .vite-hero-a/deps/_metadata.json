@@ -1,0 +1,73 @@
+{
+  "hash": "9afa4659",
+  "configHash": "4647bdbd",
+  "lockfileHash": "c99b1b7f",
+  "browserHash": "45654731",
+  "optimized": {
+    "react": {
+      "src": "../../../gastrocareWebapp/node_modules/react/index.js",
+      "file": "react.js",
+      "fileHash": "1eef2f2e",
+      "needsInterop": true
+    },
+    "react-dom": {
+      "src": "../../../gastrocareWebapp/node_modules/react-dom/index.js",
+      "file": "react-dom.js",
+      "fileHash": "b1d76e56",
+      "needsInterop": true
+    },
+    "react/jsx-dev-runtime": {
+      "src": "../../../gastrocareWebapp/node_modules/react/jsx-dev-runtime.js",
+      "file": "react_jsx-dev-runtime.js",
+      "fileHash": "04c50361",
+      "needsInterop": true
+    },
+    "react/jsx-runtime": {
+      "src": "../../../gastrocareWebapp/node_modules/react/jsx-runtime.js",
+      "file": "react_jsx-runtime.js",
+      "fileHash": "8ea4e29a",
+      "needsInterop": true
+    },
+    "@phosphor-icons/react": {
+      "src": "../../../gastrocareWebapp/node_modules/@phosphor-icons/react/dist/index.es.js",
+      "file": "@phosphor-icons_react.js",
+      "fileHash": "6d219f3a",
+      "needsInterop": false
+    },
+    "agentation": {
+      "src": "../../../gastrocareWebapp/node_modules/agentation/dist/index.mjs",
+      "file": "agentation.js",
+      "fileHash": "d59cac09",
+      "needsInterop": false
+    },
+    "framer-motion": {
+      "src": "../../../gastrocareWebapp/node_modules/framer-motion/dist/es/index.mjs",
+      "file": "framer-motion.js",
+      "fileHash": "583a45e9",
+      "needsInterop": false
+    },
+    "react-dom/client": {
+      "src": "../../../gastrocareWebapp/node_modules/react-dom/client.js",
+      "file": "react-dom_client.js",
+      "fileHash": "bb05ef37",
+      "needsInterop": true
+    },
+    "react-router-dom": {
+      "src": "../../../gastrocareWebapp/node_modules/react-router-dom/dist/index.js",
+      "file": "react-router-dom.js",
+      "fileHash": "e21b7724",
+      "needsInterop": false
+    }
+  },
+  "chunks": {
+    "chunk-FLSBDG3P": {
+      "file": "chunk-FLSBDG3P.js"
+    },
+    "chunk-RNC7W7MR": {
+      "file": "chunk-RNC7W7MR.js"
+    },
+    "chunk-RDW533MU": {
+      "file": "chunk-RDW533MU.js"
+    }
+  }
+}

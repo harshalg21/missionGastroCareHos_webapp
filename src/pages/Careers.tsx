@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Briefcase, Clock, PaperPlaneTilt as Send, CheckCircle as CheckCircle2, UploadSimple as Upload, UserCheck, Buildings as Building2, Handshake as HeartHandshake } from '@phosphor-icons/react';
 import { apiRequest } from '../lib/api';
+import { CardGridSkeleton } from '../components/SkeletonHandoff';
 
 interface JobOpening {
   id: string;
@@ -168,9 +169,7 @@ export default function Careers() {
         </div>
 
         {loadingJobs && jobOpenings.length === 0 ? (
-          <div className="bg-white border border-[#A9C3C9] rounded-3xl p-8 text-center text-xs font-semibold text-[#475569]">
-            Loading live openings from Mission Gastrocare...
-          </div>
+          <CardGridSkeleton count={2} cols={2} />
         ) : jobsError ? (
           <div className="bg-rose-50 border border-rose-200 rounded-3xl p-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-rose-800 font-semibold">
             <span>{jobsError}</span>

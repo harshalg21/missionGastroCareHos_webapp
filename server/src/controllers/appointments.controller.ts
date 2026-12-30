@@ -329,11 +329,41 @@ export async function getAdminAppointments(req: Request, res: Response, next: Ne
       where.opdDate = new Date(`${dateParam}T00:00:00.000Z`);
     }
 
+    const todayIstDate = new Date(`${getIstDateString()}T00:00:00.000Z`);
+    const stalePendingWhere: Prisma.AppointmentWhereInput = {
+      status: AppointmentStatus.PENDING,
+      opdDate: { lt: todayIstDate },
+      ...(req.user?.role === 'DOCTOR' && req.user.doctorId ? { doctorId: req.user.doctorId } : {})
+    };
+    const stalePending = await prisma.appointment.findMany({
+      where: stalePendingWhere,
+      select: { id: true, bookingRef: true }
+    });
+    if (stalePending.length > 0) {
+      await prisma.$transaction(async (tx) => {
+        await tx.appointment.updateMany({
+          where: { id: { in: stalePending.map((s) => s.id) }, status: AppointmentStatus.PENDING },
+          data: { status: AppointmentStatus.CANCELLED }
+        });
+        if (req.user?.userId) {
+          await tx.auditLog.createMany({
+            data: stalePending.map((s) => ({
+              userId: req.user!.userId,
+              action: 'AUTO_EXPIRED_PAST_DATE',
+              entity: 'APPOINTMENT',
+              entityId: s.id,
+              metadata: { oldStatus: 'PENDING', newStatus: 'CANCELLED', bookingRef: s.bookingRef, reason: 'Past OPD date auto-closed' }
+            }))
+          });
+        }
+      });
+    }
+
     const appointments = await prisma.appointment.findMany({
       where,
       orderBy: [{ opdDate: 'asc' }, { slotTime: 'asc' }],
       include: {
-        doctor: { include: { user: { select: { name: true } } } },
+        doctor: { select: { id: true, title: true, user: { select: { name: true } } } },
         paymentTransactions: { select: { status: true, amount: true, invoiceNumber: true } }
       }
     });

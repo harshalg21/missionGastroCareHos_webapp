@@ -1,6 +1,7 @@
 import React, { useEffect, useState, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { apiRequest, ApiClientError } from '@/lib/api';
+import { SkeletonBox, SlotGridSkeleton } from './SkeletonHandoff';
 import { CheckCircle as CheckCircle2, ArrowRight, ArrowLeft, UploadSimple as Upload, Lock, CreditCard, FileText, X, House as Home, Printer } from '@phosphor-icons/react';
 
 interface ApiDoctor {
@@ -603,8 +604,14 @@ export default function AppointmentForm({
               <div className="space-y-2">
                 <label className="block text-xs font-semibold text-[#334155]">Select Gastroenterology Specialist</label>
                 {doctorsStatus === 'loading' ? (
-                  <div className="p-4 rounded-2xl border border-[#A9C3C9] bg-[#FAFBFB] text-xs font-semibold text-[#475569]">
-                    Loading live specialist roster...
+                  <div role="status" aria-label="Loading specialist roster" className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    {[0, 1].map((idx) => (
+                      <div key={idx} className="p-4 rounded-2xl border border-[#A9C3C9]/70 bg-[#FAFBFB] space-y-2">
+                        <SkeletonBox className="h-4 w-36" />
+                        <SkeletonBox className="h-3 w-48" />
+                        <SkeletonBox className="h-3 w-20" />
+                      </div>
+                    ))}
                   </div>
                 ) : doctorsStatus === 'error' || doctorsList.length === 0 ? (
                   <div className="p-4 rounded-2xl border border-rose-200 bg-rose-50 text-xs font-semibold text-rose-800 flex items-center justify-between gap-3">
@@ -661,6 +668,16 @@ export default function AppointmentForm({
                     min={getLocalTodayIso()}
                     className="w-full bg-[#FAFBFB] border border-[#A9C3C9] rounded-xl p-3 text-xs text-[#1E293B] focus:outline-none focus:border-[#2E7D72] font-medium"
                   />
+                  {consultType === 'in-person' && !slotsError && !doctorOnLeave.onLeave && activeSlots.length > 0 && (
+                    <div className="bg-amber-50 border border-amber-200/90 rounded-xl p-3 mt-2 text-left flex items-start gap-2.5 text-xs text-amber-950">
+                      <span className="font-semibold text-amber-800 bg-amber-200/70 px-1.5 py-0.5 rounded text-xs shrink-0 mt-0.5">
+                        Note
+                      </span>
+                      <p className="font-medium leading-relaxed">
+                        Your selected slot is a priority appointment time. Actual consultation timing may vary slightly depending on ongoing clinical procedures, emergency cases, or prior patient consultation duration.
+                      </p>
+                    </div>
+                  )}
                 </div>
 
                 <div className="space-y-2">
@@ -683,6 +700,8 @@ export default function AppointmentForm({
                     <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 font-semibold">
                       {doctorOnLeave.reason || 'Doctor is unavailable on this date. Please select another date.'}
                     </div>
+                  ) : consultType === 'in-person' && slotsLoading ? (
+                    <SlotGridSkeleton count={12} />
                   ) : activeSlots.length === 0 ? (
                     <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 font-semibold">
                       No in-person OPD slots are scheduled for this specialist. Please choose Online Teleconsultation.
@@ -723,16 +742,6 @@ export default function AppointmentForm({
                     <p className="text-[10px] text-[#64748B] mt-1 font-medium">
                       * Online teleconsultation timing is to be decided; our patient coordinator will reach out to schedule your video session.
                     </p>
-                  )}
-                  {consultType === 'in-person' && !slotsError && !doctorOnLeave.onLeave && activeSlots.length > 0 && (
-                    <div className="bg-amber-50 border border-amber-200/90 rounded-xl p-3 mt-2 text-left flex items-start gap-2.5 text-xs text-amber-950">
-                      <span className="font-semibold text-amber-800 bg-amber-200/70 px-1.5 py-0.5 rounded text-xs shrink-0 mt-0.5">
-                        Note
-                      </span>
-                      <p className="font-medium leading-relaxed">
-                        Your selected slot is a priority appointment time. Actual consultation timing may vary slightly depending on ongoing clinical procedures, emergency cases, or prior patient consultation duration.
-                      </p>
-                    </div>
                   )}
                 </div>
               </div>
