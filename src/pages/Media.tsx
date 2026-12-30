@@ -1,6 +1,7 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { Newspaper, Heart, Medal as Award, Image, ArrowSquareOut as ExternalLink, CalendarBlank as Calendar, MagnifyingGlass as Search, BookOpen, User, ArrowRight, ShareNetwork as Share2, CheckCircle as CheckCircle2, X, ChatText as MessageSquare, Clock, Funnel as Filter, ShieldWarning as ShieldAlert, ShieldCheck, Eye, EyeSlash as EyeOff, Copy, Check, WhatsappLogo } from '@phosphor-icons/react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { Newspaper, Heart, Medal as Award, Image, ArrowSquareOut as ExternalLink, CalendarBlank as Calendar, MagnifyingGlass as Search, BookOpen, User, ArrowRight, CaretLeft, CaretRight, ShareNetwork as Share2, CheckCircle as CheckCircle2, X, ChatText as MessageSquare, Clock, Funnel as Filter, ShieldWarning as ShieldAlert, ShieldCheck, Eye, EyeSlash as EyeOff, Copy, Check, WhatsappLogo, Printer, ThumbsUp, ThumbsDown, ChatCircleDots } from '@phosphor-icons/react';
 import { PublishedArticle } from './AdminPortal';
 import { apiRequest } from '../lib/api';
 
@@ -382,6 +383,21 @@ export default function Media() {
   const [articlesLoaded, setArticlesLoaded] = useState(false);
   const [shareMenuOpen, setShareMenuOpen] = useState(false);
   const [copiedArticleId, setCopiedArticleId] = useState<string | null>(null);
+  const [articleDirection, setArticleDirection] = useState<1 | -1>(1);
+  const [readProgress, setReadProgress] = useState(0);
+  const [readerFontSize, setReaderFontSize] = useState<'sm' | 'base' | 'lg'>(() => {
+    const saved = localStorage.getItem('mgc_reader_font');
+    return saved === 'sm' || saved === 'lg' ? saved : 'base';
+  });
+  const [helpfulVotes, setHelpfulVotes] = useState<Record<string, 'yes' | 'no'>>(() => {
+    try {
+      const saved = localStorage.getItem('mgc_article_helpful');
+      return saved ? JSON.parse(saved) : {};
+    } catch {
+      return {};
+    }
+  });
+  const articleBodyRef = useRef<HTMLDivElement | null>(null);
 
   const healthArticles = useMemo(() => {
     const seen = new Set(apiArticles.map((a) => a.id));
@@ -482,9 +498,14 @@ export default function Media() {
     return matchesSearch && matchesCategory;
   });
 
-  const handleOpenArticle = (art: PublishedArticle) => {
+  const handleOpenArticle = useCallback((art: PublishedArticle, dir: 1 | -1 = 1) => {
+    setArticleDirection(dir);
     setSelectedArticle(art);
     setShareMenuOpen(false);
+    setReadProgress(0);
+    if (articleBodyRef.current) {
+      articleBodyRef.current.scrollTop = 0;
+    }
     const next = new URLSearchParams(searchParams);
     next.set('tab', 'health-articles');
     next.set('article', art.id);
@@ -503,9 +524,9 @@ export default function Media() {
     );
     setLocalArticles(updatedLocal);
     localStorage.setItem('mg_published_articles', JSON.stringify(updatedLocal));
-  };
+  }, [apiArticles, localArticles, searchParams, setSearchParams]);
 
-  const closeArticleReader = () => {
+  const closeArticleReader = useCallback(() => {
     setSelectedArticle(null);
     setShareMenuOpen(false);
     if (searchParams.has('article')) {
@@ -513,7 +534,33 @@ export default function Media() {
       next.delete('article');
       setSearchParams(next, { replace: true });
     }
-  };
+  }, [searchParams, setSearchParams]);
+
+  const activeArticleIndex = selectedArticle
+    ? healthArticles.findIndex((a) => a.id === selectedArticle.id)
+    : -1;
+  const hasMultipleArticles = healthArticles.length > 1 && activeArticleIndex >= 0;
+  const prevArticle = hasMultipleArticles
+    ? healthArticles[(activeArticleIndex - 1 + healthArticles.length) % healthArticles.length]
+    : null;
+  const nextArticle = hasMultipleArticles
+    ? healthArticles[(activeArticleIndex + 1) % healthArticles.length]
+    : null;
+
+  useEffect(() => {
+    if (!selectedArticle) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        closeArticleReader();
+      } else if (e.key === 'ArrowLeft' && prevArticle) {
+        handleOpenArticle(prevArticle, -1);
+      } else if (e.key === 'ArrowRight' && nextArticle) {
+        handleOpenArticle(nextArticle, 1);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [selectedArticle, prevArticle, nextArticle, handleOpenArticle, closeArticleReader]);
 
   const selectTab = (tab: 'health-articles' | 'press-coverage' | 'campus-gallery') => {
     setActiveTab(tab);
@@ -538,6 +585,27 @@ export default function Media() {
   }, [selectedArticle]);
 
   // Helper to cleanly format markdown asterisks & bullet points
+  const fontSizeClass =
+    readerFontSize === 'sm'
+      ? 'text-sm leading-relaxed'
+      : readerFontSize === 'lg'
+      ? 'text-[17px] leading-relaxed'
+      : 'text-[15px] leading-relaxed';
+
+  const handleFontStep = (delta: 1 | -1) => {
+    const order: ('sm' | 'base' | 'lg')[] = ['sm', 'base', 'lg'];
+    const idx = order.indexOf(readerFontSize);
+    const next = order[Math.min(order.length - 1, Math.max(0, idx + delta))];
+    setReaderFontSize(next);
+    localStorage.setItem('mgc_reader_font', next);
+  };
+
+  const handleHelpfulVote = (articleId: string, vote: 'yes' | 'no') => {
+    const updated = { ...helpfulVotes, [articleId]: vote };
+    setHelpfulVotes(updated);
+    localStorage.setItem('mgc_article_helpful', JSON.stringify(updated));
+  };
+
   const renderFormattedContent = (rawText?: string | null) => {
     return (rawText || '').split('\n\n').map((paragraph, pIdx) => {
       // Check if paragraph contains bullet points or numbered lists
@@ -559,7 +627,7 @@ export default function Media() {
             });
 
             return (
-              <p key={lIdx} className="text-sm text-[#334155] leading-relaxed font-medium">
+              <p key={lIdx} className={`${fontSizeClass} text-[#334155] font-medium`}>
                 {formattedLine}
               </p>
             );
@@ -570,8 +638,8 @@ export default function Media() {
   };
 
   return (
-    <div className="min-h-screen py-12 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto space-y-10">
-      
+    <div className="min-h-screen py-12 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto space-y-10 print:min-h-0 print:py-0 print:px-0 print:space-y-0">
+      <div className={selectedArticle ? 'print:hidden space-y-10' : 'space-y-10'}>
       {/* Header Banner */}
       <div className="bg-gradient-to-r from-[#164E43] via-[#1D5E54] to-[#2E7D72] text-white rounded-3xl p-8 sm:p-12 shadow-xl relative overflow-hidden flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
         <div className="max-w-3xl space-y-4 relative z-10">
@@ -1006,6 +1074,7 @@ export default function Media() {
 
         </div>
       )}
+      </div>
 
       {/* Lightbox Modal for Gallery Image Preview */}
       {selectedGalleryImage && (
@@ -1114,112 +1183,370 @@ export default function Media() {
         </div>
       )}
 
-      {/* Full Article Reader Modal */}
+      {/* Full Article Reader Modal with 3D Carousel Depth & Back/Next Navigation */}
       {selectedArticle && (
-        <div 
+        <div
           onClick={closeArticleReader}
-          className="fixed inset-0 z-[100] bg-[#061815]/80 backdrop-blur-md flex items-center justify-center p-4 sm:p-6 overflow-hidden animate-in fade-in duration-200"
+          className="fixed inset-0 z-[100] bg-[#061815]/85 backdrop-blur-md flex flex-col items-center justify-center p-3 sm:p-6 overflow-hidden animate-in fade-in duration-200 print:static print:inset-auto print:bg-white print:backdrop-blur-none print:p-0 print:block print:overflow-visible"
         >
-          <div 
+          <div
             onClick={(e) => e.stopPropagation()}
-            className="bg-white border border-[#A9C3C9] rounded-3xl max-w-3xl w-full shadow-2xl overflow-hidden flex flex-col max-h-[90vh] relative my-auto animate-in zoom-in-95 duration-200"
+            style={{ perspective: '1400px' }}
+            className="relative w-full max-w-6xl flex items-center justify-center print:max-w-none print:block"
           >
-            {/* Sticky Header with Prominent Close Button */}
-            <div className="p-6 sm:p-8 bg-slate-50 border-b border-slate-200 flex items-start justify-between gap-4 sticky top-0 z-20">
-              <div className="space-y-2">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-xs font-medium text-[#1D5E54] bg-[#E1F2EE] px-2.5 py-0.5 rounded-full">
-                    {selectedArticle.category}
-                  </span>
-                  <span className="text-xs text-[#64748B] font-semibold">{selectedArticle.date}</span>
-                  <span className="text-xs text-[#64748B] font-semibold">• {selectedArticle.readTime}</span>
-                </div>
-
-                <h2 className="text-xl sm:text-2xl font-bold text-[#0F172A] leading-snug">
-                  {selectedArticle.title}
-                </h2>
-
-                <div className="flex items-center gap-2.5 pt-1">
-                  <div className="w-7 h-7 rounded-full bg-[#1D5E54] text-white font-extrabold flex items-center justify-center text-xs shadow-sm">
-                    JM
-                  </div>
-                  <span className="text-xs font-bold text-[#0F172A]">{selectedArticle.author}</span>
-                  <span className="text-[11px] text-[#64748B]">• Mission Gastrocare, Vadodara</span>
-                </div>
-              </div>
-
-              {/* Prominent Red/Slate Close Button */}
+            {/* Left Peeking Previous Article Card (Desktop 3D Depth) */}
+            {prevArticle && (
               <button
-                onClick={closeArticleReader}
-                className="flex items-center gap-1.5 bg-slate-200 hover:bg-rose-500 text-slate-800 hover:text-white font-black px-4 py-2 rounded-2xl text-xs transition-all border border-slate-300 shadow-sm flex-shrink-0"
+                type="button"
+                onClick={() => handleOpenArticle(prevArticle, -1)}
+                aria-label={`Previous article: ${prevArticle.title}`}
+                style={{ transform: 'scale(0.84) rotateY(10deg)' }}
+                className="hidden lg:flex print:hidden flex-col justify-between text-left w-72 h-[420px] shrink-0 -mr-14 z-10 rounded-3xl bg-white/85 border border-[#A9C3C9]/80 p-6 shadow-xl opacity-50 hover:opacity-85 hover:-translate-x-1 transition-all duration-300 cursor-pointer"
               >
-                <X className="w-4 h-4" />
-                <span>Close</span>
+                <div className="space-y-3">
+                  <span className="inline-block text-[11px] font-semibold text-[#1D5E54] bg-[#E1F2EE] px-2.5 py-0.5 rounded-full">
+                    ← Previous
+                  </span>
+                  <h3 className="text-base font-bold text-[#0F172A] line-clamp-3 leading-snug">
+                    {prevArticle.title}
+                  </h3>
+                  <p className="text-xs text-[#475569] line-clamp-4 leading-relaxed">
+                    {prevArticle.summary}
+                  </p>
+                </div>
+                <span className="text-xs font-semibold text-[#1D5E54]">{prevArticle.readTime}</span>
               </button>
-            </div>
+            )}
 
-            {/* Scrollable Body Content (Single Scrollbar, nicely formatted) */}
-            <div className="p-6 sm:p-8 overflow-y-auto max-h-[calc(90vh-180px)] space-y-6">
-              <div className="prose prose-slate max-w-none">
-                {renderFormattedContent(selectedArticle.content)}
-              </div>
+            {/* Center Active Article Card (Supports Horizontal Touch/Trackpad Swipe) */}
+            <AnimatePresence mode="popLayout" initial={false}>
+              <motion.div
+                key={selectedArticle.id}
+                initial={{ opacity: 0, x: articleDirection * 48, scale: 0.96 }}
+                animate={{ opacity: 1, x: 0, scale: 1 }}
+                exit={{ opacity: 0, x: articleDirection * -48, scale: 0.96 }}
+                transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+                drag={hasMultipleArticles ? 'x' : false}
+                dragConstraints={{ left: 0, right: 0 }}
+                dragElastic={0.18}
+                onDragEnd={(_e, info) => {
+                  const projected = info.offset.x + info.velocity.x * 0.2;
+                  if (projected < -80 && nextArticle) {
+                    handleOpenArticle(nextArticle, 1);
+                  } else if (projected > 80 && prevArticle) {
+                    handleOpenArticle(prevArticle, -1);
+                  }
+                }}
+                className="bg-white border border-[#A9C3C9] rounded-3xl max-w-3xl w-full shadow-2xl overflow-hidden flex flex-col max-h-[86vh] relative z-20 print:w-auto print:max-w-full print:border-0 print:shadow-none print:rounded-none print:max-h-none print:overflow-visible"
+              >
+                {/* Live 3px Top Reading Progress Bar */}
+                <div
+                  role="progressbar"
+                  aria-label="Article reading progress"
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                  aria-valuenow={Math.round(readProgress * 100)}
+                  className="h-[3px] w-full bg-slate-200/80 shrink-0 print:hidden"
+                >
+                  <div
+                    className="h-full bg-[#1D5E54] origin-left transition-transform duration-100 ease-out"
+                    style={{ transform: `scaleX(${readProgress})` }}
+                  />
+                </div>
 
-              <div className="pt-4 border-t border-slate-100 flex justify-end">
-                <div className="relative">
-                  <button
-                    type="button"
-                    onClick={() => setShareMenuOpen((prev) => !prev)}
-                    aria-label="Share this blog article"
-                    title="Share article"
-                    className="w-10 h-10 rounded-xl bg-[#1D5E54] hover:bg-[#164E43] text-white flex items-center justify-center shadow-sm transition-colors cursor-pointer"
-                  >
-                    <Share2 className="w-5 h-5" />
-                  </button>
+                {/* Sticky Header with Comfort Controls & Close Button */}
+                <div className="p-5 sm:p-7 bg-slate-50 border-b border-slate-200 flex items-start justify-between gap-4 sticky top-0 z-20 print:static print:bg-white print:px-0 print:pt-0 print:pb-4">
+                  <div className="space-y-2">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="text-xs font-medium text-[#1D5E54] bg-[#E1F2EE] px-2.5 py-0.5 rounded-full">
+                        {selectedArticle.category}
+                      </span>
+                      <span className="text-xs text-[#64748B] font-semibold">{selectedArticle.date}</span>
+                      <span className="text-xs text-[#64748B] font-semibold">• {selectedArticle.readTime}</span>
+                      {hasMultipleArticles && (
+                        <span className="text-[11px] font-bold text-[#1D5E54] bg-white border border-[#BDE3DB] px-2 py-0.5 rounded-full tabular-nums print:hidden">
+                          {activeArticleIndex + 1} / {healthArticles.length}
+                        </span>
+                      )}
+                    </div>
 
-                  {shareMenuOpen && (() => {
-                    const shareUrl = `${window.location.origin}/media?tab=health-articles&article=${encodeURIComponent(selectedArticle.id)}`;
-                    const waShareUrl = `https://wa.me/?text=${encodeURIComponent(`${selectedArticle.title}\n\nRead this guide by ${selectedArticle.author} at Mission Gastrocare:\n${shareUrl}`)}`;
-                    const isCopied = copiedArticleId === selectedArticle.id;
-                    return (
-                      <div className="absolute right-0 bottom-12 w-48 bg-white border border-[#A9C3C9] rounded-2xl shadow-xl p-1.5 space-y-1 z-30">
-                        <a
-                          href={waShareUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          onClick={() => setShareMenuOpen(false)}
-                          className="w-full px-3 py-2 rounded-xl hover:bg-[#E1F2EE] text-xs font-semibold text-[#0F172A] flex items-center gap-2.5 transition-colors"
-                        >
-                          <WhatsappLogo className="w-4 h-4 text-[#25D366] shrink-0" />
-                          <span>WhatsApp</span>
-                        </a>
+                    <h2 className="text-xl sm:text-2xl font-bold text-[#0F172A] leading-snug">
+                      {selectedArticle.title}
+                    </h2>
 
+                    <div className="flex items-center gap-2.5 pt-1">
+                      <div className="w-7 h-7 rounded-full bg-[#1D5E54] text-white font-extrabold flex items-center justify-center text-xs shadow-sm">
+                        JM
+                      </div>
+                      <span className="text-xs font-bold text-[#0F172A]">{selectedArticle.author}</span>
+                      <span className="text-[11px] text-[#64748B]">• Mission Gastrocare, Vadodara</span>
+                    </div>
+                  </div>
+
+                  {/* Reader Comfort Controls + Close */}
+                  <div className="flex items-center gap-1.5 shrink-0 print:hidden">
+                    <div className="hidden sm:flex items-center rounded-xl border border-slate-200 bg-white p-0.5 shadow-sm">
+                      <button
+                        type="button"
+                        onClick={() => handleFontStep(-1)}
+                        disabled={readerFontSize === 'sm'}
+                        aria-label="Decrease text size"
+                        title="Smaller text"
+                        className="px-2 py-1 text-xs font-bold text-slate-700 hover:text-[#1D5E54] disabled:opacity-35 cursor-pointer"
+                      >
+                        A-
+                      </button>
+                      <span className="w-px h-3.5 bg-slate-200" />
+                      <button
+                        type="button"
+                        onClick={() => handleFontStep(1)}
+                        disabled={readerFontSize === 'lg'}
+                        aria-label="Increase text size"
+                        title="Larger text"
+                        className="px-2 py-1 text-xs font-bold text-slate-700 hover:text-[#1D5E54] disabled:opacity-35 cursor-pointer"
+                      >
+                        A+
+                      </button>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => window.print()}
+                      aria-label="Print or save article as PDF"
+                      title="Print / Save PDF"
+                      className="hidden sm:inline-flex items-center justify-center w-9 h-9 rounded-xl border border-slate-200 bg-white text-slate-700 hover:text-[#1D5E54] hover:border-[#1D5E54]/40 shadow-sm transition-colors cursor-pointer"
+                    >
+                      <Printer className="w-4 h-4" />
+                    </button>
+
+                    <button
+                      onClick={closeArticleReader}
+                      className="flex items-center gap-1.5 bg-slate-200 hover:bg-rose-500 text-slate-800 hover:text-white font-black px-3.5 py-2 rounded-xl text-xs transition-all border border-slate-300 shadow-sm flex-shrink-0"
+                    >
+                      <X className="w-4 h-4" />
+                      <span>Close</span>
+                    </button>
+                  </div>
+                </div>
+
+                {/* Scrollable Body Content (Updates Reading Progress) */}
+                <div
+                  ref={articleBodyRef}
+                  onScroll={(e) => {
+                    const el = e.currentTarget;
+                    const maxScroll = el.scrollHeight - el.clientHeight;
+                    setReadProgress(maxScroll > 0 ? Math.min(1, Math.max(0, el.scrollTop / maxScroll)) : 1);
+                  }}
+                  className="p-6 sm:p-8 overflow-y-auto max-h-[calc(86vh-180px)] space-y-6 print:px-0 print:py-5 print:max-h-none print:overflow-visible"
+                >
+                  <div className="prose prose-slate max-w-none">
+                    {renderFormattedContent(selectedArticle.content)}
+                  </div>
+
+                  {/* Official Hospital Handout Footer (Visible Only When Printing) */}
+                  <div className="hidden print:block pt-5 mt-6 border-t border-slate-200 text-xs text-slate-600">
+                    <p className="font-bold text-[#0F172A]">Mission Gastrocare Hospital — Institute of Gastroenterology &amp; GI Surgery</p>
+                    <p>&quot;Doctor House&quot;, 19 Windward Park, Jetalpur Road, Vadodara 390020 • 24×7 GI Emergency: (+91) 99253 29142</p>
+                  </div>
+
+                  {/* Calm Feedback + Ask Nurse Buddy + Share */}
+                  <div className="pt-5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3 print:hidden">
+                    <div className="flex items-center gap-2">
+                      {helpfulVotes[selectedArticle.id] ? (
+                        <span className="text-xs font-semibold text-[#1D5E54]">
+                          Thank you for your feedback.
+                        </span>
+                      ) : (
+                        <>
+                          <span className="text-xs font-medium text-[#475569]">Was this guide helpful?</span>
+                          <button
+                            type="button"
+                            onClick={() => handleHelpfulVote(selectedArticle.id, 'yes')}
+                            aria-label="Yes, this guide was helpful"
+                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-slate-200 hover:border-[#1D5E54] hover:bg-[#E1F2EE]/60 text-xs font-semibold text-slate-700 hover:text-[#1D5E54] transition-colors cursor-pointer"
+                          >
+                            <ThumbsUp className="w-3.5 h-3.5" />
+                            <span>Yes</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleHelpfulVote(selectedArticle.id, 'no')}
+                            aria-label="Not really helpful"
+                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-slate-200 hover:border-slate-400 text-xs font-semibold text-slate-600 transition-colors cursor-pointer"
+                          >
+                            <ThumbsDown className="w-3.5 h-3.5" />
+                            <span>No</span>
+                          </button>
+                        </>
+                      )}
+                    </div>
+
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          window.dispatchEvent(
+                            new CustomEvent('mgc:open-chat', {
+                              detail: { topic: selectedArticle.title }
+                            })
+                          );
+                        }}
+                        className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-[#BDE3DB] bg-[#E1F2EE]/70 hover:bg-[#E1F2EE] text-[#1D5E54] text-xs font-semibold transition-colors cursor-pointer"
+                      >
+                        <ChatCircleDots className="w-4 h-4" />
+                        <span>Ask about this</span>
+                      </button>
+
+                      <div className="relative">
                         <button
                           type="button"
-                          onClick={async () => {
-                            try {
-                              await navigator.clipboard.writeText(shareUrl);
-                              setCopiedArticleId(selectedArticle.id);
-                              setTimeout(() => setCopiedArticleId(null), 2000);
-                            } catch {
-                              // Clipboard fallback ignored if blocked
-                            }
-                          }}
-                          className="w-full px-3 py-2 rounded-xl hover:bg-[#E1F2EE] text-xs font-semibold text-[#0F172A] flex items-center gap-2.5 transition-colors text-left"
+                          onClick={() => setShareMenuOpen((prev) => !prev)}
+                          aria-label="Share this blog article"
+                          title="Share article"
+                          className="w-9 h-9 rounded-xl bg-[#1D5E54] hover:bg-[#164E43] text-white flex items-center justify-center shadow-sm transition-colors cursor-pointer"
                         >
-                          {isCopied ? (
-                            <Check className="w-4 h-4 text-[#1D5E54] shrink-0" />
-                          ) : (
-                            <Copy className="w-4 h-4 text-[#1D5E54] shrink-0" />
-                          )}
-                          <span>{isCopied ? 'Link Copied' : 'Copy Link'}</span>
+                          <Share2 className="w-4 h-4" />
                         </button>
+
+                      {shareMenuOpen && (() => {
+                        const shareUrl = `${window.location.origin}/media?tab=health-articles&article=${encodeURIComponent(selectedArticle.id)}`;
+                        const waShareUrl = `https://wa.me/?text=${encodeURIComponent(`${selectedArticle.title}\n\nRead this guide by ${selectedArticle.author} at Mission Gastrocare:\n${shareUrl}`)}`;
+                        const isCopied = copiedArticleId === selectedArticle.id;
+                        return (
+                          <div className="absolute right-0 bottom-12 w-48 bg-white border border-[#A9C3C9] rounded-2xl shadow-xl p-1.5 space-y-1 z-30">
+                            <a
+                              href={waShareUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              onClick={() => setShareMenuOpen(false)}
+                              className="w-full px-3 py-2 rounded-xl hover:bg-[#E1F2EE] text-xs font-semibold text-[#0F172A] flex items-center gap-2.5 transition-colors"
+                            >
+                              <WhatsappLogo className="w-4 h-4 text-[#25D366] shrink-0" />
+                              <span>WhatsApp</span>
+                            </a>
+
+                            <button
+                              type="button"
+                              onClick={async () => {
+                                try {
+                                  await navigator.clipboard.writeText(shareUrl);
+                                  setCopiedArticleId(selectedArticle.id);
+                                  setTimeout(() => setCopiedArticleId(null), 2000);
+                                } catch {
+                                  // Clipboard fallback ignored if blocked
+                                }
+                              }}
+                              className="w-full px-3 py-2 rounded-xl hover:bg-[#E1F2EE] text-xs font-semibold text-[#0F172A] flex items-center gap-2.5 transition-colors text-left"
+                            >
+                              {isCopied ? (
+                                <Check className="w-4 h-4 text-[#1D5E54] shrink-0" />
+                              ) : (
+                                <Copy className="w-4 h-4 text-[#1D5E54] shrink-0" />
+                              )}
+                              <span>{isCopied ? 'Link Copied' : 'Copy Link'}</span>
+                            </button>
+                          </div>
+                        );
+                      })()}
                       </div>
-                    );
-                  })()}
+                    </div>
+                  </div>
+
+                  {/* Clean Editorial Previous / Next Article Navigation */}
+                  {(prevArticle || nextArticle) && (
+                    <nav
+                      aria-label="Article navigation"
+                      className="pt-6 border-t border-slate-200 grid grid-cols-1 sm:grid-cols-2 gap-6 print:hidden"
+                    >
+                      {prevArticle ? (
+                        <button
+                          type="button"
+                          onClick={() => handleOpenArticle(prevArticle, -1)}
+                          className="group text-left flex flex-col items-start gap-1 cursor-pointer focus:outline-none"
+                        >
+                          <span className="inline-flex items-center gap-1 text-xs font-medium text-[#64748B] group-hover:text-[#1D5E54] transition-colors">
+                            <CaretLeft className="w-3.5 h-3.5 transition-transform group-hover:-translate-x-0.5" weight="bold" />
+                            <span>Previous</span>
+                          </span>
+                          <span className="text-sm font-semibold text-[#0F172A] group-hover:text-[#1D5E54] transition-colors line-clamp-2 leading-snug">
+                            {prevArticle.title}
+                          </span>
+                        </button>
+                      ) : (
+                        <div className="hidden sm:block" />
+                      )}
+
+                      {nextArticle && (
+                        <button
+                          type="button"
+                          onClick={() => handleOpenArticle(nextArticle, 1)}
+                          className="group text-left sm:text-right flex flex-col items-start sm:items-end gap-1 sm:col-start-2 cursor-pointer focus:outline-none"
+                        >
+                          <span className="inline-flex items-center gap-1 text-xs font-medium text-[#64748B] group-hover:text-[#1D5E54] transition-colors">
+                            <span>Next</span>
+                            <CaretRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" weight="bold" />
+                          </span>
+                          <span className="text-sm font-semibold text-[#0F172A] group-hover:text-[#1D5E54] transition-colors line-clamp-2 leading-snug">
+                            {nextArticle.title}
+                          </span>
+                        </button>
+                      )}
+                    </nav>
+                  )}
                 </div>
+              </motion.div>
+            </AnimatePresence>
+
+            {/* Right Peeking Next Article Card (Desktop 3D Depth) */}
+            {nextArticle && (
+              <button
+                type="button"
+                onClick={() => handleOpenArticle(nextArticle, 1)}
+                aria-label={`Next article: ${nextArticle.title}`}
+                style={{ transform: 'scale(0.84) rotateY(-10deg)' }}
+                className="hidden lg:flex print:hidden flex-col justify-between text-left w-72 h-[420px] shrink-0 -ml-14 z-10 rounded-3xl bg-white/85 border border-[#A9C3C9]/80 p-6 shadow-xl opacity-50 hover:opacity-85 hover:translate-x-1 transition-all duration-300 cursor-pointer"
+              >
+                <div className="space-y-3">
+                  <span className="inline-block text-[11px] font-semibold text-[#1D5E54] bg-[#E1F2EE] px-2.5 py-0.5 rounded-full">
+                    Up Next →
+                  </span>
+                  <h3 className="text-base font-bold text-[#0F172A] line-clamp-3 leading-snug">
+                    {nextArticle.title}
+                  </h3>
+                  <p className="text-xs text-[#475569] line-clamp-4 leading-relaxed">
+                    {nextArticle.summary}
+                  </p>
+                </div>
+                <span className="text-xs font-semibold text-[#1D5E54]">{nextArticle.readTime}</span>
+              </button>
+            )}
+          </div>
+
+          {/* Morphing Progress Pills */}
+          {hasMultipleArticles && (
+            <div className="mt-4 flex items-center justify-center gap-3 z-30 print:hidden">
+              <div className="flex items-center gap-1.5 bg-white/10 backdrop-blur-md px-3 py-1.5 rounded-full border border-white/15">
+                {healthArticles.map((art, idx) => {
+                  const isCurrent = idx === activeArticleIndex;
+                  return (
+                    <button
+                      key={art.id}
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleOpenArticle(art, idx > activeArticleIndex ? 1 : -1);
+                      }}
+                      aria-label={`Go to article ${idx + 1}: ${art.title}`}
+                      aria-current={isCurrent ? 'true' : undefined}
+                      className={`relative h-2 rounded-full transition-all duration-300 cursor-pointer ${
+                        isCurrent ? 'w-7 bg-[#5EEAD4]' : 'w-2 bg-white/40 hover:bg-white/75'
+                      }`}
+                    />
+                  );
+                })}
               </div>
             </div>
-          </div>
+          )}
         </div>
       )}
     </div>

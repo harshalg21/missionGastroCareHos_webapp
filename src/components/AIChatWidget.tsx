@@ -56,6 +56,19 @@ export default function AIChatWidget() {
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
+  // Allow blog/triage articles to open the chat drawer pre-seeded with a topic
+  useEffect(() => {
+    const handleOpenChat = (e: Event) => {
+      const detail = (e as CustomEvent<{ topic?: string }>).detail;
+      setIsOpen(true);
+      if (detail?.topic) {
+        setInput(`I have a question about: ${detail.topic}`);
+      }
+    };
+    window.addEventListener('mgc:open-chat', handleOpenChat);
+    return () => window.removeEventListener('mgc:open-chat', handleOpenChat);
+  }, []);
+
   const handleSend = (textToSend?: string) => {
     const text = (textToSend || input).trim();
     if (!text) return;
@@ -130,6 +143,12 @@ export default function AIChatWidget() {
         options = [
           { label: 'Book Endoscopy / ERCP Slot', action: 'book_doctor' }
         ];
+      } else if (lowerText.includes('liver') || lowerText.includes('fatty') || lowerText.includes('nafld') || lowerText.includes('fibroscan') || lowerText.includes('jaundice')) {
+        replyText = "Fatty liver (NAFLD/MASLD) and liver disorders are evaluated at Mission Gastrocare using blood panels, ultrasound, and non-invasive FibroScan liver stiffness assessment. Early lifestyle changes and specialist follow-up can often reverse Grade 1–2 fatty liver.";
+        options = [
+          { label: 'Book Hepatology / Liver OPD', action: 'book_doctor' },
+          { label: 'Check Doctor OPD Timings', action: 'timing_info' }
+        ];
       } else if (lowerText.includes('location') || lowerText.includes('address') || lowerText.includes('where') || lowerText.includes('reach') || lowerText.includes('map') || lowerText.includes('jetalpur')) {
         replyText = "Mission Gastrocare is located at 'Doctor House', 19 Windward Business Park, Jetalpur Road, Anandnagar, Haripura, Vadodara, Gujarat – 390020 (Landmark: Opposite Windward Park). Desk Line: 0265-2393766.";
         options = [
@@ -166,7 +185,7 @@ export default function AIChatWidget() {
   };
 
   return (
-    <div ref={menuRef} className="fixed bottom-6 right-6 z-50 flex flex-col items-end print:hidden">
+    <div ref={menuRef} className="fixed bottom-6 right-6 z-[120] flex flex-col items-end print:hidden">
       
       {/* Global SVG Gradients for Apollo 3D AI Orbs */}
       <svg className="w-0 h-0 absolute pointer-events-none" aria-hidden="true" focusable="false">

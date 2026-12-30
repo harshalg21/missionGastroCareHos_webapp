@@ -124,7 +124,7 @@ export default function App() {
   return (
     <MotionConfig reducedMotion="user">
     <IconContext.Provider value={{ weight: 'duotone' }}>
-      <div className="min-h-screen flex flex-col bg-[#BFD4D9] text-[#1E293B] antialiased">
+      <div className="min-h-screen flex flex-col bg-[#BFD4D9] text-[#1E293B] antialiased print:min-h-0 print:bg-white">
       <a
         href="#main-content"
         className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[200] focus:px-4 focus:py-2 focus:rounded-lg focus:bg-[#1D5E54] focus:text-white focus:font-bold focus:text-sm focus:shadow-lg"
