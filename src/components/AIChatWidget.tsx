@@ -218,10 +218,10 @@ export default function AIChatWidget() {
             <div className="absolute -bottom-2 right-6 w-0 h-0 border-l-[7px] border-l-transparent border-r-[7px] border-r-transparent border-t-[8px] border-t-[#FF4D4D]" />
           </div>
 
-          {/* GastroCare Buddy Clinical Nurse Mascot Button */}
+          {/* GastroCare Buddy AuraBot Nurse-Orb Button (Option L3) */}
           <button
             onClick={() => setIsOpen(true)}
-            className="w-16 h-16 rounded-full bg-[#E1F2EE] border-2 border-[#5EEAD4]/85 shadow-lg flex items-center justify-center active:scale-95 transition-transform relative cursor-pointer ring-2 ring-white/85 overflow-visible"
+            className="w-16 h-16 rounded-full bg-[#E8F2F8] border-2 border-[#1E4E79]/85 shadow-lg flex items-center justify-center active:scale-95 transition-transform relative cursor-pointer ring-2 ring-white/85 overflow-visible"
             aria-label="GastroCare Buddy"
             title="Curious about your health? Chat with GastroCare Buddy"
           >
