@@ -68,7 +68,7 @@ export default function BrandPreloader() {
       animate={{ opacity: isOpening ? 0 : 1 }}
       transition={{ duration: 0.72 * SPEED, ease: [0.76, 0, 0.24, 1] }}
       style={{ willChange: 'opacity' }}
-      className="fixed inset-0 z-[100] pointer-events-none select-none print:hidden overflow-hidden bg-gradient-to-br from-[#9BB6CA] via-[#A4BDB6] to-[#85ADAC]"
+      className="fixed inset-0 z-[150] pointer-events-none select-none print:hidden overflow-hidden bg-gradient-to-br from-[#9BB6CA] via-[#A4BDB6] to-[#85ADAC]"
     >
       {/* Subtle Sunlight Lemon-Mist Radial Glow */}
       <div
