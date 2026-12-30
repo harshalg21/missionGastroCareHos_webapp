@@ -92,7 +92,7 @@ export default function FloatingSocialDrawer() {
   return (
     <aside
       aria-label="Connect with Mission Gastrocare on Social Media"
-      className="fixed left-0 top-1/2 -translate-y-1/2 z-40 flex flex-col gap-2.5 items-start select-none print:hidden"
+      className="fixed left-0 top-1/2 -translate-y-1/2 z-40 hidden xl:flex flex-col gap-2.5 items-start select-none print:hidden"
     >
       {socialChannels.map((item) => (
         <a

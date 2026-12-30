@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { QRCodeSVG } from 'qrcode.react';
 import { X, DeviceMobile as Smartphone, ShareNetwork as Share2, Check } from '@phosphor-icons/react';
 import QrcodeIcon from './icons/qrcode-icon';
 
@@ -11,7 +12,6 @@ export default function QRCodeModal({ variant = 'default' }: QRCodeModalProps) {
   const [copied, setCopied] = useState(false);
 
   const websiteUrl = window.location.origin || "http://mission-gastrocare-preview.s3-website.eu-north-1.amazonaws.com/";
-  const qrImageUrl = `https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=${encodeURIComponent(websiteUrl)}&color=164E43&bgcolor=E1F2EE`;
 
   // CodeRabbit Quality Rule: Lock body scroll & add Escape key listener
   useEffect(() => {
@@ -104,13 +104,18 @@ export default function QRCodeModal({ variant = 'default' }: QRCodeModalProps) {
               </p>
             </div>
 
-            {/* Generated QR Code Card */}
+            {/* Generated QR Code Card (Instant Client-Side SVG) */}
             <div className="p-4 rounded-2xl bg-[#E1F2EE] border-2 border-[#BDE3DB] inline-block shadow-inner">
-              <img 
-                src={qrImageUrl} 
-                alt="Mission Gastrocare Mobile Portal QR Code" 
-                className="w-48 h-48 rounded-xl mx-auto shadow-sm object-contain bg-white p-2"
-              />
+              <div className="rounded-xl bg-white p-3 shadow-sm inline-flex items-center justify-center">
+                <QRCodeSVG
+                  value={websiteUrl}
+                  size={184}
+                  bgColor="#FFFFFF"
+                  fgColor="#164E43"
+                  level="M"
+                  title="Mission Gastrocare Mobile Portal QR Code"
+                />
+              </div>
             </div>
 
             <div className="pt-1 flex items-center justify-center gap-2">

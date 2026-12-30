@@ -1,5 +1,6 @@
 import React, { useEffect, Suspense, lazy } from 'react';
 import { Routes, Route, useLocation } from 'react-router-dom';
+import { MotionConfig } from 'framer-motion';
 import { IconContext } from '@phosphor-icons/react';
 import { Agentation } from 'agentation';
 import Navbar from '@/components/Navbar';
@@ -12,6 +13,8 @@ import GlobalSearchModal from '@/components/GlobalSearchModal';
 import BackToTopButton from '@/components/BackToTopButton';
 import BrandPreloader from '@/components/BrandPreloader';
 import LiquidPageLoader from '@/components/LiquidPageLoader';
+import RouteMeta from '@/components/RouteMeta';
+import { RouteSkeletonFallback } from '@/components/SkeletonHandoff';
 
 // Eagerly loaded core entry route
 import Home from '@/pages/Home';
@@ -37,7 +40,7 @@ const Accessibility = lazy(() => import('@/pages/Accessibility'));
 const NotFound = lazy(() => import('@/pages/NotFound'));
 
 function RouteLoadingFallback() {
-  return <LiquidPageLoader mode="fallback" />;
+  return <RouteSkeletonFallback />;
 }
 
 interface ErrorBoundaryState {
@@ -119,8 +122,10 @@ function ScrollToTop() {
 export default function App() {
   const { pathname } = useLocation();
   return (
+    <MotionConfig reducedMotion="user">
     <IconContext.Provider value={{ weight: 'duotone' }}>
       <div className="min-h-screen flex flex-col bg-[#BFD4D9] text-[#1E293B] antialiased">
+      <RouteMeta />
       <BrandPreloader />
       <ScrollToTop />
       <EmergencyBanner />
@@ -162,5 +167,6 @@ export default function App() {
       {import.meta.env.DEV && <Agentation />}
       </div>
     </IconContext.Provider>
+    </MotionConfig>
   );
 }

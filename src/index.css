@@ -12,6 +12,10 @@
     color-scheme: light;
     overflow-x: clip;
   }
+
+  [id] {
+    scroll-margin-top: 6.5rem;
+  }
   
   body {
     background: #BFD4D9;

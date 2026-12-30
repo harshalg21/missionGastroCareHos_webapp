@@ -250,24 +250,24 @@ export default function Home() {
       </section>
 
       {/* Patient Reviews & Ratings System */}
-      <section id="reviews" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 scroll-mt-24">
+      <div id="reviews" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 scroll-mt-24">
         <ReviewSystem />
-      </section>
+      </div>
 
       {/* Cashless Mediclaim & Insurance TPA Partners Grid */}
-      <section id="insurance" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 scroll-mt-24">
+      <div id="insurance" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 scroll-mt-24">
         <InsurancePartners />
-      </section>
+      </div>
 
       {/* Google Maps Location & Directions Hub */}
-      <section id="location" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 scroll-mt-24">
+      <div id="location" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 scroll-mt-24">
         <GoogleMapLocation />
-      </section>
+      </div>
 
       {/* Patient FAQ Accordion */}
-      <section id="faq" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 scroll-mt-24">
+      <div id="faq" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 scroll-mt-24">
         <PatientFAQ />
-      </section>
+      </div>
 
       {/* Bottom Interactive Clinical Horizon Bookend */}
       <ClinicalHorizonWave

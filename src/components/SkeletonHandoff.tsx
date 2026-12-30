@@ -91,3 +91,20 @@ export function TableRowsSkeleton({ rows = 5, dark = true }: { rows?: number; da
     </div>
   );
 }
+
+export function RouteSkeletonFallback() {
+  return (
+    <div
+      role="status"
+      aria-label="Loading page content"
+      className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-8 min-h-[55vh]"
+    >
+      <div className="space-y-3 border-b border-[#A9C3C9]/50 pb-8">
+        <SkeletonBox className="h-4 w-40 rounded-full" />
+        <SkeletonBox className="h-10 w-3/4 max-w-xl" />
+        <SkeletonBox className="h-5 w-full max-w-2xl" />
+      </div>
+      <CardGridSkeleton count={3} cols={3} />
+    </div>
+  );
+}

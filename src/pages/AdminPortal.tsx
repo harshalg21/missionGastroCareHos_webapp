@@ -236,7 +236,7 @@ export default function AdminPortal() {
   const resetDraftVersionRef = useRef(0);
   const resetTriggerRef = useRef<HTMLButtonElement | null>(null);
   const resetModalCloseBtnRef = useRef<HTMLButtonElement | null>(null);
-  const [email, setEmail] = useState('jitlap@gmail.com');
+  const [email, setEmail] = useState('');
   const [role, setRole] = useState<'superadmin' | 'editor'>('superadmin');
   const [passcode, setPasscode] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -1695,7 +1695,7 @@ export default function AdminPortal() {
                       setEmail(e.target.value);
                       if (loginError) setLoginError('');
                     }}
-                    placeholder="jitlap@gmail.com"
+                    placeholder="staff@missiongastrocare.com"
                     className="w-full bg-white/95 text-slate-900 placeholder-slate-400 rounded-full px-5 py-3.5 pr-11 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
                   />
                   <Users className="w-4 h-4 text-slate-500 absolute right-4 top-4 pointer-events-none" />
