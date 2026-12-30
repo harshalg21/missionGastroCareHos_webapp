@@ -239,6 +239,7 @@ export default function Navbar() {
             >
               <Link 
                 to="/media"
+                state={{ fromNavbar: true }}
                 aria-haspopup="true"
                 aria-expanded={mediaOpen}
                 onKeyDown={(e) => {
@@ -266,6 +267,7 @@ export default function Navbar() {
                     <Link
                       key={idx}
                       to={item.href}
+                      state={{ fromNavbar: true }}
                       className="p-2.5 rounded-xl hover:bg-white/10 transition-colors group flex flex-col"
                       onClick={() => setMediaOpen(false)}
                     >
@@ -284,6 +286,7 @@ export default function Navbar() {
 
             <Link 
               to="/media?tab=health-articles" 
+              state={{ fromNavbar: true }}
               onMouseEnter={() => setHoveredNavTab('blog')}
               className={`relative px-2.5 xl:px-3.5 py-1.5 rounded-full text-xs xl:text-sm font-semibold whitespace-nowrap transition-colors flex items-center gap-1.5 ${
                 isBlogTab || pathname === '/blog' ? 'text-white' : 'text-slate-200 hover:text-white'
@@ -368,6 +371,7 @@ export default function Navbar() {
           </Link>
           <Link
             to="/media"
+            state={{ fromNavbar: true }}
             className={`block px-3.5 py-2.5 rounded-xl text-base font-bold ${pathname === '/media' ? 'text-white bg-white/20 border border-white/25' : 'text-slate-200'}`}
             onClick={() => setMobileMenuOpen(false)}
           >
@@ -375,6 +379,7 @@ export default function Navbar() {
           </Link>
           <Link
             to="/media?tab=health-articles"
+            state={{ fromNavbar: true }}
             className={`block px-3.5 py-2.5 rounded-xl text-base font-bold ${isBlogTab ? 'text-white bg-white/20 border border-white/25' : 'text-slate-200'}`}
             onClick={() => setMobileMenuOpen(false)}
           >

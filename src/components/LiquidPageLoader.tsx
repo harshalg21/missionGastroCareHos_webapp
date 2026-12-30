@@ -20,14 +20,19 @@ const ROUTE_LABELS: Record<string, string> = {
   '/contact': 'Loading Contact & Directions...'
 };
 
-function getRouteLabel(pathname: string): string {
+function getRouteLabel(pathname: string, search = ''): string {
+  if (pathname === '/media' && search.includes('tab=health-articles')) {
+    return 'Loading Blog & Health Articles...';
+  }
   return ROUTE_LABELS[pathname] || 'Loading Page...';
 }
 
 export default function LiquidPageLoader({ mode }: LiquidPageLoaderProps) {
-  const { pathname } = useLocation();
+  const { pathname, search, state } = useLocation();
   const shouldReduceMotion = useReducedMotion();
   const isInitialMountRef = useRef(true);
+  const prevPathRef = useRef(pathname);
+  const prevSearchRef = useRef(search);
   const [visible, setVisible] = useState(mode === 'fallback');
   const [percent, setPercent] = useState(mode === 'fallback' ? 12 : 0);
 
@@ -52,12 +57,27 @@ export default function LiquidPageLoader({ mode }: LiquidPageLoaderProps) {
   }, [mode]);
 
   // Transition mode: brief ~650ms 0% -> 100% liquid sweep on internal route navigation
+  // (also triggers when switching between Media and Blog via Navbar, but NOT on in-page Media tabs)
   useEffect(() => {
     if (mode !== 'transition') return;
     if (isInitialMountRef.current) {
       isInitialMountRef.current = false;
+      prevPathRef.current = pathname;
+      prevSearchRef.current = search;
       return;
     }
+
+    const fromNavbar = Boolean((state as { fromNavbar?: boolean } | null)?.fromNavbar);
+    const pathChanged = pathname !== prevPathRef.current;
+    const navbarQueryChanged = search !== prevSearchRef.current && fromNavbar;
+
+    prevPathRef.current = pathname;
+    prevSearchRef.current = search;
+
+    if (!pathChanged && !navbarQueryChanged) {
+      return;
+    }
+
     if (shouldReduceMotion) {
       setVisible(false);
       return;
@@ -88,10 +108,10 @@ export default function LiquidPageLoader({ mode }: LiquidPageLoaderProps) {
       cancelAnimationFrame(rafId);
       if (hideTimer) window.clearTimeout(hideTimer);
     };
-  }, [mode, pathname, shouldReduceMotion]);
+  }, [mode, pathname, search, state, shouldReduceMotion]);
 
   const waveTopOffset = `${Math.max(-6, 102 - percent * 1.08)}%`;
-  const label = getRouteLabel(pathname);
+  const label = getRouteLabel(pathname, search);
 
   if (mode === 'fallback') {
     return (
