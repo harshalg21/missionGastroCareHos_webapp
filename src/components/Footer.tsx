@@ -82,7 +82,7 @@ export default function Footer() {
               href="https://www.youtube.com/@drjitendramistry"
               target="_blank"
               rel="noopener noreferrer"
-              className="w-9 h-9 rounded-lg bg-[#334155] border border-[#475569] flex items-center justify-center text-[#E2E8F0] hover:text-[#EF4444] hover:border-[#EF4444] transition-colors"
+              className="w-9 h-9 rounded-lg bg-[#13222E] border border-[#1E3342] flex items-center justify-center text-[#E2E8F0] hover:text-[#EF4444] hover:border-[#EF4444] transition-colors"
               aria-label="Dr. Jitendra Mistry YouTube Channel"
             >
               <Youtube className="w-4 h-4" />
@@ -112,7 +112,7 @@ export default function Footer() {
               <Link to="/media" className="hover:text-[#5EEAD4] transition-colors">Media &amp; News Coverage</Link>
             </li>
             <li>
-              <Link to="/careers" className="hover:text-[#5EEAD4] transition-colors text-[#5EEAD4] font-bold">Careers &amp; Openings</Link>
+              <Link to="/careers" className="hover:text-[#5EEAD4] transition-colors">Careers &amp; Openings</Link>
             </li>
             <li>
               <Link to="/contact" className="hover:text-[#5EEAD4] transition-colors">Contact Us &amp; Maps</Link>
@@ -121,10 +121,10 @@ export default function Footer() {
               <Link to="/patient-rights" className="hover:text-[#5EEAD4] transition-colors">Patient Charter &amp; Rights</Link>
             </li>
             <li>
-              <Link to="/sitemap" className="hover:text-[#5EEAD4] transition-colors text-[#5EEAD4]">Hospital Site Map</Link>
+              <Link to="/sitemap" className="hover:text-[#5EEAD4] transition-colors">Hospital Site Map</Link>
             </li>
             <li>
-              <Link to="/mgc-clinic-desk" className="hover:text-[#5EEAD4] transition-colors text-emerald-400 font-semibold flex items-center gap-1.5">
+              <Link to="/mgc-clinic-desk" className="hover:text-[#5EEAD4] transition-colors flex items-center gap-1.5">
                 <Lock className="w-3.5 h-3.5 shrink-0" />
                 <span>Doctor Admin Portal</span>
               </Link>
